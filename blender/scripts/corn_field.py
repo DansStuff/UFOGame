@@ -2,54 +2,152 @@
 Low-poly corn field prop: a tight cluster of corn plants, plus a "picked"
 variant with the same plants and no cobs (shown while the field is depleted).
 
-Flat-shaded and faceted to match the CornCob model. The cobs reuse the cob's
-CornKernel / CornHusk materials. Origin at the base, Z up, built in meters at
-roughly real corn size (about 2-2.6 m tall); the game scales it with
-CORN_FIELD_MODEL_SCALE in src/planetProps/constants.ts.
+Flat-shaded and faceted to match the CornCob model. One material, Corn, with its
+own texture map (shared with the deck CornCob, see apply_corn): cob kernels on the
+left half, flat husk / stalk / leaf / tassel patches on the right half, room for
+more detail later. Origin at the base, Z up, built in meters at roughly real corn
+size (about 2-2.6 m tall); the game scales it with CORN_FIELD_MODEL_SCALE in
+src/planetProps/constants.ts.
 
-Usage inside Blender (Scripting tab, or via the Blender MCP):
+Usage inside Blender (Scripting tab, or via the Blender MCP), with mcp_models.blend open:
     exec(open(r"<path>/corn_field.py").read())
     build_corn_fields()                       # both variants, default seed
     build_corn_fields(plants=6, seed=3)
+    build_corn_material(); apply_corn(cob, ["Kernels", "Husk"], kernels_around=16)  # deck CornCob
 """
 
+import importlib
 import math
+import os
 import random
+import sys
 
 import bmesh
 import bpy
 from mathutils import Matrix, Vector
 
+_scripts = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else bpy.path.abspath("//scripts")
+if _scripts not in sys.path:
+    sys.path.insert(0, _scripts)
+import palette  # noqa: E402
+
+importlib.reload(palette)
+
 UP = Vector((0, 0, 1))
 
-PLANT_MATERIALS = {
-    # name: (base color, roughness)
-    "CornPlant_Stalk": ((0.36, 0.55, 0.18), 0.8),
-    "CornPlant_Leaf": ((0.24, 0.48, 0.12), 0.8),
-    "CornPlant_Tassel": ((0.82, 0.66, 0.32), 0.8),
-}
-# Shared with the CornCob model so the cobs match it.
-COB_KERNEL, COB_HUSK = "CornKernel", "CornHusk"
-SLOTS = ["CornPlant_Stalk", "CornPlant_Leaf", "CornPlant_Tassel", COB_KERNEL, COB_HUSK]
+# Texture region per face material_index.
+KERNELS = "Kernels"
+SLOTS = ["Stalk", "Leaf", "Tassel", KERNELS, "Husk"]
 STALK, LEAF, TASSEL, KERNEL, HUSK = range(5)
 # Cob length and thickness multiplier. Oversized on purpose so the plants read as corn from the ship.
 COB_SIZE = 1.7
-# Cobs are smooth tubes; the kernels are the CornKernelGrid texture on CornKernel (one kernel wide, two rows tall).
+# Cobs are smooth tubes, built with UVs in kernel units (one kernel wide, two rows per tile);
+# apply_corn moves them into the texture's kernel area.
 COB_SIDES = 8
 COB_KERNELS_AROUND = 12
 
 
-def _material(name):
-    m = bpy.data.materials.get(name)
-    if m is None:
-        rgb, rough = PLANT_MATERIALS[name]
-        m = bpy.data.materials.new(name)
-        m.use_nodes = True
-        b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
-        b.inputs["Base Color"].default_value = (*rgb, 1)
-        b.inputs["Roughness"].default_value = rough
-        m.diffuse_color = (*rgb, 1)
+# MARK: Corn texture map
+
+CORN_SIZE = 512
+CORN_ROUGHNESS = 0.7
+KERNEL_TILE = "corn_kernel_tile.png"   # in blender/textures: one kernel wide, two rows tall
+# Kernel bands, one per kernel count around a cob (u0, v0, width, height in UV). A cob's full
+# circumference spans its band's width, so kernels stay square: the field cobs have 12 around,
+# the deck CornCob (Cargo/corn_cob.glb) 16. Each band holds 12 two-row tiles of length.
+KERNEL_BANDS = {
+    12: (0.0, 0.0, 0.5, 1.0),
+    16: (0.5, 0.25, 0.5, 0.75),
+}
+# Flat patches in the bottom-right corner (four 64 x 128 px cells), linear colors.
+CORN_PATCHES = {
+    "Husk": (0.33, 0.58, 0.16),
+    "Stalk": (0.36, 0.55, 0.18),
+    "Leaf": (0.24, 0.48, 0.12),
+    "Tassel": (0.82, 0.66, 0.32),
+}
+PATCH_RECT = (0.5, 0.0, 0.5, 0.25)
+
+
+def patch_uv(name):
+    u0, v0, w, h = PATCH_RECT
+    i = list(CORN_PATCHES).index(name)
+    return u0 + (i + 0.5) * w / len(CORN_PATCHES), v0 + h / 2
+
+
+def kernel_uv(u_kernels, v_tiles, around=COB_KERNELS_AROUND):
+    """Kernel-unit UV (u around in kernels, v along in two-row tiles) in its kernel band."""
+    u0, v0, w, h = KERNEL_BANDS[around]
+    tile_v = 2 * w / around            # square kernels: one kernel is w / around of the texture
+    assert 0 <= v_tiles * tile_v <= h + 1e-6, "cob too long for its kernel band"
+    return u0 + u_kernels / around * w, v0 + v_tiles * tile_v
+
+
+def build_corn_material():
+    """(Re)builds Corn_BaseColor (blender/textures/corn_basecolor.png) and the Corn material."""
+    tile = bpy.data.images.load(os.path.join(bpy.path.abspath(palette.TEXTURE_DIR), KERNEL_TILE),
+                                check_existing=False)
+    tw, th = tile.size
+    tpx = list(tile.pixels)
+    bpy.data.images.remove(tile)
+    n = CORN_SIZE
+    px = [0.0] * (n * n * 4)
+    for around, (u0, v0, w, h) in KERNEL_BANDS.items():
+        kernel_px = w * n / around
+        x0, y0 = round(u0 * n), round(v0 * n)
+        for y in range(y0, y0 + round(h * n)):
+            ty = int(((y - y0) / (2 * kernel_px)) % 1.0 * th)
+            for x in range(x0, x0 + round(w * n)):
+                tx = int(((x - x0) / kernel_px) % 1.0 * tw)
+                b, s = (y * n + x) * 4, (ty * tw + tx) * 4
+                px[b:b + 4] = tpx[s:s + 3] + [1.0]
+    u0, v0, w, h = PATCH_RECT
+    cw = round(w * n) // len(CORN_PATCHES)
+    for i, rgb in enumerate(CORN_PATCHES.values()):
+        row = ([palette.srgb(c) for c in rgb] + [1.0]) * cw
+        x0 = round(u0 * n) + i * cw
+        for y in range(round(v0 * n), round((v0 + h) * n)):
+            b = (y * n + x0) * 4
+            px[b:b + cw * 4] = row
+    img = palette.save_image("Corn_BaseColor", "corn_basecolor.png", n, n, px)
+
+    m = bpy.data.materials.get("Corn") or bpy.data.materials.new("Corn")
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    out.location = (300, 0)
+    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    bsdf.inputs["Roughness"].default_value = CORN_ROUGHNESS
+    bsdf.inputs["Metallic"].default_value = 0.0
+    nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image, tex.location = img, (-400, 0)
+    nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+    m.use_backface_culling = False     # leaves and husks are single sheets
     return m
+
+
+def apply_corn(obj, slots=SLOTS, kernels_around=COB_KERNELS_AROUND):
+    """Maps obj's faces into the corn texture by material_index (slots[i] is KERNELS or a
+    CORN_PATCHES name) and gives it the single Corn material. Kernel faces must carry
+    kernel-unit UVs; kernels_around picks their band (16 for the deck CornCob)."""
+    me = obj.data
+    if not me.uv_layers:
+        me.uv_layers.new(name="UVMap")
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    uv = bm.loops.layers.uv.active or bm.loops.layers.uv.verify()
+    for f in bm.faces:
+        slot = slots[min(f.material_index, len(slots) - 1)]
+        for loop in f.loops:
+            loop[uv].uv = kernel_uv(*loop[uv].uv, kernels_around) if slot == KERNELS else patch_uv(slot)
+        f.material_index = 0
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.clear()
+    me.materials.append(bpy.data.materials.get("Corn") or build_corn_material())
+    return obj
 
 
 # MARK: Plant layout (pure data, shared by both variants)
@@ -228,10 +326,7 @@ def build_corn_field(name, with_cobs=True, plants=7, seed=11, location=(0, 0, 0)
             for cob in plant["cobs"]:
                 _cob(bm, plant, cob)
     me = bpy.data.meshes.get(name) or bpy.data.meshes.new(name)
-    # Set the slots before writing faces: clearing them afterwards resets every face to slot 0.
     me.materials.clear()
-    for s in SLOTS:
-        me.materials.append(_material(s))
     bm.to_mesh(me)
     bm.free()
     obj = bpy.data.objects.get(name) or bpy.data.objects.new(name, me)
@@ -239,11 +334,13 @@ def build_corn_field(name, with_cobs=True, plants=7, seed=11, location=(0, 0, 0)
     obj.location = location
     if collection is not None and obj.name not in collection.objects:
         collection.objects.link(obj)
+    apply_corn(obj)
     return obj
 
 
 def build_corn_fields(plants=7, seed=11, origin=(25, -38, 0), spacing=4.0, collection_name="CornField"):
     """Builds CornField (with cobs) and CornField_Picked (no cobs) side by side."""
+    build_corn_material()
     col = bpy.data.collections.get(collection_name)
     if col is None:
         col = bpy.data.collections.new(collection_name)

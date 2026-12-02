@@ -1,0 +1,154 @@
+"""
+Re-exports the scene models built in mcp_models.blend into assets/scene/Models/.
+
+Each target is a collection's mesh objects (minus ground discs that only exist for
+renders) or a list of objects. Textures are always embedded: GLBs carry them natively,
+and the .gltf target (Planet) gets its images packed into its .bin after export. Collections excluded or hidden in the view layer are
+included for the export and restored afterwards, as are selection and any offset.
+
+Usage inside Blender, with mcp_models.blend open:
+    exec(open(bpy.path.abspath("//scripts/export_models.py")).read())
+    export_models()                       # everything
+    export_models(["Cargo/corn_cob.glb"]) # just some
+"""
+
+import json
+import os
+
+import bpy
+from mathutils import Vector
+
+MODELS_DIR = os.path.normpath(bpy.path.abspath("//../assets/scene/Models"))
+
+# path under assets/scene/Models: collection or object list, objects left out, offset
+TARGETS = {
+    "Cosmetics/alien_head.glb": {"objects": ["AlienHead"]},
+    "Cargo/lube_barrel.glb": {"objects": ["LubeBarrel"]},
+    "Cargo/corn_cob.glb": {"objects": ["CornCob"], "to_origin": True},
+    "PlanetProps/newsstand.glb": {"objects": ["Newsstand"]},
+    "PlanetProps/roswellSign.glb": {"collection": "RoswellSign", "skip": ["Ground"]},
+    # laid out 20 m to the side of the Roswell sign in the .blend; the GLB is centered
+    "PlanetProps/area51Sign.glb": {"collection": "Area51Sign", "skip": ["A51_Ground"], "offset": (-20, 0, 0)},
+    "PlanetProps/cornField.glb": {"objects": ["CornField"], "to_origin": True},
+    "PlanetProps/cornField_picked.glb": {"objects": ["CornField_Picked"], "to_origin": True},
+    "Planet.gltf": {"objects": ["SoccerBall_GP7_7"], "gltf_separate": True},
+}
+
+# The shipped planet (exported 2026-11-24) is Planet_Terrain at timeline frame 95 (its
+# Rotation input is keyed to the frame) with Threshold 0.5. The .blend has since been
+# saved with Threshold 0.51; change these to ship a different planet.
+PLANET_FRAME = 95
+PLANET_INPUTS = {"Threshold": 0.5}
+
+
+def _walk(lc):
+    yield lc
+    for c in lc.children:
+        yield from _walk(c)
+
+
+def _objects(t):
+    if "collection" in t:
+        skip = set(t.get("skip", ()))
+        return [o for o in bpy.data.collections[t["collection"]].objects if o.type == "MESH" and o.name not in skip]
+    return [bpy.data.objects[n] for n in t["objects"]]
+
+
+def _embed_images(gltf_path):
+    """Moves every external image of a .gltf into its .bin as buffer views and deletes the
+    image files, so the model carries its own textures (Decentraland needs them embedded)."""
+    with open(gltf_path, encoding="utf-8") as f:
+        gltf = json.load(f)
+    if not any("uri" in img for img in gltf.get("images", [])):
+        return
+    folder = os.path.dirname(gltf_path)
+    buffer = gltf["buffers"][0]
+    bin_path = os.path.join(folder, buffer["uri"])
+    with open(bin_path, "rb") as f:
+        data = bytearray(f.read())
+    used = set()
+    for img in gltf["images"]:
+        if "uri" not in img:
+            continue
+        path = os.path.join(folder, img.pop("uri"))
+        with open(path, "rb") as f:
+            png = f.read()
+        used.add(path)
+        data += b"\0" * (-len(data) % 4)
+        gltf["bufferViews"].append({"buffer": 0, "byteOffset": len(data), "byteLength": len(png)})
+        data += png
+        img["bufferView"] = len(gltf["bufferViews"]) - 1
+        img["mimeType"] = "image/png"
+    data += b"\0" * (-len(data) % 4)
+    buffer["byteLength"] = len(data)
+    with open(bin_path, "wb") as f:
+        f.write(data)
+    with open(gltf_path, "w", encoding="utf-8") as f:
+        json.dump(gltf, f, indent=1)
+    for path in used:
+        os.remove(path)
+
+
+def _planet_inputs():
+    md = bpy.data.objects["SoccerBall_GP7_7"].modifiers["Planet_Terrain"]
+    ids = {it.name: it.identifier for it in md.node_group.interface.items_tree if getattr(it, "in_out", None) == "INPUT"}
+    return {name: getattr(md.properties.inputs, ids[name]) for name in PLANET_INPUTS}
+
+
+def export_models(only=None):
+    scene, vl = bpy.context.scene, bpy.context.view_layer
+    lcs = list(_walk(vl.layer_collection))
+    saved_lc = {lc: (lc.exclude, lc.hide_viewport) for lc in lcs}
+    for lc in lcs:
+        lc.exclude = False
+        lc.hide_viewport = False
+    vl.update()
+    saved_obj = {o: (o.hide_get(), o.select_get()) for o in vl.objects}
+    planet = _planet_inputs()
+    saved_planet = {k: s.value for k, s in planet.items()}
+    saved_frame = scene.frame_current
+    done = []
+    try:
+        scene.frame_set(PLANET_FRAME)
+        for k, s in planet.items():
+            s.value = PLANET_INPUTS[k]
+        for rel, t in TARGETS.items():
+            if only and rel not in only:
+                continue
+            objs = _objects(t)
+            roots = [o for o in objs if o.parent is None]
+            offset = -objs[0].location.copy() if t.get("to_origin") else Vector(t.get("offset", (0, 0, 0)))
+            for o in vl.objects:
+                o.select_set(False)
+            for o in objs:
+                o.hide_set(False)
+                o.select_set(True)
+            vl.objects.active = objs[0]
+            for o in roots:
+                o.location += offset
+            try:
+                kw = dict(filepath=os.path.join(MODELS_DIR, *rel.split("/")), use_selection=True,
+                          export_apply=True, export_yup=True, export_cameras=False,
+                          export_lights=False, export_animations=False)
+                if t.get("gltf_separate"):
+                    kw.update(export_format="GLTF_SEPARATE", export_texture_dir="tex")
+                else:
+                    kw.update(export_format="GLB")
+                bpy.ops.export_scene.gltf(**kw)
+                if t.get("gltf_separate"):
+                    _embed_images(kw["filepath"])
+            finally:
+                for o in roots:
+                    o.location -= offset
+            done.append((rel, len(objs)))
+    finally:
+        for k, s in planet.items():
+            s.value = saved_planet[k]
+        scene.frame_set(saved_frame)
+        for o, (hidden, selected) in saved_obj.items():
+            o.hide_set(hidden)
+            o.select_set(selected)
+        for lc, (exclude, hide) in saved_lc.items():
+            lc.exclude = exclude
+            lc.hide_viewport = hide
+    return done
