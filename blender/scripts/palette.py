@@ -95,6 +95,9 @@ SWATCHES = [
     ("Sign_CowBlack", (0.05, 0.05, 0.05), (0, 0, 0), 0, 0.8),
     ("Sign_CowPink", (0.9, 0.55, 0.55), (0, 0, 0), 0, 0.8),
     ("Sign_Cactus", (0.2, 0.45, 0.2), (0, 0, 0), 0, 0.8),
+    # Abductable cow (Cow collection): its black is Sign_CowBlack, eye white Sign_CowWhite, pupils AlienEye
+    ("Cow_White", (0.64, 0.64, 0.64), (0, 0, 0), 0, 0.7),
+    ("Cow_Pink", (0.64, 0.141, 0.173), (0, 0, 0), 0, 0.6),
 ]
 # Old material names that share another swatch's color.
 ALIASES = {"Sign_Beam": "Sign_TextGlow"}
