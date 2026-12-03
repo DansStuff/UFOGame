@@ -1,7 +1,9 @@
+import { engine, UiCanvasInformation } from '@dcl/sdk/ecs'
+import { isMobile } from '@dcl/sdk/platform'
 import ReactEcs from '@dcl/sdk/react-ecs'
 import { ButtonText, Icon, Layer, Row, ZoneType, atlasIconsFontAwesome, getTheme } from '@stom66/dcl-ui-component-kit'
 import { withClick } from '../../sfx'
-import { HUD_BUTTON_GAP, HUD_BUTTON_ICON_SIZE, HUD_BUTTON_SIZE } from '../constants'
+import { HUD_BUTTON_GAP, HUD_BUTTON_ICON_SIZE, HUD_BUTTON_SIZE, HUD_BUTTON_SIZE_VH, HUD_ZONE_INSET } from '../constants'
 import { redeemLayer } from './redeem.layer'
 import { settingsLayer } from './settings.layer'
 
@@ -63,3 +65,28 @@ class HudButtonsLayer extends Layer {
 }
 
 export const hudButtonsLayer = new HudButtonsLayer()
+
+/** DUCK's virtual canvas height (desktop 1920x1080, mobile 1600x720). */
+function virtualCanvasHeight(): number {
+  return isMobile() ? 720 : 1080
+}
+
+/**
+ * Center of the Redeem Samples button, in percent of the screen from the left and the top,
+ * worked out from this layer's layout: [Redeem][gap][Settings] against the zone's top-right
+ * inset, buttons HUD_BUTTON_SIZE_VH square. Pixel insets assume the canvas is scaled to fit
+ * its height, which holds on screens at least as wide as the virtual canvas.
+ */
+export function redeemButtonCenterPercent(): { x: number; y: number } {
+  const canvas = UiCanvasInformation.getOrNull(engine.RootEntity)
+  const aspect = canvas !== null && canvas.height > 0 ? canvas.width / canvas.height : 16 / 9
+  const pixelToHeightPercent = 100 / virtualCanvasHeight()
+  const pixelToWidthPercent = pixelToHeightPercent / aspect
+  const sizeWidthPercent = HUD_BUTTON_SIZE_VH / aspect
+  const fromRight =
+    HUD_ZONE_INSET * pixelToWidthPercent + sizeWidthPercent + HUD_BUTTON_GAP * pixelToWidthPercent + sizeWidthPercent / 2
+  return {
+    x: 100 - fromRight,
+    y: HUD_ZONE_INSET * pixelToHeightPercent + HUD_BUTTON_SIZE_VH / 2
+  }
+}

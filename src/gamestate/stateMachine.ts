@@ -9,6 +9,7 @@ import { replaceAbductable } from '../abduction'
 import { publishPlanetProps } from '../planetProps'
 import { probeClaimRejection, resetProbeClaims } from '../probing/claims'
 import { awardSamplesToCrew, recordProbe } from '../samples'
+import { SAMPLES_PER_PROBE } from '../samples/constants'
 import {
   applyAbductableSampleTaken,
   applyRoundEnded,
@@ -70,7 +71,7 @@ function applyTransition(from: GamePhase, to: GamePhase, event: GameEvent): void
   if (event.type === 'PROBE') {
     notifyProbed(Date.now())
     const remaining = applyAbductableSampleTaken()
-    awardSamplesToCrew(1)
+    awardSamplesToCrew(SAMPLES_PER_PROBE)
     if (remaining > 0) return
     console.log(`[STATE] Abductable ${event.abductableId} has no samples left`)
     replaceAbductable()

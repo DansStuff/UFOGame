@@ -58,12 +58,11 @@ export function stopProbeTargets(): void {
   running = false
 }
 
-/** Removes the circle and returns true if it was still up. */
-export function takeProbeTarget(id: number): boolean {
+/** Removes the circle and returns it, or null if it was already gone. */
+export function takeProbeTarget(id: number): ProbeTarget | null {
   const index = targets.findIndex((target) => target.id === id)
-  if (index < 0) return false
-  targets.splice(index, 1)
-  return true
+  if (index < 0) return null
+  return targets.splice(index, 1)[0]
 }
 
 /** Ages the circles, drops expired ones, and adds new ones on schedule. */

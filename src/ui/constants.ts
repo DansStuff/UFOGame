@@ -27,14 +27,18 @@ export const POPUP_PANEL_HEIGHT = '75vh'
 
 // MARK: HUD buttons
 
-/** Side of each square top-right icon button (Redeem Samples, Settings), as a share of screen height. */
-export const HUD_BUTTON_SIZE = '12vh'
+/** Side of each square top-right icon button (Redeem Samples, Settings), in percent of screen height. */
+export const HUD_BUTTON_SIZE_VH = 12
+export const HUD_BUTTON_SIZE = `${HUD_BUTTON_SIZE_VH}vh` as const
 
 /** Side of the icon inside each top-right button. */
 export const HUD_BUTTON_ICON_SIZE = '7.5vh'
 
 /** Gap between the top-right buttons, in virtual pixels. */
 export const HUD_BUTTON_GAP = 12
+
+/** Inset of DUCK's TopRight zone from the screen's top and right edges, in virtual pixels (its preset). */
+export const HUD_ZONE_INSET = 8
 
 // MARK: Redeem
 
@@ -208,3 +212,18 @@ export const TUTORIAL_PAGE_PULSE_SECONDS = 0.2
 /** Next / Done button size, in virtual pixels. */
 export const TUTORIAL_BUTTON_WIDTH = 350
 export const TUTORIAL_BUTTON_HEIGHT = 98
+
+// MARK: Probe reward fly-up
+
+/** Seconds for a "+N" to travel from a hit circle to the Redeem Samples button. */
+export const PROBE_REWARD_FLY_SECONDS = 0.8
+/** Share of the flight spent popping up in place before it heads for the button. */
+export const PROBE_REWARD_POP_FRACTION = 0.2
+/** Font size at full size, in virtual pixels; it pops to `POP_SCALE` and shrinks to `END_SCALE` on arrival. */
+export const PROBE_REWARD_FONT_SIZE = 56
+export const PROBE_REWARD_POP_SCALE = 1.25
+export const PROBE_REWARD_END_SCALE = 0.6
+/** Text color, and the dark outline drawn as offset copies behind it (UI text has no outline). */
+export const PROBE_REWARD_COLOR = Color4.create(1, 0.85, 0.2, 1)
+export const PROBE_REWARD_OUTLINE_COLOR = Color4.create(0.08, 0.05, 0.12, 1)
+export const PROBE_REWARD_OUTLINE_PIXELS = 3

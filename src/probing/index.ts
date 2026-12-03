@@ -21,7 +21,8 @@ import { requestProbe } from '../networking/client'
 import { playSfx } from '../sfx'
 import { SHIP_CENTER_X, SHIP_CENTER_Z, SHIP_TILT_SAFE_RADIUS } from '../ship/constants'
 import { PROBE_MINIGAME_EXIT_MARGIN_METERS, PROBE_MINIGAME_MAX_BELOW_SHIP_METERS } from './constants'
-import { startProbeTargets, stopProbeTargets, takeProbeTarget, updateProbeTargets } from './targets'
+import { SAMPLES_PER_PROBE } from '../samples/constants'
+import { startProbeTargets, stopProbeTargets, takeProbeTarget, updateProbeTargets, type ProbeTarget } from './targets'
 
 export { getProbeTargets, probeTargetProgress, type ProbeTarget } from './targets'
 
@@ -75,11 +76,25 @@ function exit(reason: string): void {
   console.log(`[CLIENT] Probe minigame left: ${reason}`)
 }
 
+type ProbeTargetHitListener = (target: ProbeTarget, samples: number) => void
+const hitListeners: ProbeTargetHitListener[] = []
+
+/**
+ * Calls `listener` each time this player hits a circle, with the circle and the samples the
+ * probe is worth. Fired on the hit, before the server confirms it (it rarely refuses one).
+ */
+export function onProbeTargetHit(listener: ProbeTargetHitListener): void {
+  hitListeners.push(listener)
+}
+
 /** Called by the UI when this player hits a circle. Claims a probe on the cow being probed. */
 export function hitProbeTarget(id: number): void {
-  if (!active || !takeProbeTarget(id)) return
+  if (!active) return
+  const target = takeProbeTarget(id)
+  if (target === null) return
   playSfx('uiClick')
   requestProbe(activeCowId)
+  for (const listener of hitListeners) listener(target, SAMPLES_PER_PROBE)
 }
 
 function ProbeMinigameSystem(dt: number): void {
