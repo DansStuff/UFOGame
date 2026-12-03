@@ -9,6 +9,7 @@ import { setupCargo } from './cargo'
 import { setupCosmetics } from './cosmetics'
 import { setupGameState } from './gamestate'
 import { setupStateMachine } from './gamestate/stateMachine'
+import { setupMusic } from './music'
 import { setupClientRoom } from './networking/client'
 import { setupPlanetProps } from './planetProps'
 import { setupActivity } from './player/activity'
@@ -41,6 +42,7 @@ export function main() {
 
   setupSceneEntities()
   setupSfx()
+  setupMusic()
   setupCamera()
   setupClientRoom()
   setupShipWind()

@@ -21,8 +21,8 @@ Owner: **Claude** = Claude drafts it, you review. **Together** = complex, we des
   (`TABLOID_MAX_TILT_DEGREES` 180 -> ~10).
 - [ ] **Settings menu** (Claude, DUCK): a gear button next to Tutorial / Redeem Samples opens a settings popup.
   - [x] Toggle: default camera control (turns off the saucer VirtualCamera and gives the player the Explorer's own camera).
-  - [ ] Toggle: music on/off. No music in the scene yet: Claude sources a CC0 loop
-    (credit in `attributions`) for your approval.
+  - [x] Toggle: music on/off. Draft track: "The Y Files" (CC0). Other candidates in `references/music/`
+    for your approval.
 - [x] **Player highlight** (Claude): a glowing ring under **your own player only**, so you can find
   yourself in a crowd. Child of the ship, placed under you each frame, so it lies flat on the tilted deck.
 - [ ] **Per-player samples + progress UI** (Claude, DUCK): rough draft of the progress toward the
