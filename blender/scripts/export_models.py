@@ -25,8 +25,6 @@ TARGETS = {
     "Cosmetics/alien_head.glb": {"objects": ["AlienHead"]},
     "Cargo/lube_barrel.glb": {"objects": ["LubeBarrel"]},
     "Cargo/corn_cob.glb": {"objects": ["CornCob"], "to_origin": True},
-    # static (no rig yet); Cow_High in the same collection is only the bake source
-    "Abductable/cow_realistic.glb": {"objects": ["CowRealistic"]},
     "PlanetProps/newsstand.glb": {"objects": ["Newsstand"]},
     "PlanetProps/roswellSign.glb": {"collection": "RoswellSign", "skip": ["Ground"]},
     # laid out 20 m to the side of the Roswell sign in the .blend; the GLB is centered
