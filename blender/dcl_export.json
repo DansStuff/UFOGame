@@ -1,0 +1,7 @@
+{
+  "models_dir": "assets/scene/Models",
+  "model_paths": {
+    "Cow": "Abductable/cow_wip.glb"
+  },
+  "only_listed": true
+}
