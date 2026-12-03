@@ -4,8 +4,10 @@
  * - `promo.ts`: a fixed framing for promotional renders, on while `CAMERA_PROMO_MODE` is true.
  * - `intro.ts`: the opening fly-in, which lands on whichever mode is active.
  * `rig.ts` holds the shared pose type and placement math.
+ * The `defaultCameraControl` setting unbinds the virtual camera so the player gets the
+ * Explorer's own camera; the saucer camera keeps following so switching back has no jump.
  */
-import { engine, getWorldPosition, MainCamera, Transform, VirtualCamera } from '@dcl/sdk/ecs'
+import { engine, Entity, getWorldPosition, MainCamera, Transform, VirtualCamera } from '@dcl/sdk/ecs'
 import { Vector3 } from '@dcl/sdk/math'
 import { isServer } from '@dcl/sdk/network'
 import { CAMERA_FOV_DEGREES, CAMERA_PROMO_MODE } from './constants'
@@ -13,6 +15,18 @@ import { gameplayPose, resetGameplayCamera, updateGameplayCamera } from './gamep
 import { isIntroActive, startIntro } from './intro'
 import { promoPose } from './promo'
 import { CameraPose, findShip, placeCamera, resetShipLookup } from './rig'
+import { getSettings, onSettingsChanged } from '../settings'
+
+/**
+ * Binds the saucer camera, or clears the binding to give the player the default camera.
+ * Clearing writes `undefined`, never 0, which the engine would treat as a dead camera.
+ */
+function bindMainCamera(camera: Entity): void {
+  const virtualCameraEntity = getSettings().defaultCameraControl ? undefined : camera
+  const current = MainCamera.getOrNull(engine.CameraEntity)
+  if (current !== null && current.virtualCameraEntity === virtualCameraEntity) return
+  MainCamera.createOrReplace(engine.CameraEntity, { virtualCameraEntity })
+}
 
 export function setupCamera(): void {
   if (isServer()) return
@@ -37,7 +51,8 @@ export function setupCamera(): void {
     placeCamera(camera, shipPosition, activePose(shipPosition))
   }
 
-  MainCamera.createOrReplace(engine.CameraEntity, { virtualCameraEntity: camera })
+  bindMainCamera(camera)
+  onSettingsChanged(() => bindMainCamera(camera))
 
   engine.addSystem(function CameraSystem(dt: number) {
     const currentShip = findShip()

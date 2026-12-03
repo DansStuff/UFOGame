@@ -11,6 +11,7 @@ import { getGameState } from '../gamestate'
 import { hudButtonsLayer } from './layers/hudButtons.layer'
 import { redeemLayer } from './layers/redeem.layer'
 import { samplesHudState as samplesHud } from './layers/samples.layer'
+import { settingsLayer } from './layers/settings.layer'
 import { tutorialLayer } from './layers/tutorial.layer'
 
 /** Buttons the stock mobile HUD keeps hidden. This SDK build has no showDefault(). */
@@ -24,9 +25,9 @@ const STOCK_HIDDEN_TOUCH_BUTTONS = [
 
 let popupWasOpen = false
 
-/** Hides the top-right buttons, joystick and touch buttons while the tutorial or redeem popup is open. */
+/** Hides the top-right buttons, joystick and touch buttons while the tutorial, redeem or settings popup is open. */
 function syncPopupCovers(): void {
-  const open = tutorialLayer.isOpen || redeemLayer.isOpen
+  const open = tutorialLayer.isOpen || redeemLayer.isOpen || settingsLayer.isOpen
   if (open === popupWasOpen) return
   popupWasOpen = open
   if (open) {

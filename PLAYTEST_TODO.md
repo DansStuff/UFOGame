@@ -20,7 +20,7 @@ Owner: **Claude** = Claude drafts it, you review. **Together** = complex, we des
 - [x] **Readable tabloids** (Claude): keep the spin-in, but land close to upright
   (`TABLOID_MAX_TILT_DEGREES` 180 -> ~10).
 - [ ] **Settings menu** (Claude, DUCK): a gear button next to Tutorial / Redeem Samples opens a settings popup.
-  - [ ] Toggle: default camera control (turns off the saucer VirtualCamera and gives the player the Explorer's own camera).
+  - [x] Toggle: default camera control (turns off the saucer VirtualCamera and gives the player the Explorer's own camera).
   - [ ] Toggle: music on/off. No music in the scene yet: Claude sources a CC0 loop
     (credit in `attributions`) for your approval.
 - [x] **Player highlight** (Claude): a glowing ring under **your own player only**, so you can find

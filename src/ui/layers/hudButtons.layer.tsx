@@ -3,6 +3,7 @@ import { ButtonText, Layer, Row, ZoneType, getTheme } from '@stom66/dcl-ui-compo
 import { withClick } from '../../sfx'
 import { HUD_BUTTON_FONT_SIZE, HUD_BUTTON_GAP, HUD_BUTTON_SIZE } from '../constants'
 import { redeemLayer } from './redeem.layer'
+import { settingsLayer } from './settings.layer'
 import { tutorialLayer } from './tutorial.layer'
 
 /** One square top-right HUD button. */
@@ -27,7 +28,7 @@ function HudButton(props: { key?: string; id: string; label: string; onClick: ()
 // MARK: HudButtonsLayer
 /**
  * Top-right square buttons: Tutorial reopens the tutorial from its first page,
- * Redeem Samples opens the redeem window. src/ui/behaviors.ts slides the row away
+ * Redeem Samples opens the redeem window, Settings opens the settings popup. src/ui/behaviors.ts slides the row away
  * while either popup is open.
  */
 class HudButtonsLayer extends Layer {
@@ -40,6 +41,7 @@ class HudButtonsLayer extends Layer {
       <Row key="hud_buttons" spacing={HUD_BUTTON_GAP} width="auto" height="auto" alignItems="flex-start">
         <HudButton key="hud_tutorial" id="btn_tutorial_open" label="Tutorial" onClick={() => tutorialLayer.open()} />
         <HudButton key="hud_redeem" id="btn_redeem_open" label="Redeem Samples" onClick={() => redeemLayer.open()} />
+        <HudButton key="hud_settings" id="btn_settings_open" label="Settings" onClick={() => settingsLayer.open()} />
       </Row>
     )
   }

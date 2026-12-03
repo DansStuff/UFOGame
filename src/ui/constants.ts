@@ -42,6 +42,23 @@ export const REDEEM_PADDING = 24
 /** Title row height inside the redeem samples window. */
 export const REDEEM_HEADER_HEIGHT = 64
 
+// MARK: Settings
+
+/** Settings popup size: a smaller centered panel than the tutorial, since it only holds a few rows. */
+export const SETTINGS_PANEL_WIDTH = '50vw'
+export const SETTINGS_PANEL_HEIGHT = '50vh'
+
+/** Padding inside the settings popup, in virtual pixels. */
+export const SETTINGS_PADDING = 24
+
+/** Title row height inside the settings popup. */
+export const SETTINGS_HEADER_HEIGHT = 64
+
+/** Height of each setting row, its label size and its toggle's track height, in virtual pixels. */
+export const SETTINGS_ROW_HEIGHT = 80
+export const SETTINGS_ROW_FONT_SIZE = 24
+export const SETTINGS_TOGGLE_HEIGHT = 44
+
 // MARK: Samples HUD
 
 /** Gap between the top of the safe inset and the samples pill. */
