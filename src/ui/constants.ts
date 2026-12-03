@@ -220,7 +220,7 @@ export const PROBE_REWARD_FLY_SECONDS = 0.8
 /** Share of the flight spent popping up in place before it heads for the button. */
 export const PROBE_REWARD_POP_FRACTION = 0.2
 /** Font size at full size, in virtual pixels; it pops to `POP_SCALE` and shrinks to `END_SCALE` on arrival. */
-export const PROBE_REWARD_FONT_SIZE = 56
+export const PROBE_REWARD_FONT_SIZE = 84
 export const PROBE_REWARD_POP_SCALE = 1.25
 export const PROBE_REWARD_END_SCALE = 0.6
 /** Text color, and the dark outline drawn as offset copies behind it (UI text has no outline). */

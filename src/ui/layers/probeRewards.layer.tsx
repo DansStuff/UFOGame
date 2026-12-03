@@ -29,8 +29,8 @@ const flyers: Flyer[] = []
 let nextFlyerId = 1
 
 /** Box each flyer's text is centered in, in virtual pixels. Large enough for "+99" at pop size. */
-const FLYER_BOX_WIDTH = 240
-const FLYER_BOX_HEIGHT = 120
+const FLYER_BOX_WIDTH = 360
+const FLYER_BOX_HEIGHT = 180
 /** Where a flyer is and how big, `t` from 0 (appears) to 1 (reaches the button). */
 function flyerPose(flyer: Flyer, t: number, to: { x: number; y: number }): { x: number; y: number; scale: number } {
   if (t < PROBE_REWARD_POP_FRACTION) {
