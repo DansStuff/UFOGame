@@ -99,6 +99,12 @@ export const ABDUCTABLE_LIFT_METERS_PER_SECOND = 3
 /** How far past the ship transform the abductable stops, along the ray from the planet center. */
 export const ABDUCTABLE_LIFT_ABOVE_SHIP_METERS = 1.5
 
+/**
+ * The probe sequence (and the camera's probe shot) starts once the carried cow comes up
+ * within this many meters below the ship origin, so it starts as the cow rises through the deck.
+ */
+export const PROBE_SEQUENCE_START_BELOW_SHIP_METERS = 3
+
 /** Client-only tumble while the abductable is off the surface, in degrees per second. */
 export const ABDUCTABLE_SPIN_DEGREES_PER_SECOND = 40
 

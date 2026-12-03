@@ -90,3 +90,33 @@ export const CAMERA_INTRO_ANGLE_OFF_HORIZONTAL_DEGREES = 22
  * orbit distance and angle. The move finishes when the intro ends.
  */
 export const CAMERA_INTRO_ZOOM_START_FRACTION = 0.55
+
+// MARK: Camera probe shot
+
+/**
+ * The probe shot looks at a point between the probe arms (0) and the cow (1).
+ * The cow drifts to the ship center above the arms while it is probed.
+ */
+export const CAMERA_PROBE_COW_WEIGHT = 0.5
+
+/** Distance from that point to the camera, in meters. */
+export const CAMERA_PROBE_DISTANCE_METERS = 10
+
+/** Degrees the probe shot looks down from horizontal. */
+export const CAMERA_PROBE_ANGLE_OFF_HORIZONTAL_DEGREES = 25
+
+/** Seconds to blend into the probe shot, and back out to the gameplay or default camera. */
+export const CAMERA_PROBE_BLEND_IN_SECONDS = 1.2
+export const CAMERA_PROBE_BLEND_OUT_SECONDS = 1
+
+// MARK: Camera default view
+
+/**
+ * After a VirtualCamera is released the Explorer blends back to the player's camera over a
+ * fixed 0.5 s. The player's camera pose is only recorded once it has been free this long.
+ */
+export const CAMERA_DEFAULT_VIEW_SETTLE_SECONDS = 0.75
+
+/** Stand-in for the player's camera before it has ever been recorded: this far behind and above the avatar. */
+export const CAMERA_DEFAULT_VIEW_FALLBACK_BACK_METERS = 4
+export const CAMERA_DEFAULT_VIEW_FALLBACK_UP_METERS = 2

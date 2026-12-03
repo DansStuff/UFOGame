@@ -42,6 +42,8 @@ Owner: **Claude** = Claude drafts it, you review. **Together** = complex, we des
   Pick an approach: move the planet relative to the ship, or actually crash the ship.
   (`surfaceZones` already detects entering the sign zones; the server only logs it today.)
 - [ ] **Cow probing minigame camera**: VirtualCamera transition that frames the probing action.
+  - [x] Probe shot blended with the saucer camera or the default camera (`getProbeShotBlend`).
+  - [ ] Tune framing in-world (distance, angle, focus between cow and probe arms, dome clipping).
 - [ ] **Wearable reward**: 3 tiers of probe attachment worn on the character.
   - [ ] Wearable designs (3 tiers).
   - [ ] Unlock logic and how a tier is granted.

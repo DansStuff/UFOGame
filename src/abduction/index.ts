@@ -23,6 +23,7 @@ import { AbductableSpawnSystem } from './spawn'
 import { SpinnerSystem } from './spinner'
 
 export { replaceAbductable } from './lift'
+export { getProbeTarget, type ProbeTarget } from './probeTarget'
 
 export function setupAbduction(): void {
   resetSceneLookup()

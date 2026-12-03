@@ -1,39 +1,89 @@
 /**
- * Client-only view of the saucer. Composes the camera modes onto one virtual camera:
- * - `gameplay.ts`: the in-game camera that follows ship travel.
- * - `promo.ts`: a fixed framing for promotional renders, on while `CAMERA_PROMO_MODE` is true.
- * - `intro.ts`: the opening fly-in, which lands on whichever mode is active.
- * `rig.ts` holds the shared pose type and placement math.
- * The `defaultCameraControl` setting unbinds the virtual camera so the player gets the
- * Explorer's own camera; the saucer camera keeps following so switching back has no jump.
+ * Client-only view of the saucer. One virtual camera, placed each frame by blending a
+ * base view with the probe shot:
+ * - Base view: the saucer camera (`gameplay.ts`, or `promo.ts` while `CAMERA_PROMO_MODE`),
+ *   or, with the `defaultCameraControl` setting, an estimate of the Explorer's own camera
+ *   (`defaultView.ts`).
+ * - Probe shot (`probeShot.ts`): a close view of the cow and the probing contraption while
+ *   the probe sequence runs. `probeBlend` eases toward 1 while it runs and toward 0 after;
+ *   other domains read it with `getProbeShotBlend`.
+ * `intro.ts` is the opening fly-in, which lands on the saucer camera. `rig.ts` holds the
+ * shared pose and transform math.
+ *
+ * The virtual camera is bound while the base is the saucer camera, or while the probe shot
+ * has any weight. With the default camera as base it is bound only for the probe shot: it
+ * binds standing exactly on the estimate of the player's camera, and releases once the blend
+ * is back there, so the Explorer's own fixed hand-back blend has nothing to cover. Every
+ * input is read fresh each frame, so a missed event or a late join cannot strand the view.
  */
 import { engine, Entity, getWorldPosition, MainCamera, Transform, VirtualCamera } from '@dcl/sdk/ecs'
 import { Vector3 } from '@dcl/sdk/math'
 import { isServer } from '@dcl/sdk/network'
-import { CAMERA_FOV_DEGREES, CAMERA_PROMO_MODE } from './constants'
+import { getSettings } from '../settings'
+import { SIMULATION_MAX_DELTA_SECONDS } from '../ship/constants'
+import {
+  CAMERA_FOV_DEGREES,
+  CAMERA_PROBE_BLEND_IN_SECONDS,
+  CAMERA_PROBE_BLEND_OUT_SECONDS,
+  CAMERA_PROMO_MODE
+} from './constants'
+import { defaultViewTransform, resetDefaultView, trackDefaultView } from './defaultView'
 import { gameplayPose, resetGameplayCamera, updateGameplayCamera } from './gameplay'
 import { isIntroActive, startIntro } from './intro'
+import { aimProbeShotFrom, probeShotFocus, probeShotTransform, resetProbeShot } from './probeShot'
 import { promoPose } from './promo'
-import { CameraPose, findShip, placeCamera, resetShipLookup } from './rig'
-import { getSettings, onSettingsChanged } from '../settings'
+import {
+  blendTransforms,
+  CameraPose,
+  CameraTransform,
+  findShip,
+  poseTransform,
+  resetShipLookup,
+  smoothstep,
+  writeCameraTransform
+} from './rig'
+
+/** 0 to 1, linear in time. The camera uses it eased (`smoothstep`). */
+let probeBlend = 0
+let probeWanted = false
+
+/** Weight of the probe shot in the view, 0 to 1, eased. Read-only for other domains. */
+export function getProbeShotBlend(): number {
+  return smoothstep(probeBlend)
+}
+
+/** True while the probe shot is wanted (blending in or held). */
+export function isProbeShotActive(): boolean {
+  return probeWanted
+}
+
+function easeProbeBlend(dt: number): void {
+  const seconds = probeWanted ? CAMERA_PROBE_BLEND_IN_SECONDS : CAMERA_PROBE_BLEND_OUT_SECONDS
+  const step = seconds <= 0 ? 1 : dt / seconds
+  probeBlend = probeWanted ? Math.min(1, probeBlend + step) : Math.max(0, probeBlend - step)
+}
 
 /**
- * Binds the saucer camera, or clears the binding to give the player the default camera.
+ * Binds `camera`, or clears the binding to hand the view to the player's own camera.
  * Clearing writes `undefined`, never 0, which the engine would treat as a dead camera.
+ * Writes only on change: re-assigning the active camera is a no-op anyway.
  */
-function bindMainCamera(camera: Entity): void {
-  const virtualCameraEntity = getSettings().defaultCameraControl ? undefined : camera
+function bindMainCamera(camera: Entity | undefined): void {
   const current = MainCamera.getOrNull(engine.CameraEntity)
-  if (current !== null && current.virtualCameraEntity === virtualCameraEntity) return
-  MainCamera.createOrReplace(engine.CameraEntity, { virtualCameraEntity })
+  if (current !== null && current.virtualCameraEntity === camera) return
+  MainCamera.createOrReplace(engine.CameraEntity, { virtualCameraEntity: camera })
 }
 
 export function setupCamera(): void {
   if (isServer()) return
   resetShipLookup()
   resetGameplayCamera()
+  resetDefaultView()
+  resetProbeShot()
+  probeBlend = 0
+  probeWanted = false
 
-  const activePose: (shipPosition: Vector3) => CameraPose = CAMERA_PROMO_MODE ? promoPose : gameplayPose
+  const saucerPose: (shipPosition: Vector3) => CameraPose = CAMERA_PROMO_MODE ? promoPose : gameplayPose
 
   const camera = engine.addEntity()
   Transform.create(camera)
@@ -44,22 +94,46 @@ export function setupCamera(): void {
     }
   })
 
-  startIntro(camera, activePose)
-  const ship = findShip()
-  if (ship !== null && !isIntroActive()) {
-    const shipPosition = getWorldPosition(engine, ship)
-    placeCamera(camera, shipPosition, activePose(shipPosition))
-  }
+  startIntro(camera, saucerPose)
+  bindMainCamera(getSettings().defaultCameraControl ? undefined : camera)
 
-  bindMainCamera(camera)
-  onSettingsChanged(() => bindMainCamera(camera))
-
-  engine.addSystem(function CameraSystem(dt: number) {
-    const currentShip = findShip()
-    if (currentShip === null) return
+  engine.addSystem(function CameraSystem(rawDt: number) {
+    const dt = Math.min(Math.max(rawDt, 0), SIMULATION_MAX_DELTA_SECONDS)
+    const useDefaultCamera = getSettings().defaultCameraControl
+    const ship = findShip()
     if (!CAMERA_PROMO_MODE) updateGameplayCamera(dt)
-    if (isIntroActive()) return
-    const shipPosition = getWorldPosition(engine, currentShip)
-    placeCamera(camera, shipPosition, activePose(shipPosition))
+
+    // The fly-in owns the transform until it lands; no probe shot during it.
+    if (isIntroActive() || ship === null) {
+      bindMainCamera(useDefaultCamera ? undefined : camera)
+      trackDefaultView(dt, useDefaultCamera)
+      return
+    }
+
+    const shipPosition = getWorldPosition(engine, ship)
+    const base: CameraTransform = useDefaultCamera
+      ? defaultViewTransform()
+      : poseTransform(shipPosition, saucerPose(shipPosition))
+
+    const focus = probeShotFocus()
+    const wanted = focus !== null
+    // Starting from rest: aim the shot from the side the view is on now. Mid blend-out the
+    // old heading is kept, so a cow that dips and comes back does not swing the shot.
+    if (wanted && probeBlend === 0 && focus !== null) aimProbeShotFrom(base, focus)
+    probeWanted = wanted
+    easeProbeBlend(dt)
+
+    const shot = probeShotTransform()
+    const weight = getProbeShotBlend()
+    const view = shot === null || weight <= 0 ? base : blendTransforms(base, shot, weight)
+
+    const bound = !useDefaultCamera || probeBlend > 0
+    if (bound) {
+      writeCameraTransform(camera, view)
+      bindMainCamera(camera)
+    } else {
+      bindMainCamera(undefined)
+    }
+    trackDefaultView(dt, !bound)
   })
 }
