@@ -1,4 +1,3 @@
-import { Color4 } from '@dcl/sdk/math'
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 import { Layer, ZoneType, easingFunctions, lerp } from '@stom66/dcl-ui-component-kit'
 import { onProbeTargetHit } from '../../probing'
@@ -12,6 +11,7 @@ import {
   PROBE_REWARD_POP_FRACTION,
   PROBE_REWARD_POP_SCALE
 } from '../constants'
+import { OutlinedText } from '../components/outlinedText'
 import { redeemButtonCenterPercent } from './hudButtons.layer'
 
 /** A "+N" on its way from a hit circle to the Redeem Samples button. */
@@ -31,48 +31,6 @@ let nextFlyerId = 1
 /** Box each flyer's text is centered in, in virtual pixels. Large enough for "+99" at pop size. */
 const FLYER_BOX_WIDTH = 240
 const FLYER_BOX_HEIGHT = 120
-/** The eight offsets the outline copies are drawn at. */
-const OUTLINE_DIRECTIONS = [
-  [-1, -1],
-  [0, -1],
-  [1, -1],
-  [-1, 0],
-  [1, 0],
-  [-1, 1],
-  [0, 1],
-  [1, 1]
-]
-
-/** Text with a dark outline: the outline is eight copies offset around the main one. */
-function OutlinedText(props: { key?: string; id: string; value: string; fontSize: number; color: Color4; outline: Color4 }) {
-  const layer = (key: string, dx: number, dy: number, color: Color4) => (
-    <UiEntity
-      key={key}
-      uiTransform={{
-        positionType: 'absolute',
-        position: { left: dx, top: dy },
-        width: '100%',
-        height: '100%',
-        pointerFilter: 'none'
-      }}
-      uiText={{ value: props.value, fontSize: props.fontSize, color, textAlign: 'middle-center' }}
-    />
-  )
-  return (
-    <UiEntity key={props.id} uiTransform={{ width: '100%', height: '100%', pointerFilter: 'none' }}>
-      {OUTLINE_DIRECTIONS.map(([dx, dy], index) =>
-        layer(
-          `${props.id}_outline_${index}`,
-          dx * PROBE_REWARD_OUTLINE_PIXELS,
-          dy * PROBE_REWARD_OUTLINE_PIXELS,
-          props.outline
-        )
-      )}
-      {layer(`${props.id}_text`, 0, 0, props.color)}
-    </UiEntity>
-  )
-}
-
 /** Where a flyer is and how big, `t` from 0 (appears) to 1 (reaches the button). */
 function flyerPose(flyer: Flyer, t: number, to: { x: number; y: number }): { x: number; y: number; scale: number } {
   if (t < PROBE_REWARD_POP_FRACTION) {
@@ -148,6 +106,7 @@ class ProbeRewardsLayer extends Layer {
                 fontSize={Math.round(PROBE_REWARD_FONT_SIZE * pose.scale)}
                 color={PROBE_REWARD_COLOR}
                 outline={PROBE_REWARD_OUTLINE_COLOR}
+                outlinePixels={PROBE_REWARD_OUTLINE_PIXELS}
               />
             </UiEntity>
           )
