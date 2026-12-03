@@ -69,9 +69,28 @@ export const REDEEM_MARKER_SIZE = 96
 
 /** Diameter of each probe minigame circle, in virtual pixels. */
 export const PROBE_TARGET_SIZE = 140
-/** The circle to hit, and the inner circle that grows to fill it as its time runs out. */
-export const PROBE_TARGET_OUTER_COLOR = Color4.create(0.3, 0.85, 0.45, 0.9)
-export const PROBE_TARGET_INNER_COLOR = Color4.create(0.6, 0.25, 0.9, 0.95)
+/**
+ * The circle to hit (warm amber, which stands out from the pale sky, grey ship and green
+ * planet), the inner circle that grows to fill it as its time runs out (hot magenta, like the
+ * probe rings), and a white outline that keeps the edge readable over anything.
+ * Opaque. The first version was green (0.3, 0.85, 0.45) and purple (0.6, 0.25, 0.9).
+ */
+export const PROBE_TARGET_OUTER_COLOR = Color4.create(1, 0.72, 0.1, 1)
+export const PROBE_TARGET_INNER_COLOR = Color4.create(0.9, 0.15, 0.55, 1)
+export const PROBE_TARGET_OUTLINE_COLOR = Color4.create(1, 1, 1, 1)
+export const PROBE_TARGET_OUTLINE_WIDTH = 5
+
+/**
+ * Tap hint: a pointing hand at each circle's bottom right, pointing in toward its middle.
+ * Size is virtual pixels; the offset places the icon's top-left corner from the circle's
+ * top-left as a fraction of the circle's size, so the fingertip overlaps the circle.
+ * Dark, to read against the pale sky and the amber circle alike.
+ */
+export const PROBE_TARGET_HAND_SIZE = 96
+export const PROBE_TARGET_HAND_OFFSET = 0.55
+/** Degrees the icon is turned. The stock glyph points up; -45 points it up-left. */
+export const PROBE_TARGET_HAND_ROTATION_DEGREES = -45
+export const PROBE_TARGET_HAND_COLOR = Color4.create(0.1, 0.08, 0.16, 1)
 
 // MARK: Settings
 

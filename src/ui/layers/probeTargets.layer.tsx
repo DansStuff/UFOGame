@@ -1,12 +1,26 @@
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
-import { Layer, ZoneType } from '@stom66/dcl-ui-component-kit'
+import { Icon, Layer, ZoneType, atlasIconsFontAwesome } from '@stom66/dcl-ui-component-kit'
 import { getProbeTargets, hitProbeTarget, probeTargetProgress, type ProbeTarget } from '../../probing'
-import { PROBE_TARGET_INNER_COLOR, PROBE_TARGET_OUTER_COLOR, PROBE_TARGET_SIZE } from '../constants'
+import {
+  PROBE_TARGET_HAND_COLOR,
+  PROBE_TARGET_HAND_OFFSET,
+  PROBE_TARGET_HAND_ROTATION_DEGREES,
+  PROBE_TARGET_HAND_SIZE,
+  PROBE_TARGET_INNER_COLOR,
+  PROBE_TARGET_OUTER_COLOR,
+  PROBE_TARGET_OUTLINE_COLOR,
+  PROBE_TARGET_OUTLINE_WIDTH,
+  PROBE_TARGET_SIZE
+} from '../constants'
 
-/** One circle: green outer to hit, purple inner growing to fill it as its time runs out. */
+/**
+ * One circle: the outer to hit, the inner growing to fill it as its time runs out, and a
+ * pointing hand at the bottom right as a tap hint. The hand lets clicks through.
+ */
 function ProbeTargetCircle(props: { key?: string; target: ProbeTarget }) {
   const { target } = props
-  const inner = Math.max(0, PROBE_TARGET_SIZE * probeTargetProgress(target))
+  // Grows to the inside of the outline, not over it.
+  const inner = Math.max(0, (PROBE_TARGET_SIZE - 2 * PROBE_TARGET_OUTLINE_WIDTH) * probeTargetProgress(target))
   return (
     <UiEntity
       key={`probe_target_${target.id}`}
@@ -17,6 +31,8 @@ function ProbeTargetCircle(props: { key?: string; target: ProbeTarget }) {
         height: PROBE_TARGET_SIZE,
         margin: { left: -PROBE_TARGET_SIZE / 2, top: -PROBE_TARGET_SIZE / 2 },
         borderRadius: PROBE_TARGET_SIZE / 2,
+        borderWidth: PROBE_TARGET_OUTLINE_WIDTH,
+        borderColor: PROBE_TARGET_OUTLINE_COLOR,
         justifyContent: 'center',
         alignItems: 'center',
         pointerFilter: 'block'
@@ -29,6 +45,20 @@ function ProbeTargetCircle(props: { key?: string; target: ProbeTarget }) {
         key={`probe_target_${target.id}_inner`}
         uiTransform={{ width: inner, height: inner, borderRadius: inner / 2, pointerFilter: 'none' }}
         uiBackground={{ color: PROBE_TARGET_INNER_COLOR }}
+      />
+      <Icon
+        key={`probe_target_${target.id}_hand`}
+        src={atlasIconsFontAwesome.source}
+        uvs={atlasIconsFontAwesome.uv.handPointer}
+        rotate={PROBE_TARGET_HAND_ROTATION_DEGREES}
+        width={PROBE_TARGET_HAND_SIZE}
+        height={PROBE_TARGET_HAND_SIZE}
+        iconColor={PROBE_TARGET_HAND_COLOR}
+        pointerFilter="none"
+        uiTransform={{
+          positionType: 'absolute',
+          position: { left: PROBE_TARGET_SIZE * PROBE_TARGET_HAND_OFFSET, top: PROBE_TARGET_SIZE * PROBE_TARGET_HAND_OFFSET }
+        }}
       />
     </UiEntity>
   )
