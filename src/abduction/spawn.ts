@@ -12,7 +12,6 @@ import { hasPlacement, outwardDirection } from './geometry'
 import { rotationWithUp } from '../sphere/geometry'
 import { placeOnPlanet, placeOnShip, resetClientCarry } from './placement'
 import { findNamed, findPlanet } from './sceneLookup'
-import { detachMooSpeaker } from './sound'
 
 function spawnAbductable(
   planet: Entity,
@@ -58,7 +57,6 @@ function removeAbductables(): void {
   const entities: Entity[] = []
   for (const [entity] of engine.getEntitiesWith(Abductable)) entities.push(entity)
   for (const entity of entities) {
-    detachMooSpeaker(entity)
     engine.removeEntity(entity)
   }
 }

@@ -1,36 +1,24 @@
-/** Client-only moo played from the cow when the server accepts a probe. */
+/**
+ * Client-only moo when the beam picks the cow up and when the server accepts a probe.
+ * Global: every player in the scene hears it at full volume, wherever they stand.
+ */
 import { AssetLoad, AudioSource, engine, Entity, Transform } from '@dcl/sdk/ecs'
-import { Vector3 } from '@dcl/sdk/math'
 import { ABDUCTABLE_MODELS, ABDUCTABLE_PROBE_VOLUME } from './constants'
 import { findAbductable, findAbductableModel } from './components'
 import { getGameState } from '../gamestate'
 
-/** Follows the cow while a moo plays. Kept off the cow so replacing the cow does not stop the clip. */
+/** Plays the moos. Kept off the cow so replacing the cow does not stop a clip. */
 let mooSpeaker: Entity | null = null
 
 function speakerEntity(): Entity {
   if (mooSpeaker !== null && Transform.getOrNull(mooSpeaker) !== null) return mooSpeaker
   mooSpeaker = engine.addEntity()
+  // The Explorer plays an AudioSource only on an entity with a Transform, global ones included.
   Transform.create(mooSpeaker)
   return mooSpeaker
 }
 
-/**
- * Leaves the speaker on the cow's parent, at the cow's local pose.
- * Removing the cow then keeps a moo that is already playing.
- */
-export function detachMooSpeaker(cow: Entity): void {
-  if (mooSpeaker === null || Transform.getOrNull(mooSpeaker) === null) return
-  if (Transform.get(mooSpeaker).parent !== cow) return
-  const cowTransform = Transform.getOrNull(cow)
-  if (cowTransform === null) return
-  const speaker = Transform.getMutable(mooSpeaker)
-  speaker.parent = cowTransform.parent
-  speaker.position = Vector3.create(cowTransform.position.x, cowTransform.position.y, cowTransform.position.z)
-  speaker.rotation = cowTransform.rotation
-}
-
-/** Plays one of this model's probe clips from the cow. A missing cow or an empty list plays nothing. */
+/** Plays one of the current cow model's probe clips. A missing cow or an empty list plays nothing. */
 export function playProbeSound(): void {
   const cow = findAbductable()
   if (cow === null) return
@@ -39,13 +27,18 @@ export function playProbeSound(): void {
   const clip = clips[Math.floor(Math.random() * clips.length)]
   if (!clip) return
   const speaker = speakerEntity()
-  const place = Transform.getMutable(speaker)
-  place.parent = cow
-  place.position = Vector3.create(0, 0, 0)
   if (AudioSource.getOrNull(speaker) === null) {
-    AudioSource.create(speaker, { audioClipUrl: clip, playing: false, loop: false, volume: ABDUCTABLE_PROBE_VOLUME })
+    AudioSource.create(speaker, {
+      audioClipUrl: clip,
+      playing: false,
+      loop: false,
+      volume: ABDUCTABLE_PROBE_VOLUME,
+      global: true
+    })
   } else {
-    AudioSource.getMutable(speaker).volume = ABDUCTABLE_PROBE_VOLUME
+    const source = AudioSource.getMutable(speaker)
+    source.volume = ABDUCTABLE_PROBE_VOLUME
+    source.global = true
   }
   AudioSource.playSound(speaker, clip)
 }
