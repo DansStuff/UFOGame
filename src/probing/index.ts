@@ -9,7 +9,7 @@
  * While in it, circles appear in the middle of the screen (`targets.ts`, drawn by
  * `ui/layers/probeTargets.layer.tsx`). Hitting one sends `requestProbe` for the cow, which
  * the server checks (`claims.ts`) before taking a sample. Missing one costs nothing.
- * On desktop the cursor is freed on entry so the circles can be clicked.
+ * On desktop the cursor is kept free while in it so the circles can be clicked.
  */
 import { engine, getWorldPosition, PointerLock, Transform } from '@dcl/sdk/ecs'
 import { isServer } from '@dcl/sdk/network'
@@ -54,7 +54,11 @@ function localPlayerWithin(radius: number): boolean {
   return Math.hypot(player.position.x - SHIP_CENTER_X, player.position.z - SHIP_CENTER_Z) <= radius
 }
 
-/** Frees the cursor on desktop so the circles can be clicked. Mobile has no cursor. */
+/**
+ * Frees the cursor on desktop so the circles can be clicked. Mobile has no cursor.
+ * Called every frame in the minigame, not only on entry: a click that misses the circles
+ * lands on the world and locks the cursor again. Writes only when it is locked.
+ */
 function releaseCursor(): void {
   if (isMobile()) return
   const lock = PointerLock.getMutableOrNull(engine.CameraEntity)
@@ -102,7 +106,10 @@ function ProbeMinigameSystem(dt: number): void {
   if (active) {
     if (cow === null || cow.id !== activeCowId) exit('the cow is no longer aboard')
     else if (!localPlayerWithin(SHIP_TILT_SAFE_RADIUS + PROBE_MINIGAME_EXIT_MARGIN_METERS)) exit('walked out of the safe zone')
-    else updateProbeTargets(dt)
+    else {
+      releaseCursor()
+      updateProbeTargets(dt)
+    }
     return
   }
   if (cow !== null && cow.aboveDeck && localPlayerWithin(SHIP_TILT_SAFE_RADIUS)) enter(cow)
