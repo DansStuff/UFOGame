@@ -79,7 +79,7 @@ export const ARROW_HIDE_ANGLE_DEGREES = 6
 export const ABDUCTABLE_LIFT_MAX_ANGLE_DEGREES = 4
 
 /** Rise toward the ship, in meters per second, along the abductable's up. */
-export const ABDUCTABLE_LIFT_METERS_PER_SECOND = 3
+export const ABDUCTABLE_LIFT_METERS_PER_SECOND = 6
 
 /** How far past the ship transform the abductable stops, along the ray from the planet center. */
 export const ABDUCTABLE_LIFT_ABOVE_SHIP_METERS = 1.5
