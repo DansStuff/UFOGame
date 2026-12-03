@@ -101,9 +101,9 @@ export const CAMERA_PROBE_COW_WEIGHT = 0.4
 
 /**
  * Distance from that point to the camera, in meters. At 10 m the cow and probe arms filled
- * about half the screen height; 6 m makes them fill most of it.
+ * about half the screen height; 6 m cropped the arm bases; 7 m fills most of it.
  */
-export const CAMERA_PROBE_DISTANCE_METERS = 6
+export const CAMERA_PROBE_DISTANCE_METERS = 7
 
 /** Degrees the probe shot looks down from horizontal. */
 export const CAMERA_PROBE_ANGLE_OFF_HORIZONTAL_DEGREES = 25
