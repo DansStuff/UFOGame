@@ -42,6 +42,14 @@ export const REDEEM_PADDING = 24
 /** Title row height inside the redeem samples window. */
 export const REDEEM_HEADER_HEIGHT = 64
 
+/** Progress bar toward the next reward tier, and the text sizes around it, in virtual pixels. */
+export const REDEEM_PROGRESS_WIDTH = '50vw'
+export const REDEEM_PROGRESS_HEIGHT = 28
+export const REDEEM_TOTAL_FONT_SIZE = 40
+export const REDEEM_TEXT_FONT_SIZE = 24
+/** Gap between the rows of the redeem window body. */
+export const REDEEM_BODY_GAP = 20
+
 // MARK: Settings
 
 /** Settings popup size: a smaller centered panel than the tutorial, since it only holds a few rows. */
@@ -58,19 +66,6 @@ export const SETTINGS_HEADER_HEIGHT = 64
 export const SETTINGS_ROW_HEIGHT = 80
 export const SETTINGS_ROW_FONT_SIZE = 24
 export const SETTINGS_TOGGLE_HEIGHT = 44
-
-// MARK: Samples HUD
-
-/** Gap between the top of the safe inset and the samples pill. */
-export const SAMPLES_HUD_TOP = 16
-
-/** Samples pill size, in virtual pixels. */
-export const SAMPLES_HUD_WIDTH = 460
-export const SAMPLES_HUD_HEIGHT = 48
-
-/** Progress bar toward the next reward tier, under the pill, in virtual pixels. */
-export const SAMPLES_PROGRESS_HEIGHT = 18
-export const SAMPLES_PROGRESS_GAP = 6
 
 // MARK: Tutorial
 
