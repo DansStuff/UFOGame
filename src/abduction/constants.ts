@@ -56,20 +56,8 @@ export const ABDUCTABLE_MODELS: AbductableModel[] = [
   }
 ]
 
-/** Hover text when pointing at an abductable. */
-export const ABDUCTABLE_HOVER_TEXT = 'Probe'
-
 /** Prefix on the SamplesRemaining sign. The remaining count is appended. */
 export const SAMPLES_REMAINING_LABEL = 'Samples remaining:'
-
-/** How far the camera can be from an abductable and still show the hover text. */
-export const ABDUCTABLE_POINTER_MAX_DISTANCE_METERS = 9
-
-/**
- * Minimum time between `requestProbe` sends from an abductable pointer click.
- * Temporary defensive measure.
- */
-export const ABDUCTABLE_PROBE_REQUEST_COOLDOWN_SECONDS = 0.5
 
 /** Scene-space height of the ring the direction arrow travels. */
 export const RED_ARROW_RING_Y = 45

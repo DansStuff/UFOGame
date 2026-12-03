@@ -2,43 +2,17 @@
  * Client-only. Mirrors the cow described on GameState into a local entity.
  * A new spawn id replaces the cow. Id 0 or a zero direction removes it.
  */
-import {
-  Animator,
-  ColliderLayer,
-  engine,
-  Entity,
-  GltfContainer,
-  InputAction,
-  pointerEventsSystem,
-  Transform
-} from '@dcl/sdk/ecs'
+import { Animator, engine, Entity, GltfContainer, Transform } from '@dcl/sdk/ecs'
 import { Vector3 } from '@dcl/sdk/math'
 import { EntityNames } from '../../assets/scene/entity-names'
-import {
-  ABDUCTABLE_HOVER_TEXT,
-  ABDUCTABLE_MODELS,
-  ABDUCTABLE_POINTER_MAX_DISTANCE_METERS,
-  ABDUCTABLE_PROBE_REQUEST_COOLDOWN_SECONDS,
-  PLANET_SURFACE_RADIUS_METERS
-} from './constants'
+import { ABDUCTABLE_MODELS, PLANET_SURFACE_RADIUS_METERS } from './constants'
 import { getGameState, type AbductableDirectionSnapshot } from '../gamestate'
-import { requestProbe } from '../networking/client'
 import { Abductable, findAbductable } from './components'
 import { hasPlacement, outwardDirection } from './geometry'
 import { rotationWithUp } from '../sphere/geometry'
 import { placeOnPlanet, placeOnShip, resetClientCarry } from './placement'
 import { findNamed, findPlanet } from './sceneLookup'
 import { detachMooSpeaker } from './sound'
-
-/** Last time a pointer click was allowed to send `requestProbe`. Temporary defensive measure. */
-let lastProbeRequestAt = 0
-
-function sendProbeRequestFromPointer(abductableId: number): void {
-  const now = Date.now()
-  if (now - lastProbeRequestAt < ABDUCTABLE_PROBE_REQUEST_COOLDOWN_SECONDS * 1000) return
-  lastProbeRequestAt = now
-  requestProbe(abductableId)
-}
 
 function spawnAbductable(
   planet: Entity,
@@ -60,24 +34,12 @@ function spawnAbductable(
     rotation: rotationWithUp(outward),
     scale: Vector3.create(model.scale, model.scale, model.scale)
   })
+  // No colliders: nothing clicks the cow. Probing will come from the probe minigame (src/probing/).
   GltfContainer.create(entity, {
     src: model.src,
-    visibleMeshesCollisionMask: ColliderLayer.CL_POINTER
+    visibleMeshesCollisionMask: 0,
+    invisibleMeshesCollisionMask: 0
   })
-  pointerEventsSystem.onPointerDown(
-    {
-      entity,
-      opts: {
-        button: InputAction.IA_POINTER,
-        hoverText: ABDUCTABLE_HOVER_TEXT,
-        showFeedback: true,
-        maxDistance: ABDUCTABLE_POINTER_MAX_DISTANCE_METERS
-      }
-    },
-    () => {
-      sendProbeRequestFromPointer(id)
-    }
-  )
   Animator.create(entity, {
     states: model.clips.map((clip) => {
       const idle = clip === model.idleClip
@@ -97,7 +59,6 @@ function removeAbductables(): void {
   for (const [entity] of engine.getEntitiesWith(Abductable)) entities.push(entity)
   for (const entity of entities) {
     detachMooSpeaker(entity)
-    pointerEventsSystem.removeOnPointerDown(entity)
     engine.removeEntity(entity)
   }
 }
