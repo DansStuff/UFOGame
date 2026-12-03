@@ -26,3 +26,21 @@ export const PROBE_CLAIM_POSITION_SLACK_METERS = 1
  * and can overlap a little, so this only stops scripted spam.
  */
 export const PROBE_CLAIM_MIN_INTERVAL_SECONDS = 0.25
+
+// MARK: Targets (client)
+// Circles to tap or click while in the minigame. Each hit claims a probe. Missing one costs
+// nothing. Positions and timing are local to each client.
+
+/** How long each circle stays up, in seconds. Its inner circle grows to fill it over this time. */
+export const PROBE_TARGET_LIFETIME_SECONDS = 1
+
+/** Average time between new circles, in seconds, and how far each gap may vary from it (0.2 is ±20%). */
+export const PROBE_TARGET_INTERVAL_SECONDS = 1
+export const PROBE_TARGET_INTERVAL_JITTER = 0.2
+
+/** Wait before the first circle, so none appear while the camera zooms in: one circle's appearance. */
+export const PROBE_TARGET_START_DELAY_SECONDS = PROBE_TARGET_LIFETIME_SECONDS
+
+/** Circle centers land in the middle third of the screen on both axes, in percent. */
+export const PROBE_TARGET_AREA_MIN_PERCENT = 100 / 3
+export const PROBE_TARGET_AREA_MAX_PERCENT = 200 / 3

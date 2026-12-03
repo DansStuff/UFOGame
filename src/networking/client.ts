@@ -43,10 +43,7 @@ export function setOnTabloids(handler: (newsstandId: number) => void): void {
   onTabloids = handler
 }
 
-/**
- * Asks the server to probe the cow with this id. Ignored until the room is ready.
- * Nothing calls it since the cow lost its pointer event; the probe minigame will.
- */
+/** Asks the server to probe the cow with this id (a hit circle in the probe minigame). Ignored until the room is ready. */
 export function requestProbe(abductableId: number): void {
   if (isServer() || !room.isReady()) return
   room.send('requestProbe', { requestedAt: Date.now(), abductableId })

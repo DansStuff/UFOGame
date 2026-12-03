@@ -6,16 +6,24 @@
  * The camera's probe shot follows `isInProbeMinigame`. Each client decides for its own
  * player; nothing is synced.
  *
- * The probing itself is not designed yet. `requestProbe` (networking/client.ts) and the
- * server's probe handling are kept for it.
+ * While in it, circles appear in the middle of the screen (`targets.ts`, drawn by
+ * `ui/layers/probeTargets.layer.tsx`). Hitting one sends `requestProbe` for the cow, which
+ * the server checks (`claims.ts`) before taking a sample. Missing one costs nothing.
+ * On desktop the cursor is freed on entry so the circles can be clicked.
  */
-import { engine, getWorldPosition, Transform } from '@dcl/sdk/ecs'
+import { engine, getWorldPosition, PointerLock, Transform } from '@dcl/sdk/ecs'
 import { isServer } from '@dcl/sdk/network'
+import { isMobile } from '@dcl/sdk/platform'
 import { EntityNames } from '../../assets/scene/entity-names'
 import { getCowAboard, type CowAboard } from '../abduction/cowAboard'
 import { findNamed } from '../abduction/sceneLookup'
+import { requestProbe } from '../networking/client'
+import { playSfx } from '../sfx'
 import { SHIP_CENTER_X, SHIP_CENTER_Z, SHIP_TILT_SAFE_RADIUS } from '../ship/constants'
 import { PROBE_MINIGAME_EXIT_MARGIN_METERS, PROBE_MINIGAME_MAX_BELOW_SHIP_METERS } from './constants'
+import { startProbeTargets, stopProbeTargets, takeProbeTarget, updateProbeTargets } from './targets'
+
+export { getProbeTargets, probeTargetProgress, type ProbeTarget } from './targets'
 
 let active = false
 /** Spawn id of the cow this player started probing. */
@@ -45,22 +53,41 @@ function localPlayerWithin(radius: number): boolean {
   return Math.hypot(player.position.x - SHIP_CENTER_X, player.position.z - SHIP_CENTER_Z) <= radius
 }
 
+/** Frees the cursor on desktop so the circles can be clicked. Mobile has no cursor. */
+function releaseCursor(): void {
+  if (isMobile()) return
+  const lock = PointerLock.getMutableOrNull(engine.CameraEntity)
+  if (lock === null) PointerLock.createOrReplace(engine.CameraEntity, { isPointerLocked: false })
+  else if (lock.isPointerLocked) lock.isPointerLocked = false
+}
+
 function enter(cow: CowAboard): void {
   active = true
   activeCowId = cow.id
+  releaseCursor()
+  startProbeTargets()
   console.log(`[CLIENT] Probe minigame entered (cow ${cow.id})`)
 }
 
 function exit(reason: string): void {
   active = false
+  stopProbeTargets()
   console.log(`[CLIENT] Probe minigame left: ${reason}`)
 }
 
-function ProbeMinigameSystem(): void {
+/** Called by the UI when this player hits a circle. Claims a probe on the cow being probed. */
+export function hitProbeTarget(id: number): void {
+  if (!active || !takeProbeTarget(id)) return
+  playSfx('uiClick')
+  requestProbe(activeCowId)
+}
+
+function ProbeMinigameSystem(dt: number): void {
   const cow = getCowAboard()
   if (active) {
     if (cow === null || cow.id !== activeCowId) exit('the cow is no longer aboard')
     else if (!localPlayerWithin(SHIP_TILT_SAFE_RADIUS + PROBE_MINIGAME_EXIT_MARGIN_METERS)) exit('walked out of the safe zone')
+    else updateProbeTargets(dt)
     return
   }
   if (cow !== null && cow.aboveDeck && localPlayerWithin(SHIP_TILT_SAFE_RADIUS)) enter(cow)
@@ -69,6 +96,7 @@ function ProbeMinigameSystem(): void {
 export function setupProbing(): void {
   active = false
   activeCowId = 0
+  stopProbeTargets()
   if (isServer()) return
   engine.addSystem(ProbeMinigameSystem)
 }

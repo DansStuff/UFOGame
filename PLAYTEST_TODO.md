@@ -45,7 +45,9 @@ Owner: **Claude** = Claude drafts it, you review. **Together** = complex, we des
   - [x] Probe shot blended with the saucer camera or the default camera (`getProbeShotBlend`).
   - [x] Enter by standing in the safe zone while the cow levitates; leave by walking out or when the cow is gone.
     The cow's pointer event is removed.
-  - [ ] Design the probing mechanic itself (no samples are earned until then).
+  - [x] Probing mechanic: tap/click circles in the middle of the screen; each hit claims a sample
+    (server-checked), successful probes counted per player.
+  - [ ] Tune circle size, timing and colors in-world; probe hit feedback (sound, effect).
   - [ ] Tune framing in-world (distance, angle, focus between cow and probe arms, dome clipping).
 - [ ] **Wearable reward**: 3 tiers of probe attachment worn on the character.
   - [ ] Wearable designs (3 tiers).

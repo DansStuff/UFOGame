@@ -3,6 +3,8 @@
  * Prefix names so they still make sense away from the module that uses them.
  */
 
+import { Color4 } from '@dcl/sdk/math'
+
 // MARK: Debug
 
 /**
@@ -62,6 +64,14 @@ export const REDEEM_TIER_PIP_SIZE = 32
 /** The progress marker riding the track: the alien head, rendered by `tools/render_ui_alien_head.py`. */
 export const REDEEM_MARKER_IMAGE = 'assets/images/ui/alien_head.png'
 export const REDEEM_MARKER_SIZE = 96
+
+// MARK: Probe targets
+
+/** Diameter of each probe minigame circle, in virtual pixels. */
+export const PROBE_TARGET_SIZE = 140
+/** The circle to hit, and the inner circle that grows to fill it as its time runs out. */
+export const PROBE_TARGET_OUTER_COLOR = Color4.create(0.3, 0.85, 0.45, 0.9)
+export const PROBE_TARGET_INNER_COLOR = Color4.create(0.6, 0.25, 0.9, 0.95)
 
 // MARK: Settings
 
