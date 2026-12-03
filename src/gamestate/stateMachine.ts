@@ -7,7 +7,8 @@ import { isServer } from '@dcl/sdk/network'
 import { noteActivity } from '../player/activity'
 import { replaceAbductable } from '../abduction'
 import { publishPlanetProps } from '../planetProps'
-import { awardSamplesToCrew } from '../samples'
+import { probeClaimRejection, resetProbeClaims } from '../probing/claims'
+import { awardSamplesToCrew, recordProbe } from '../samples'
 import {
   applyAbductableSampleTaken,
   applyRoundEnded,
@@ -111,6 +112,7 @@ function publishPhase(to: string): void {
 
 export function setupStateMachine(): void {
   currentState = 'idle'
+  resetProbeClaims()
   if (!isServer()) return
 
   setupServerInbox({
@@ -135,7 +137,13 @@ export function setupStateMachine(): void {
       publishPlanetProps(from)
     },
     onProbe: (from, abductableId) => {
+      const rejection = probeClaimRejection(from)
+      if (rejection !== null) {
+        console.log(`[SERVER] Ignored probe of cow ${abductableId} from ${from}: ${rejection}`)
+        return
+      }
       if (processEvent({ type: 'PROBE', abductableId })) {
+        recordProbe(from)
         console.log(`[SERVER] Cow ${abductableId} probed by ${from}`)
       }
     },

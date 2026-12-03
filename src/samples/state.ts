@@ -1,5 +1,5 @@
 /**
- * Synced per-player sample totals for the players in the scene. The server is the only writer.
+ * Synced per-player sample totals and successful probe counts for the players in the scene. The server is the only writer.
  * Each client reads its own entry; the others are there for later (nametags, a leaderboard).
  */
 import { engine, Entity, Schemas } from '@dcl/sdk/ecs'
@@ -12,7 +12,9 @@ export const PlayerSamplesState = engine.defineComponent('samples:PlayerState', 
     Schemas.Map({
       /** Lower-cased wallet address. */
       address: Schemas.String,
-      samples: Schemas.Int
+      samples: Schemas.Int,
+      /** This player's own successful probes. */
+      probes: Schemas.Int
     })
   )
 })
@@ -38,7 +40,7 @@ export function getPlayerSamples(address: string): number | null {
 }
 
 /** Server-only. Replaces the synced list. */
-export function writePlayerSamples(players: Array<{ address: string; samples: number }>): void {
+export function writePlayerSamples(players: Array<{ address: string; samples: number; probes: number }>): void {
   if (stateEntity === null) return
   PlayerSamplesState.getMutable(stateEntity).players = players.map((player) => ({ ...player }))
 }

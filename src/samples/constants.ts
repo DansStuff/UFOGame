@@ -11,6 +11,8 @@ export const SAMPLE_REWARD_TIERS = [10, 30, 60]
 
 /** Player Storage key holding a player's sample total (a JSON number). */
 export const SAMPLES_STORAGE_KEY = 'samples'
+/** Player Storage key holding a player's successful probe count (a JSON number). */
+export const PROBES_STORAGE_KEY = 'probes'
 
 /** How often the server checks who is in the scene, to load joiners and save leavers. */
 export const SAMPLES_ROSTER_POLL_SECONDS = 1
