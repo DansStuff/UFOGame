@@ -48,8 +48,8 @@ export const CARGO_MODELS: Record<CargoKind, CargoModel> = {
     // The file is 0.737 m tall.
     centerY: 0.37,
     restY: -0.5,
-    // A giant cob: as heavy as two players.
-    weight: 2,
+    // A giant cob: as heavy as four players. Try 4-5 in playtest.
+    weight: 4,
     // The file spans 1.52 m along X and 0.75 m along Z, so 4.56 m by 2.24 m on the deck.
     pickupHalfLength: 2.3,
     // Half the cob's width (1.1 m) plus room for the avatar to bump into it.
