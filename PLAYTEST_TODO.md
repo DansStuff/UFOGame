@@ -25,7 +25,7 @@ Owner: **Claude** = Claude drafts it, you review. **Together** = complex, we des
     for your approval.
 - [x] **Player highlight** (Claude): a glowing ring under **your own player only**, so you can find
   yourself in a crowd. Child of the ship, placed under you each frame, so it lies flat on the tilted deck.
-- [ ] **Per-player samples + progress UI** (Claude, DUCK): rough draft of the progress toward the
+- [x] **Per-player samples + progress UI** (Claude, DUCK): rough draft of the progress toward the
   3 wearable tiers.
   - Samples are **per player and persisted** (server storage, by wallet). When a cow is probed,
     everyone in the game earns the samples at once, but each keeps their own count.

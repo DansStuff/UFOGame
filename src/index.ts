@@ -12,6 +12,7 @@ import { setupStateMachine } from './gamestate/stateMachine'
 import { setupMusic } from './music'
 import { setupClientRoom } from './networking/client'
 import { setupPlanetProps } from './planetProps'
+import { setupSamples } from './samples'
 import { setupActivity } from './player/activity'
 import { setupSceneEntities } from './scene/entities'
 import { setupSfx } from './sfx'
@@ -33,6 +34,7 @@ export function main() {
   setupAbduction()
   setupCargo()
   setupPlanetProps()
+  setupSamples()
   setupActivity()
 
   if (isServer()) {

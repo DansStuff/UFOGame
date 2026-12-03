@@ -68,6 +68,10 @@ export const SAMPLES_HUD_TOP = 16
 export const SAMPLES_HUD_WIDTH = 460
 export const SAMPLES_HUD_HEIGHT = 48
 
+/** Progress bar toward the next reward tier, under the pill, in virtual pixels. */
+export const SAMPLES_PROGRESS_HEIGHT = 18
+export const SAMPLES_PROGRESS_GAP = 6
+
 // MARK: Tutorial
 
 /**

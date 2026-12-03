@@ -7,6 +7,7 @@ import { isServer } from '@dcl/sdk/network'
 import { noteActivity } from '../player/activity'
 import { replaceAbductable } from '../abduction'
 import { publishPlanetProps } from '../planetProps'
+import { awardSamplesToCrew } from '../samples'
 import {
   applyAbductableSampleTaken,
   applyRoundEnded,
@@ -68,6 +69,7 @@ function applyTransition(from: GamePhase, to: GamePhase, event: GameEvent): void
   if (event.type === 'PROBE') {
     notifyProbed(Date.now())
     const remaining = applyAbductableSampleTaken()
+    awardSamplesToCrew(1)
     if (remaining > 0) return
     console.log(`[STATE] Abductable ${event.abductableId} has no samples left`)
     replaceAbductable()
