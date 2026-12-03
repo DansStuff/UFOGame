@@ -40,8 +40,8 @@ export const TABLOID_BOX_MAX_PIXELS = 1495
 export const TABLOID_START_SCALE = 0.05
 /** Whole turns spun during the approach. */
 export const TABLOID_SPIN_TURNS = 2
-/** The page settles at up to this tilt either way, in degrees. 180 gives any angle. */
-export const TABLOID_MAX_TILT_DEGREES = 180
+/** The page settles at up to this tilt either way, in degrees, so it lands near upright and stays readable. 180 gives any angle. */
+export const TABLOID_MAX_TILT_DEGREES = 10
 /** Page centers land within this band of the screen, in percent, on both axes. */
 export const TABLOID_CENTER_MIN_PERCENT = 25
 export const TABLOID_CENTER_MAX_PERCENT = 75
