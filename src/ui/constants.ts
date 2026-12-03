@@ -42,13 +42,26 @@ export const REDEEM_PADDING = 24
 /** Title row height inside the redeem samples window. */
 export const REDEEM_HEADER_HEIGHT = 64
 
-/** Progress bar toward the next reward tier, and the text sizes around it, in virtual pixels. */
-export const REDEEM_PROGRESS_WIDTH = '50vw'
-export const REDEEM_PROGRESS_HEIGHT = 28
+/** Text sizes in the redeem window, in virtual pixels. */
 export const REDEEM_TOTAL_FONT_SIZE = 40
 export const REDEEM_TEXT_FONT_SIZE = 24
-/** Gap between the rows of the redeem window body. */
-export const REDEEM_BODY_GAP = 20
+
+/** Reward cards above the track. Width is a percent of the window's inner width; height and gaps are virtual pixels. */
+export const REDEEM_CARD_WIDTH_PERCENT = 18
+export const REDEEM_CARD_HEIGHT = 220
+export const REDEEM_CARD_GAP = 12
+export const REDEEM_CARD_ICON_SIZE = 64
+
+/** The track: its inset from each side (percent), bar thickness, end ticks and tier pips (virtual pixels). */
+export const REDEEM_TRACK_INSET_PERCENT = 6
+export const REDEEM_TRACK_HEIGHT = 16
+export const REDEEM_TICK_WIDTH = 6
+export const REDEEM_TICK_HEIGHT = 44
+export const REDEEM_TIER_PIP_SIZE = 32
+
+/** The progress marker riding the track: the alien head, rendered by `tools/render_ui_alien_head.py`. */
+export const REDEEM_MARKER_IMAGE = 'assets/images/ui/alien_head.png'
+export const REDEEM_MARKER_SIZE = 96
 
 // MARK: Settings
 
