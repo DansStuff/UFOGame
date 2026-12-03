@@ -34,6 +34,9 @@ Owner: **Claude** = Claude drafts it, you review. **Together** = complex, we des
 
 ## Together
 
+- [ ] **Refine the redeem window**: battle-pass layout is in (cards over a track, alien head marker),
+  needs a polish pass on sizing, spacing and the placeholder cards.
+
 - [ ] **Point-of-interest models** (Roswell, Area 51): better models, signs readable from every angle.
 - [ ] **Ship crash near POIs**: when the ship enters a POI's radius, it crashes.
   Pick an approach: move the planet relative to the ship, or actually crash the ship.
