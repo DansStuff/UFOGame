@@ -2,6 +2,7 @@ import ReactEcs from '@dcl/sdk/react-ecs'
 import {
   Background,
   ButtonImageClose,
+  ButtonText,
   Column,
   H2,
   Layer,
@@ -13,7 +14,10 @@ import {
 } from '@stom66/dcl-ui-component-kit'
 import { getSettings, updateSettings } from '../../settings'
 import { playSfx, withClick } from '../../sfx'
+import { tutorialLayer } from './tutorial.layer'
 import {
+  SETTINGS_BUTTON_HEIGHT,
+  SETTINGS_BUTTON_WIDTH,
   SETTINGS_HEADER_HEIGHT,
   SETTINGS_PADDING,
   SETTINGS_PANEL_HEIGHT,
@@ -58,8 +62,9 @@ function SettingRow(props: {
 
 // MARK: SettingsLayer
 /**
- * Settings popup, centered on the FullScreen zone, opened from the top-right Settings button.
- * Each row writes straight into `src/settings`, and the domains react from there.
+ * Settings popup, centered on the FullScreen zone, opened from the top-right gear button.
+ * Each toggle row writes straight into `src/settings`, and the domains react from there.
+ * Replay tutorial closes this popup and opens the tutorial from its first page.
  */
 class SettingsLayer extends Layer {
   constructor() {
@@ -131,6 +136,22 @@ class SettingsLayer extends Layer {
             onChange={(value) => updateSettings({ musicEnabled: value })}
           />
         </Column>
+        <Row key="settings_footer" height="auto" spacing={0} justifyContent="center">
+          <ButtonText
+            key="btn_tutorial_replay"
+            id="btn_tutorial_replay"
+            textLabel="Replay tutorial"
+            width={SETTINGS_BUTTON_WIDTH}
+            height={SETTINGS_BUTTON_HEIGHT}
+            fontSize={SETTINGS_ROW_FONT_SIZE}
+            borderColor={theme.colors.secondary}
+            fontColor={theme.colors.light}
+            callback={withClick(() => {
+              this.close()
+              tutorialLayer.open()
+            })}
+          />
+        </Row>
       </Column>
     )
   }

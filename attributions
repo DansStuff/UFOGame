@@ -10,3 +10,5 @@ ui_whoosh_in.ogg / ui_whoosh_out.ogg: "Swosh swoosh whoosh air sound" by qubodup
 Music (CC0, OpenGameArt; candidates in references/music/):
 music_y_files.ogg: "The Y Files" by tad, CC0, https://opengameart.org/content/the-y-files (re-encoded to OGG)
 ship_speedup.ogg / ship_slowdown.ogg: synthesized for this project (tools/synth_ufo_speed.py), no third-party source
+
+UI icons (placeholder HUD gear and horse): Font Awesome Free by Fonticons, Inc., CC BY 4.0, https://fontawesome.com/license/free (via the DUCK UI kit atlas)

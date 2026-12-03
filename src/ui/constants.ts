@@ -25,11 +25,11 @@ export const POPUP_PANEL_HEIGHT = '75vh'
 
 // MARK: HUD buttons
 
-/** Side of each square top-right button (Tutorial, Redeem Samples), as a share of screen height. */
-export const HUD_BUTTON_SIZE = '20.8vh'
+/** Side of each square top-right icon button (Redeem Samples, Settings), as a share of screen height. */
+export const HUD_BUTTON_SIZE = '12vh'
 
-/** Theme-base px for the top-right button labels (theme default is 14). */
-export const HUD_BUTTON_FONT_SIZE = 24
+/** Side of the icon inside each top-right button. */
+export const HUD_BUTTON_ICON_SIZE = '7.5vh'
 
 /** Gap between the top-right buttons, in virtual pixels. */
 export const HUD_BUTTON_GAP = 12
@@ -61,6 +61,10 @@ export const SETTINGS_PADDING = 24
 
 /** Title row height inside the settings popup. */
 export const SETTINGS_HEADER_HEIGHT = 64
+
+/** Replay tutorial button in the settings popup, in virtual pixels. */
+export const SETTINGS_BUTTON_WIDTH = 320
+export const SETTINGS_BUTTON_HEIGHT = 64
 
 /** Height of each setting row, its label size and its toggle's track height, in virtual pixels. */
 export const SETTINGS_ROW_HEIGHT = 80
