@@ -20,8 +20,13 @@ export type CargoModel = {
   restY: number
   /** Weight on steering, in players standing at the item's spot (see deckWeights in ship/motion.ts). */
   weight: number
-  /** Text shown next to the proximity prompt. */
-  removeHoverText: string
+  /**
+   * Pickup area: a player standing within `pickupRadius` meters (horizontal, in ship space) of the
+   * item's long axis eats it. The axis runs along the model's X, `pickupHalfLength` meters each way
+   * from the origin, already scaled.
+   */
+  pickupHalfLength: number
+  pickupRadius: number
   /** Ship-local height of the tutorial arrow's tip while the item rests on the deck. */
   arrowY: number
   /** Tutorial arrow scale, a bit smaller than the cow's (TUTORIAL_ARROW_COW_SCALE). */
@@ -45,7 +50,10 @@ export const CARGO_MODELS: Record<CargoKind, CargoModel> = {
     restY: -0.5,
     // A giant cob: as heavy as two players.
     weight: 2,
-    removeHoverText: 'Eat corn',
+    // The file spans 1.52 m along X and 0.75 m along Z, so 4.56 m by 2.24 m on the deck.
+    pickupHalfLength: 2.3,
+    // Half the cob's width (1.1 m) plus room for the avatar to bump into it.
+    pickupRadius: 1.6,
     // The cob's top sits about 1.7 m above the deck.
     arrowY: 2,
     arrowScale: 1.75,
@@ -66,10 +74,12 @@ export const CARGO_MIN_SPACING_METERS = 5
 /** Random picks per item before the spacing rule is dropped for it. */
 export const CARGO_PLACEMENT_ATTEMPTS = 30
 
-/** Proximity range for removing cargo. The Explorer clamps proximity at about 3 m. */
-export const CARGO_REMOVE_PROXIMITY_METERS = 3
-/** Minimum time between removal requests from one client. */
-export const CARGO_REMOVE_REQUEST_COOLDOWN_SECONDS = 0.5
+/**
+ * Ship-local height band, from the deck, where a player counts for pickup. Tall, so a player
+ * mid-jump or a server position that lags a little behind still counts; players below the deck do not.
+ */
+export const CARGO_PICKUP_MIN_Y = -1
+export const CARGO_PICKUP_MAX_Y = 4
 
 // MARK: Arrival
 // Clients animate items that arrive while they watch: up the abduction beam from the

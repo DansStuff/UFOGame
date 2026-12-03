@@ -10,12 +10,12 @@ Owner: **Claude** = Claude drafts it, you review. **Together** = complex, we des
 
 ## Claude's first draft
 
-- [ ] **Corn picked up by proximity** (Claude): replace the E-press pointer event with an automatic pickup.
+- [x] **Corn picked up by proximity** (Claude): replace the E-press pointer event with an automatic pickup.
   - Server-side distance check, not TriggerArea: the server has no physics, and it already owns cargo.
     Each tick, turn each player's position into ship-local space (so ship tilt doesn't matter) and
     measure the horizontal distance to the cob's long axis, not just its origin, since the cob is ~4.5 m long.
   - Remove `requestRemoveCargo` and its pointer event; the crunch SFX and removal stay the same.
-  - Keep the tutorial arrow; only the hover text changes, since there's no button to press now.
+  - Keep the tutorial arrow; the hover text is gone, since there's no button to press now.
 - [ ] **Heavier corn** (Claude): cob `weight` 2 -> 4 players (`src/cargo/constants.ts`), tune 4-5 in playtest.
 - [ ] **Readable tabloids** (Claude): keep the spin-in, but land close to upright
   (`TABLOID_MAX_TILT_DEGREES` 180 -> ~10).
