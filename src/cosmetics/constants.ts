@@ -84,3 +84,21 @@ export const NAMEPLATE_ALIEN_BRIGHTNESS = 1
 
 /** Whether you see a nameplate over your own avatar. */
 export const NAMEPLATE_SHOW_LOCAL_PLAYER = true
+
+// MARK: Player highlight
+
+/** Glowing ring on the deck under the local player, so you can find yourself in a crowd. White on transparent, tinted below. Made by `tools/make_highlight_ring.py`. */
+export const PLAYER_HIGHLIGHT_TEXTURE = 'assets/images/player_highlight_ring.png'
+/** Width of the ring's square, in meters. The ring itself spans about 78% of it. */
+export const PLAYER_HIGHLIGHT_DIAMETER_METERS = 1.8
+/** Ship-local height above the deck (local Y 0), enough to stay clear of z-fighting. */
+export const PLAYER_HIGHLIGHT_DECK_Y = 0.04
+/** Tint and glow. Alien green, close to the HUD's secondary color but brighter. */
+export const PLAYER_HIGHLIGHT_COLOR = Color4.create(0.45, 1, 0.6, 0.9)
+export const PLAYER_HIGHLIGHT_EMISSIVE_INTENSITY = 2
+/**
+ * The ring shows only while the player's ship-local height is in this band: on the deck,
+ * jumping, or on the dome. Off the ship (falling past the rim) it hides.
+ */
+export const PLAYER_HIGHLIGHT_MIN_LOCAL_Y = -1
+export const PLAYER_HIGHLIGHT_MAX_LOCAL_Y = 10

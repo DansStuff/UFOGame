@@ -23,8 +23,8 @@ Owner: **Claude** = Claude drafts it, you review. **Together** = complex, we des
   - [ ] Toggle: default camera control (turns off the saucer VirtualCamera and gives the player the Explorer's own camera).
   - [ ] Toggle: music on/off. No music in the scene yet: Claude sources a CC0 loop
     (credit in `attributions`) for your approval.
-- [ ] **Player highlight** (Claude): a glowing ring under **your own player only**, so you can find
-  yourself in a crowd (`AvatarAttach` to the local player, flat disc on the ground).
+- [x] **Player highlight** (Claude): a glowing ring under **your own player only**, so you can find
+  yourself in a crowd. Child of the ship, placed under you each frame, so it lies flat on the tilted deck.
 - [ ] **Per-player samples + progress UI** (Claude, DUCK): rough draft of the progress toward the
   3 wearable tiers.
   - Samples are **per player and persisted** (server storage, by wallet). When a cow is probed,
