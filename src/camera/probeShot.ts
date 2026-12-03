@@ -1,10 +1,10 @@
 /**
  * The probe shot: a close view of the cow and the probing contraption at the ship's center,
- * on while the probe sequence runs (`abduction/probeTarget.ts`). It looks from the side the
+ * on while this player is in the probe minigame (`src/probing/`). It looks from the side the
  * camera was already on when the shot started, so blending in does not swing around the ship.
  */
 import { Vector3 } from '@dcl/sdk/math'
-import { getProbeTarget } from '../abduction/probeTarget'
+import { getProbedCow } from '../probing'
 import {
   CAMERA_PROBE_ANGLE_OFF_HORIZONTAL_DEGREES,
   CAMERA_PROBE_COW_WEIGHT,
@@ -22,11 +22,11 @@ export function resetProbeShot(): void {
   lastFocus = null
 }
 
-/** The point the shot looks at: between the probe arms and the cow, or null when no probe sequence is on. */
+/** The point the shot looks at: between the probe arms and the cow, or null when this player is not probing. */
 export function probeShotFocus(): Vector3 | null {
-  const target = getProbeTarget()
-  if (target === null) return null
-  const focus = target.probes === null ? target.cow : Vector3.lerp(target.probes, target.cow, CAMERA_PROBE_COW_WEIGHT)
+  const cow = getProbedCow()
+  if (cow === null) return null
+  const focus = cow.probes === null ? cow.position : Vector3.lerp(cow.probes, cow.position, CAMERA_PROBE_COW_WEIGHT)
   lastFocus = focus
   return focus
 }

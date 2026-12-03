@@ -5,7 +5,7 @@
  *   or, with the `defaultCameraControl` setting, an estimate of the Explorer's own camera
  *   (`defaultView.ts`).
  * - Probe shot (`probeShot.ts`): a close view of the cow and the probing contraption while
- *   the probe sequence runs. `probeBlend` eases toward 1 while it runs and toward 0 after;
+ *   this player is in the probe minigame (`src/probing/`). `probeBlend` eases toward 1 while it runs and toward 0 after;
  *   other domains read it with `getProbeShotBlend`.
  * `intro.ts` is the opening fly-in, which lands on the saucer camera. `rig.ts` holds the
  * shared pose and transform math.

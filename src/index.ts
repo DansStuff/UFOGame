@@ -12,6 +12,7 @@ import { setupStateMachine } from './gamestate/stateMachine'
 import { setupMusic } from './music'
 import { setupClientRoom } from './networking/client'
 import { setupPlanetProps } from './planetProps'
+import { setupProbing } from './probing'
 import { setupSamples } from './samples'
 import { setupActivity } from './player/activity'
 import { setupSceneEntities } from './scene/entities'
@@ -45,6 +46,7 @@ export function main() {
   setupSceneEntities()
   setupSfx()
   setupMusic()
+  setupProbing()
   setupCamera()
   setupClientRoom()
   setupShipWind()

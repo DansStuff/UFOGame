@@ -88,10 +88,10 @@ export const ABDUCTABLE_LIFT_METERS_PER_SECOND = 3
 export const ABDUCTABLE_LIFT_ABOVE_SHIP_METERS = 1.5
 
 /**
- * The probe sequence (and the camera's probe shot) starts once the carried cow comes up
- * within this many meters below the ship origin, so it starts as the cow rises through the deck.
+ * The carried cow counts as levitating above the deck once its origin (its feet) is this
+ * many meters above the ship-local deck (Y 0). The probe minigame can start from then.
  */
-export const PROBE_SEQUENCE_START_BELOW_SHIP_METERS = 3
+export const PROBE_COW_ABOVE_DECK_METERS = 0
 
 /** Client-only tumble while the abductable is off the surface, in degrees per second. */
 export const ABDUCTABLE_SPIN_DEGREES_PER_SECOND = 40

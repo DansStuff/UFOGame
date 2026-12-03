@@ -43,6 +43,9 @@ Owner: **Claude** = Claude drafts it, you review. **Together** = complex, we des
   (`surfaceZones` already detects entering the sign zones; the server only logs it today.)
 - [ ] **Cow probing minigame camera**: VirtualCamera transition that frames the probing action.
   - [x] Probe shot blended with the saucer camera or the default camera (`getProbeShotBlend`).
+  - [x] Enter by standing in the safe zone while the cow levitates; leave by walking out or when the cow is gone.
+    The cow's pointer event is removed.
+  - [ ] Design the probing mechanic itself (no samples are earned until then).
   - [ ] Tune framing in-world (distance, angle, focus between cow and probe arms, dome clipping).
 - [ ] **Wearable reward**: 3 tiers of probe attachment worn on the character.
   - [ ] Wearable designs (3 tiers).
