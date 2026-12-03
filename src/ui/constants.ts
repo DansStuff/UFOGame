@@ -227,3 +227,13 @@ export const PROBE_REWARD_END_SCALE = 0.6
 export const PROBE_REWARD_COLOR = Color4.create(1, 0.85, 0.2, 1)
 export const PROBE_REWARD_OUTLINE_COLOR = Color4.create(0.08, 0.05, 0.12, 1)
 export const PROBE_REWARD_OUTLINE_PIXELS = 3
+
+// MARK: Cow samples bar
+
+/** Bar at the bottom of the screen showing the samples the cow has left, while it is aboard. */
+export const COW_SAMPLES_BAR_WIDTH_PERCENT = 40
+export const COW_SAMPLES_BAR_HEIGHT = 28
+/** Gap from the bottom of the screen, in percent of its height: clear of the debug button below. */
+export const COW_SAMPLES_BAR_BOTTOM_PERCENT = 9
+/** Hot magenta, like the probe circles' inner fill. */
+export const COW_SAMPLES_BAR_COLOR = Color4.create(0.9, 0.15, 0.55, 1)

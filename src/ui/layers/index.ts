@@ -1,5 +1,6 @@
 import type { Layer } from '@stom66/dcl-ui-component-kit'
 import { toastHostLayer } from '@stom66/dcl-ui-component-kit'
+import { cowSamplesLayer } from './cowSamples.layer'
 import { debugLayer } from './debug.layer'
 import { hudButtonsLayer } from './hudButtons.layer'
 import { probeRewardsLayer } from './probeRewards.layer'
@@ -12,4 +13,4 @@ import { tutorialLayer } from './tutorial.layer'
  * Every HUD layer, bottom to top. Paint order also follows each Layer's zIndex.
  * toastHostLayer stays last so showToast() works from any domain.
  */
-export const layers: Layer[] = [debugLayer, hudButtonsLayer, probeTargetsLayer, probeRewardsLayer, redeemLayer, settingsLayer, tutorialLayer, toastHostLayer]
+export const layers: Layer[] = [debugLayer, cowSamplesLayer, hudButtonsLayer, probeTargetsLayer, probeRewardsLayer, redeemLayer, settingsLayer, tutorialLayer, toastHostLayer]

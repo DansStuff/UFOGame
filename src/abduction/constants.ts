@@ -56,9 +56,6 @@ export const ABDUCTABLE_MODELS: AbductableModel[] = [
   }
 ]
 
-/** Prefix on the SamplesRemaining sign. The remaining count is appended. */
-export const SAMPLES_REMAINING_LABEL = 'Samples remaining:'
-
 /** Scene-space height of the ring the direction arrow travels. */
 export const RED_ARROW_RING_Y = 45
 

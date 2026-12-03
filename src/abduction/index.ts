@@ -7,8 +7,8 @@
  *
  * Server: `lift.ts` checks the ship is over the cow (surfaceZones geometry), owns the lift onto the ship, and the fall back down.
  * Client: `spawn.ts` and `placement.ts` mirror the cow from GameState,
- * `spinner.ts` tumbles it while airborne, `arrows.ts` and `samplesLabel.ts`
- * drive the guidance arrows and the ship sign, and `sound.ts` plays the moo.
+ * `spinner.ts` tumbles it while airborne, `arrows.ts` drives the guidance arrows,
+ * `cowSamples.ts` reports the samples left for the HUD bar, and `sound.ts` plays the moo.
  */
 import { engine } from '@dcl/sdk/ecs'
 import { isServer } from '@dcl/sdk/network'
@@ -16,7 +16,7 @@ import { setOnProbeAccepted } from '../networking/client'
 import { AbductableArrowSystem, CompassArrowSystem, RedArrowSystem } from './arrows'
 import { AbductableAngleSystem, replaceAbductable, resetLift } from './lift'
 import { resetClientCarry } from './placement'
-import { SamplesRemainingSystem } from './samplesLabel'
+import { HideSamplesSignSystem } from './cowSamples'
 import { resetSceneLookup } from './sceneLookup'
 import { MooOnPickupSystem, preloadProbeClips, playProbeSound, resetMooSpeaker } from './sound'
 import { AbductableSpawnSystem } from './spawn'
@@ -24,6 +24,7 @@ import { SpinnerSystem } from './spinner'
 
 export { replaceAbductable } from './lift'
 export { getCowAboard, type CowAboard } from './cowAboard'
+export { getCowSamplesFraction } from './cowSamples'
 
 export function setupAbduction(): void {
   resetSceneLookup()
@@ -45,5 +46,5 @@ export function setupAbduction(): void {
   engine.addSystem(RedArrowSystem)
   engine.addSystem(CompassArrowSystem)
   engine.addSystem(AbductableArrowSystem)
-  engine.addSystem(SamplesRemainingSystem)
+  engine.addSystem(HideSamplesSignSystem)
 }
