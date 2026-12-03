@@ -94,7 +94,7 @@ export const PROBE_COW_ABOVE_DECK_METERS = 0
 export const ABDUCTABLE_SPIN_DEGREES_PER_SECOND = 40
 
 /** Client-only slide toward the ship center while carried, in meters per second. */
-export const ABDUCTABLE_CENTER_METERS_PER_SECOND = 1
+export const ABDUCTABLE_CENTER_METERS_PER_SECOND = 2
 
 /** Acceleration toward the planet center after the beam lets go, in meters per second squared. */
 export const ABDUCTABLE_FALL_GRAVITY_METERS_PER_SECOND_SQUARED = 20
