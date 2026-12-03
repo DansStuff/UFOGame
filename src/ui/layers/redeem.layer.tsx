@@ -235,7 +235,7 @@ class RedeemLayer extends Layer {
           <H2 key="redeem_title" value="Redeem Samples" fontColor={theme.colors.light} alignSelf="center" />
           <ButtonImageClose key="btn_redeem_close" id="btn_redeem_close" callback={withClick(() => this.close())} />
         </Row>
-        <Column key="redeem_body" flexGrow={1} spacing={0} justifyContent="center" alignItems="center">
+        <Column key="redeem_body" width="100%" flexGrow={1} spacing={0} justifyContent="center" alignItems="center">
           <Text
             key="redeem_total"
             value={samples === null ? 'Loading samples...' : `${samples} ${samples === 1 ? 'sample' : 'samples'} collected`}

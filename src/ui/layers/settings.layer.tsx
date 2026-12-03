@@ -120,7 +120,7 @@ class SettingsLayer extends Layer {
           <H2 key="settings_title" value="Settings" fontColor={theme.colors.light} alignSelf="center" />
           <ButtonImageClose key="btn_settings_close" id="btn_settings_close" callback={withClick(() => this.close())} />
         </Row>
-        <Column key="settings_body" flexGrow={1} spacing={0} justifyContent="flex-start">
+        <Column key="settings_body" width="100%" flexGrow={1} spacing={0} justifyContent="flex-start">
           <SettingRow
             key="setting_camera"
             id="setting_default_camera"
