@@ -97,10 +97,13 @@ export const CAMERA_INTRO_ZOOM_START_FRACTION = 0.55
  * The probe shot looks at a point between the probe arms (0) and the cow (1).
  * The cow drifts to the ship center above the arms while it is probed.
  */
-export const CAMERA_PROBE_COW_WEIGHT = 0.5
+export const CAMERA_PROBE_COW_WEIGHT = 0.4
 
-/** Distance from that point to the camera, in meters. */
-export const CAMERA_PROBE_DISTANCE_METERS = 10
+/**
+ * Distance from that point to the camera, in meters. At 10 m the cow and probe arms filled
+ * about half the screen height; 6 m makes them fill most of it.
+ */
+export const CAMERA_PROBE_DISTANCE_METERS = 6
 
 /** Degrees the probe shot looks down from horizontal. */
 export const CAMERA_PROBE_ANGLE_OFF_HORIZONTAL_DEGREES = 25
