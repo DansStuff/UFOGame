@@ -60,7 +60,7 @@ export const NAMEPLATE_ANCHOR = AvatarAnchorPointType.AAPT_NAME_TAG
 export const NAMEPLATE_OFFSET = Vector3.create(0, 1.1, 0)
 
 /** World units: 10 is about 1 m tall. */
-export const NAMEPLATE_FONT_SIZE = 6.3
+export const NAMEPLATE_FONT_SIZE = 5
 
 export const NAMEPLATE_TEXT_COLOR = Color4.White()
 
@@ -90,7 +90,7 @@ export const NAMEPLATE_SHOW_LOCAL_PLAYER = true
 /** Glowing ring on the deck under the local player, so you can find yourself in a crowd. White on transparent, tinted below. Made by `tools/make_highlight_ring.py`. */
 export const PLAYER_HIGHLIGHT_TEXTURE = 'assets/images/player_highlight_ring.png'
 /** Width of the ring's square, in meters. The ring itself spans about 78% of it. */
-export const PLAYER_HIGHLIGHT_DIAMETER_METERS = 1.8
+export const PLAYER_HIGHLIGHT_DIAMETER_METERS = 2.4
 /** Ship-local height above the deck (local Y 0), enough to stay clear of z-fighting. */
 export const PLAYER_HIGHLIGHT_DECK_Y = 0.04
 /** Tint and glow. Alien green, close to the HUD's secondary color but brighter. */
