@@ -35,7 +35,7 @@ export type AbductableModel = {
 }
 
 /** Playback volume for a probe clip. 1 is the loudest an AudioSource will play. */
-export const ABDUCTABLE_PROBE_VOLUME = 1
+export const ABDUCTABLE_PROBE_VOLUME = 0.7
 
 /** Models that can be placed on the planet. Add a row for each abductable. */
 export const ABDUCTABLE_MODELS: AbductableModel[] = [
