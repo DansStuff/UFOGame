@@ -112,6 +112,12 @@ export const ABDUCTABLE_DEPART_SPIN_TURNS = 4
 /** Meters the cow rises along the ship's up during its exit, speeding up the whole way. */
 export const ABDUCTABLE_DEPART_RISE_METERS = 4
 
+/** Played once as a fully probed cow starts its exit. As long as ABDUCTABLE_DEPART_SECONDS. */
+export const ABDUCTABLE_BEAM_UP_CLIP = 'assets/scene/Sounds/cow_beam_up.mp3'
+
+/** Playback volume for the beam-up clip. 1 is the loudest an AudioSource will play. */
+export const ABDUCTABLE_BEAM_UP_VOLUME = 0.7
+
 /** Client-only tumble while the abductable is off the surface, in degrees per second. */
 export const ABDUCTABLE_SPIN_DEGREES_PER_SECOND = 40
 
