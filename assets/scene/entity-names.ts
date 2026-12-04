@@ -17,7 +17,6 @@ export enum EntityNames {
   Probe3 = "Probe3",
   Probe4 = "Probe4",
   RedArrow = "RedArrow",
-  SamplesRemaining = "SamplesRemaining",
   Ship = "Ship",
   Spotlight = "Spotlight",
 } 

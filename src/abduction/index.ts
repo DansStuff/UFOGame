@@ -18,7 +18,6 @@ import { setOnProbeAccepted } from '../networking/client'
 import { AbductableArrowSystem, CompassArrowSystem, RedArrowSystem } from './arrows'
 import { AbductableAngleSystem, replaceAbductable, resetLift } from './lift'
 import { resetClientCarry } from './placement'
-import { HideSamplesSignSystem } from './cowSamples'
 import { resetSceneLookup } from './sceneLookup'
 import { MooOnPickupSystem, preloadProbeClips, playProbeSound, resetMooSpeaker } from './sound'
 import { AbductableSpawnSystem } from './spawn'
@@ -55,5 +54,4 @@ export function setupAbduction(): void {
   engine.addSystem(RedArrowSystem)
   engine.addSystem(CompassArrowSystem)
   engine.addSystem(AbductableArrowSystem)
-  engine.addSystem(HideSamplesSignSystem)
 }

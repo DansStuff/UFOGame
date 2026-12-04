@@ -331,27 +331,6 @@
             "parent": 0
           }
         },
-        "525": {
-          "json": {
-            "position": {
-              "x": 0,
-              "y": 5.5,
-              "z": 0
-            },
-            "scale": {
-              "x": 1,
-              "y": 1,
-              "z": 1
-            },
-            "rotation": {
-              "x": 0,
-              "y": 0,
-              "z": 0,
-              "w": 1
-            },
-            "parent": 513
-          }
-        },
         "526": {
           "json": {
             "position": {
@@ -535,11 +514,6 @@
         "protocolBuffer": "PBBillboard"
       },
       "data": {
-        "525": {
-          "json": {
-            "billboardMode": 2
-          }
-        },
         "526": {
           "json": {
             "billboardMode": 2
@@ -727,62 +701,9 @@
             "value": "RedArrow"
           }
         },
-        "525": {
-          "json": {
-            "value": "SamplesRemaining"
-          }
-        },
         "526": {
           "json": {
             "value": "AbductableArrow"
-          }
-        }
-      }
-    },
-    {
-      "name": "core::TextShape",
-      "jsonSchema": {
-        "type": "object",
-        "properties": {},
-        "serializationType": "protocol-buffer",
-        "protocolBuffer": "PBTextShape"
-      },
-      "data": {
-        "525": {
-          "json": {
-            "text": "1/15\n",
-            "font": 0,
-            "fontSize": 8,
-            "fontAutoSize": false,
-            "textAlign": 4,
-            "width": 1,
-            "height": 1,
-            "paddingTop": 0,
-            "paddingRight": 0,
-            "paddingBottom": 0,
-            "paddingLeft": 0,
-            "lineSpacing": 0,
-            "textWrapping": false,
-            "shadowBlur": 0,
-            "shadowOffsetX": 0,
-            "shadowOffsetY": 0,
-            "outlineWidth": 0.4000000059604645,
-            "shadowColor": {
-              "r": 1,
-              "g": 1,
-              "b": 1
-            },
-            "outlineColor": {
-              "r": 0,
-              "g": 0,
-              "b": 0
-            },
-            "textColor": {
-              "r": 1,
-              "g": 1,
-              "b": 1,
-              "a": 1
-            }
           }
         }
       }
@@ -925,7 +846,6 @@
                   516,
                   517,
                   518,
-                  525,
                   519
                 ]
               },
@@ -972,10 +892,6 @@
               },
               {
                 "entity": 526,
-                "children": []
-              },
-              {
-                "entity": 525,
                 "children": []
               },
               {
@@ -1050,9 +966,6 @@
           "json": {
             "porportionalScaling": true
           }
-        },
-        "525": {
-          "json": {}
         },
         "526": {
           "json": {
