@@ -113,11 +113,11 @@ export const ABDUCTABLE_DEPART_SPIN_TURNS = 4
 export const ABDUCTABLE_DEPART_RISE_METERS = 4
 
 /**
- * A green beam shown during a fully probed cow's exit: a cylinder from just above the cow up into the
+ * A green beam shown during a fully probed cow's exit: a cylinder from the middle of the cow up into the
  * sky, along the ship's up. It thins away with the cow. Meters, ship-aligned: the ship is at Y 65.4,
  * so 150 m keeps its top well under the scene's 330 m ceiling.
  */
-export const ABDUCTABLE_BEAM_START_ABOVE_METERS = 1.5
+export const ABDUCTABLE_BEAM_START_ABOVE_METERS = 0
 export const ABDUCTABLE_BEAM_LENGTH_METERS = 150
 export const ABDUCTABLE_BEAM_DIAMETER_METERS = 2.5
 

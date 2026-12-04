@@ -34,7 +34,7 @@ const Departing = engine.defineComponent('abductable:Departing', {
   beam: Schemas.Entity
 })
 
-/** A glowing cylinder from just above the cow up into the sky. No collider: nothing hits or clicks it. */
+/** A glowing cylinder from the cow up into the sky. No collider: nothing hits or clicks it. */
 function addBeam(pivot: Entity): Entity {
   const beam = engine.addEntity()
   Transform.create(beam, {
