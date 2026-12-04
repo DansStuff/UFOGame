@@ -41,6 +41,6 @@ export const PROBE_TARGET_INTERVAL_JITTER = 0.2
 /** Wait before the first circle, so none appear while the camera zooms in: one circle's appearance. */
 export const PROBE_TARGET_START_DELAY_SECONDS = PROBE_TARGET_LIFETIME_SECONDS
 
-/** Circle centers land in the middle third of the screen on both axes, in percent. */
-export const PROBE_TARGET_AREA_MIN_PERCENT = 100 / 3
-export const PROBE_TARGET_AREA_MAX_PERCENT = 200 / 3
+/** Circle centers land in the middle quarter of the screen on both axes, in percent, where the cow is. */
+export const PROBE_TARGET_AREA_MIN_PERCENT = 37.5
+export const PROBE_TARGET_AREA_MAX_PERCENT = 62.5
