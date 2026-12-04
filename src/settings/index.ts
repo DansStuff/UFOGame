@@ -7,13 +7,13 @@
 export type Settings = {
   /** True hands the camera back to the Explorer's own first/third-person camera instead of the saucer camera. */
   defaultCameraControl: boolean
-  /** Background music. */
+  /** Background music. Off until the player turns it on in settings. */
   musicEnabled: boolean
 }
 
 const settings: Settings = {
   defaultCameraControl: false,
-  musicEnabled: true
+  musicEnabled: false
 }
 
 const listeners: Array<(settings: Readonly<Settings>) => void> = []
