@@ -5,11 +5,18 @@
  *
  * Transform scale is local, and the carried cow is tumbled to a random rotation. So the cow is moved
  * under an unrotated pivot, and the pivot is spun and scaled: scaling a parent along X and Z squashes
- * its rotated child into a line along the parent's up, whatever the child's own rotation.
+ * its rotated child into a line along the parent's up, whatever the child's own rotation. The green beam
+ * above the cow is a second child of the pivot, so it thins, spins and rises with it.
  */
-import { engine, Entity, Schemas, Transform } from '@dcl/sdk/ecs'
-import { Quaternion, Vector3 } from '@dcl/sdk/math'
+import { engine, Entity, Material, MaterialTransparencyMode, MeshRenderer, Schemas, Transform } from '@dcl/sdk/ecs'
+import { Color3, Color4, Quaternion, Vector3 } from '@dcl/sdk/math'
 import {
+  ABDUCTABLE_BEAM_ALPHA,
+  ABDUCTABLE_BEAM_COLOR,
+  ABDUCTABLE_BEAM_DIAMETER_METERS,
+  ABDUCTABLE_BEAM_EMISSIVE_INTENSITY,
+  ABDUCTABLE_BEAM_LENGTH_METERS,
+  ABDUCTABLE_BEAM_START_ABOVE_METERS,
   ABDUCTABLE_DEPART_RISE_METERS,
   ABDUCTABLE_DEPART_SECONDS,
   ABDUCTABLE_DEPART_SPIN_TURNS
@@ -23,8 +30,37 @@ import { Spinner } from './spinner'
 const Departing = engine.defineComponent('abductable:Departing', {
   elapsed: Schemas.Float,
   start: Schemas.Vector3,
-  cow: Schemas.Entity
+  cow: Schemas.Entity,
+  beam: Schemas.Entity
 })
+
+/** A glowing cylinder from just above the cow up into the sky. No collider: nothing hits or clicks it. */
+function addBeam(pivot: Entity): Entity {
+  const beam = engine.addEntity()
+  Transform.create(beam, {
+    parent: pivot,
+    // The cylinder is 1 m tall and centered on its origin, so it is lifted by half its length.
+    position: Vector3.create(0, ABDUCTABLE_BEAM_START_ABOVE_METERS + ABDUCTABLE_BEAM_LENGTH_METERS / 2, 0),
+    scale: Vector3.create(ABDUCTABLE_BEAM_DIAMETER_METERS, ABDUCTABLE_BEAM_LENGTH_METERS, ABDUCTABLE_BEAM_DIAMETER_METERS)
+  })
+  MeshRenderer.setCylinder(beam)
+  const { r, g, b } = ABDUCTABLE_BEAM_COLOR
+  Material.setPbrMaterial(beam, {
+    albedoColor: Color4.create(r, g, b, ABDUCTABLE_BEAM_ALPHA),
+    emissiveColor: Color3.create(r, g, b),
+    emissiveIntensity: ABDUCTABLE_BEAM_EMISSIVE_INTENSITY,
+    transparencyMode: MaterialTransparencyMode.MTM_ALPHA_BLEND,
+    castShadows: false
+  })
+  return beam
+}
+
+function removeDeparture(pivot: Entity): void {
+  const departing = Departing.get(pivot)
+  engine.removeEntity(departing.cow)
+  engine.removeEntity(departing.beam)
+  engine.removeEntity(pivot)
+}
 
 /**
  * Turns the cow into a departing one: it stops being the Abductable, so lookups and the spawn system
@@ -45,7 +81,12 @@ export function startDeparture(cow: Entity): void {
   // The pivot has the parent's axes, so the cow keeps its rotation and scale relative to it.
   transform.parent = pivot
   transform.position = Vector3.Zero()
-  Departing.create(pivot, { elapsed: 0, start: Vector3.clone(Transform.get(pivot).position), cow })
+  Departing.create(pivot, {
+    elapsed: 0,
+    start: Vector3.clone(Transform.get(pivot).position),
+    cow,
+    beam: addBeam(pivot)
+  })
   playBeamUpSound()
 }
 
@@ -70,18 +111,12 @@ export function DepartureSystem(dt: number): void {
     transform.position = Vector3.add(departing.start, Vector3.create(0, ABDUCTABLE_DEPART_RISE_METERS * eased, 0))
     if (t >= 1) finished.push(pivot)
   }
-  for (const pivot of finished) {
-    engine.removeEntity(Departing.get(pivot).cow)
-    engine.removeEntity(pivot)
-  }
+  for (const pivot of finished) removeDeparture(pivot)
 }
 
 /** Removes any cow still departing, e.g. when the scene sets up again. */
 export function removeDepartingCows(): void {
   const pivots: Entity[] = []
   for (const [pivot] of engine.getEntitiesWith(Departing)) pivots.push(pivot)
-  for (const pivot of pivots) {
-    engine.removeEntity(Departing.get(pivot).cow)
-    engine.removeEntity(pivot)
-  }
+  for (const pivot of pivots) removeDeparture(pivot)
 }

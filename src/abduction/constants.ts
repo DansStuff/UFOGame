@@ -112,6 +112,20 @@ export const ABDUCTABLE_DEPART_SPIN_TURNS = 4
 /** Meters the cow rises along the ship's up during its exit, speeding up the whole way. */
 export const ABDUCTABLE_DEPART_RISE_METERS = 4
 
+/**
+ * A green beam shown during a fully probed cow's exit: a cylinder from just above the cow up into the
+ * sky, along the ship's up. It thins away with the cow. Meters, ship-aligned: the ship is at Y 65.4,
+ * so 150 m keeps its top well under the scene's 330 m ceiling.
+ */
+export const ABDUCTABLE_BEAM_START_ABOVE_METERS = 1.5
+export const ABDUCTABLE_BEAM_LENGTH_METERS = 150
+export const ABDUCTABLE_BEAM_DIAMETER_METERS = 2.5
+
+/** Beam color, 0 to 1, its opacity, and how strongly it glows. */
+export const ABDUCTABLE_BEAM_COLOR = { r: 0.25, g: 1, b: 0.35 }
+export const ABDUCTABLE_BEAM_ALPHA = 0.6
+export const ABDUCTABLE_BEAM_EMISSIVE_INTENSITY = 4
+
 /** Played once as a fully probed cow starts its exit. As long as ABDUCTABLE_DEPART_SECONDS. */
 export const ABDUCTABLE_BEAM_UP_CLIP = 'assets/scene/Sounds/cow_beam_up.mp3'
 
