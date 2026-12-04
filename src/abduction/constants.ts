@@ -45,7 +45,14 @@ export const ABDUCTABLE_MODELS: AbductableModel[] = [
     samples: 10,
     arrowLocalY: 2,
     wiggleClips: ['Wiggle_Shake', 'Wiggle_Front', 'Wiggle_Back', 'Wiggle_Jolt'],
-    probeClips: ['assets/scene/Sounds/moo1.mp3', 'assets/scene/Sounds/moo2.mp3']
+    // One recording, pitched -2, -1, 0, +1 and +2 semitones (source: references/sounds/moo/).
+    probeClips: [
+      'assets/scene/Sounds/cow_moo_1.mp3',
+      'assets/scene/Sounds/cow_moo_2.mp3',
+      'assets/scene/Sounds/cow_moo_3.mp3',
+      'assets/scene/Sounds/cow_moo_4.mp3',
+      'assets/scene/Sounds/cow_moo_5.mp3'
+    ]
   }
 ]
 
