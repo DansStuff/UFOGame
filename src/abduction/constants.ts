@@ -25,10 +25,11 @@ export type AbductableModel = {
   samples: number
   /** Meters above this model's origin, along its up. Measured in planet space. */
   arrowLocalY: number
-  /** Clip played on a loop. The other clips stay stopped. */
-  idleClip: string
-  /** Every clip in the file, including `idleClip`. */
-  clips: string[]
+  /**
+   * Every clip in the file. An accepted probe plays one, chosen at random, once.
+   * Each clip starts and ends in the rest pose, so the model needs no idle clip between them.
+   */
+  wiggleClips: string[]
   /** One-shot sounds. A successful probe plays one, chosen at random. */
   probeClips: string[]
 }
@@ -43,15 +44,7 @@ export const ABDUCTABLE_MODELS: AbductableModel[] = [
     scale: 0.45,
     samples: 10,
     arrowLocalY: 2,
-    idleClip: 'Armature|Idle',
-    clips: [
-      'Armature|Death',
-      'Armature|Idle',
-      'Armature|Jump',
-      'Armature|Run',
-      'Armature|Walk',
-      'Armature|WalkSlow'
-    ],
+    wiggleClips: ['Wiggle_Shake', 'Wiggle_Front', 'Wiggle_Back', 'Wiggle_Jolt'],
     probeClips: ['assets/scene/Sounds/moo1.mp3', 'assets/scene/Sounds/moo2.mp3']
   }
 ]

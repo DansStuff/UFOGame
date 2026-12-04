@@ -8,7 +8,8 @@
  * Server: `lift.ts` checks the ship is over the cow (surfaceZones geometry), owns the lift onto the ship, and the fall back down.
  * Client: `spawn.ts` and `placement.ts` mirror the cow from GameState,
  * `spinner.ts` tumbles it while airborne, `arrows.ts` drives the guidance arrows,
- * `cowSamples.ts` reports the samples left for the HUD bar, and `sound.ts` plays the moo.
+ * `cowSamples.ts` reports the samples left for the HUD bar, `sound.ts` plays the moo,
+ * and `wiggle.ts` plays a random wiggle clip when a probe is accepted.
  */
 import { engine } from '@dcl/sdk/ecs'
 import { isServer } from '@dcl/sdk/network'
@@ -21,6 +22,7 @@ import { resetSceneLookup } from './sceneLookup'
 import { MooOnPickupSystem, preloadProbeClips, playProbeSound, resetMooSpeaker } from './sound'
 import { AbductableSpawnSystem } from './spawn'
 import { SpinnerSystem } from './spinner'
+import { playProbeWiggle } from './wiggle'
 
 export { replaceAbductable } from './lift'
 export { getCowAboard, type CowAboard } from './cowAboard'
@@ -38,7 +40,10 @@ export function setupAbduction(): void {
     return
   }
 
-  setOnProbeAccepted(playProbeSound)
+  setOnProbeAccepted(() => {
+    playProbeSound()
+    playProbeWiggle()
+  })
   preloadProbeClips()
   engine.addSystem(AbductableSpawnSystem)
   engine.addSystem(SpinnerSystem)

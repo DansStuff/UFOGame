@@ -39,17 +39,10 @@ function spawnAbductable(
     visibleMeshesCollisionMask: 0,
     invisibleMeshesCollisionMask: 0
   })
+  // Every clip registered and stopped, so the renderer does not autoplay one: the cow rests in
+  // its bind pose until a probe plays a wiggle (wiggle.ts).
   Animator.create(entity, {
-    states: model.clips.map((clip) => {
-      const idle = clip === model.idleClip
-      return {
-        clip,
-        playing: idle,
-        loop: idle,
-        weight: idle ? 1 : 0,
-        speed: idle ? 1 : 0
-      }
-    })
+    states: model.wiggleClips.map((clip) => ({ clip, playing: false, loop: false, shouldReset: true }))
   })
 }
 
