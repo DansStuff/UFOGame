@@ -78,7 +78,7 @@ export function AbductableSpawnSystem(dt: number): void {
   if (existing === null || Abductable.get(existing).id !== state.abductableId) {
     if (existing !== null) {
       const ship = findNamed(EntityNames.Ship)
-      if (ship !== null && wasFullyProbed(existing, ship)) startDeparture(existing, Vector3.Up())
+      if (ship !== null && wasFullyProbed(existing, ship)) startDeparture(existing)
       else removeAbductables()
     }
     resetClientCarry()

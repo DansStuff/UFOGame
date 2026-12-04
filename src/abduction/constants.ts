@@ -92,7 +92,7 @@ export const ABDUCTABLE_LIFT_METERS_PER_SECOND = 6
  * How far past the ship transform the abductable's feet level stops, along the ray from the planet center.
  * Its origin stops `originHeight` further out.
  */
-export const ABDUCTABLE_LIFT_ABOVE_SHIP_METERS = 1.5
+export const ABDUCTABLE_LIFT_ABOVE_SHIP_METERS = 0.5
 
 /**
  * The carried cow counts as levitating above the deck once its feet level (its origin less
@@ -106,7 +106,7 @@ export const PROBE_COW_ABOVE_DECK_METERS = 0
  */
 export const ABDUCTABLE_DEPART_SECONDS = 1.2
 
-/** Full turns around the cow's up axis during its exit, speeding up the whole way. */
+/** Full turns around the ship's up axis during its exit, speeding up the whole way. */
 export const ABDUCTABLE_DEPART_SPIN_TURNS = 4
 
 /** Meters the cow rises along the ship's up during its exit, speeding up the whole way. */
