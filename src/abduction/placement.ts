@@ -9,6 +9,7 @@ import { ABDUCTABLE_CENTER_METERS_PER_SECOND } from './constants'
 import type { GameStateSnapshot } from '../gamestate'
 import { captureShipCarry, type ShipCarry } from './frames'
 import { cowPlanetLocal, moveToward, outwardDirection, simulationStep } from './geometry'
+import { abductableModelAt } from './models'
 import { invertQuaternion, rotationWithUp } from '../sphere/geometry'
 import { syncSpinner } from './spinner'
 
@@ -24,7 +25,7 @@ export function resetClientCarry(): void {
 export function placeOnPlanet(entity: Entity, planet: Entity, state: GameStateSnapshot): void {
   clientCarry = null
   const outward = outwardDirection(state.abductableDirection)
-  const position = cowPlanetLocal(state.abductableDirection, state.abductableYOffset)
+  const position = cowPlanetLocal(state.abductableDirection, state.abductableYOffset, abductableModelAt(state.abductableModel).originHeight)
   const transform = Transform.getMutable(entity)
   transform.parent = planet
   transform.position.x = position.x

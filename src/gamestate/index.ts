@@ -38,7 +38,8 @@ export function defaultGameState(): GameStateSnapshot {
     abductableId: 0,
     abductableYOffset: 0,
     abductableOnShip: false,
-    abductableSamples: 0
+    abductableSamples: 0,
+    abductableModel: 0
   }
 }
 
@@ -69,7 +70,8 @@ function readSnapshot(): GameStateSnapshot {
     abductableId: state.abductableId,
     abductableYOffset: state.abductableYOffset,
     abductableOnShip: state.abductableOnShip,
-    abductableSamples: state.abductableSamples
+    abductableSamples: state.abductableSamples,
+    abductableModel: state.abductableModel
   }
 }
 
@@ -163,8 +165,11 @@ export function applyShipMotion(
   state.planetAngularVelocity.z = planetAngularVelocity.z
 }
 
-/** Server-only. Places a new abductable. The id bump tells clients to replace the previous one. */
-export function applyAbductablePlacement(direction: AbductableDirectionSnapshot, samples: number): void {
+/**
+ * Server-only. Places a new abductable showing ABDUCTABLE_MODELS[`model`]. The id bump tells clients to replace the
+ * previous one.
+ */
+export function applyAbductablePlacement(direction: AbductableDirectionSnapshot, samples: number, model: number): void {
   const state = GameState.getMutable(stateEntityOrThrow())
   state.abductableId += 1
   state.abductableDirection.x = direction.x
@@ -173,6 +178,7 @@ export function applyAbductablePlacement(direction: AbductableDirectionSnapshot,
   state.abductableYOffset = 0
   state.abductableOnShip = false
   state.abductableSamples = Math.max(0, Math.floor(samples))
+  state.abductableModel = model
 }
 
 /**

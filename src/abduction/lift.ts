@@ -12,7 +12,6 @@ import {
   ABDUCTABLE_LIFT_ABOVE_SHIP_METERS,
   ABDUCTABLE_LIFT_MAX_ANGLE_DEGREES,
   ABDUCTABLE_LIFT_METERS_PER_SECOND,
-  ABDUCTABLE_MODELS,
   ABDUCTABLE_PLACEMENT_ATTEMPTS,
   PLANET_SURFACE_RADIUS_METERS
 } from './constants'
@@ -34,6 +33,7 @@ import {
 } from './frames'
 import { hasPlacement, outwardDirection, sameDirection, simulationStep } from './geometry'
 import { findNamed, findPlanet } from './sceneLookup'
+import { abductableModelAt, pickAbductableModelIndex } from './models'
 import { landmarkZones, shipSpawnDirection } from '../planetProps/landmarks'
 import { cosOfDegrees, isWithinCos, pickClearDirection } from '../sphere/geometry'
 import { shipPlanetDirection } from '../surfaceZones/geometry'
@@ -59,7 +59,8 @@ export function replaceAbductable(): void {
     // Opposite the spawn point: the signs sit 90 degrees from spawn, so it is clear of them.
     fallback: Vector3.scale(shipSpawnDirection(), -1)
   })
-  applyAbductablePlacement(direction, ABDUCTABLE_MODELS[0]?.samples ?? 0)
+  const model = pickAbductableModelIndex()
+  applyAbductablePlacement(direction, abductableModelAt(model).samples, model)
 }
 
 /**

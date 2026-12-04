@@ -36,7 +36,12 @@ export const GameState = engine.defineComponent('game:State', {
    * Samples left on the current abductable.
    * Clients copy this onto the Abductable component. A new placement sets it from that target.
    */
-  abductableSamples: Schemas.Int
+  abductableSamples: Schemas.Int,
+  /**
+   * Index into ABDUCTABLE_MODELS of the current abductable, set with each new id. Next to the id so a client never
+   * sees a new id with the previous model.
+   */
+  abductableModel: Schemas.Int
 })
 
 export type GamePhase = 'idle' | 'inRound' | 'roundEnded'
@@ -75,4 +80,5 @@ export type GameStateSnapshot = {
   abductableYOffset: number
   abductableOnShip: boolean
   abductableSamples: number
+  abductableModel: number
 }

@@ -5,7 +5,7 @@
 import { Animator, engine, Entity, GltfContainer, Transform } from '@dcl/sdk/ecs'
 import { Vector3 } from '@dcl/sdk/math'
 import { EntityNames } from '../../assets/scene/entity-names'
-import { ABDUCTABLE_MODELS } from './constants'
+import { abductableModelAt } from './models'
 import { getGameState, type AbductableDirectionSnapshot } from '../gamestate'
 import { Abductable, findAbductable } from './components'
 import { cowPlanetLocal, hasPlacement, outwardDirection } from './geometry'
@@ -19,10 +19,10 @@ function spawnAbductable(
   direction: AbductableDirectionSnapshot,
   id: number,
   yOffset: number,
-  samples: number
+  samples: number,
+  modelIndex: number
 ): void {
-  const model = ABDUCTABLE_MODELS[0]
-  if (!model) return
+  const model = abductableModelAt(modelIndex)
 
   const outward = outwardDirection(direction)
   const entity = engine.addEntity()
@@ -30,7 +30,7 @@ function spawnAbductable(
   Transform.create(entity, {
     parent: planet,
     // Local to the planet entity, so the scene position is that entity's position plus this offset.
-    position: cowPlanetLocal(direction, yOffset),
+    position: cowPlanetLocal(direction, yOffset, model.originHeight),
     rotation: rotationWithUp(outward),
     scale: Vector3.create(model.scale, model.scale, model.scale)
   })
@@ -91,7 +91,8 @@ export function AbductableSpawnSystem(dt: number): void {
       state.abductableDirection,
       state.abductableId,
       state.abductableYOffset,
-      state.abductableSamples
+      state.abductableSamples,
+      state.abductableModel
     )
     existing = findAbductable()
   }

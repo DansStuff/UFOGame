@@ -9,9 +9,8 @@ import { Vector3 } from '@dcl/sdk/math'
 import { EntityNames } from '../../assets/scene/entity-names'
 import { getGameState } from '../gamestate'
 import { sceneEntities } from '../scene/entities'
-import { Abductable, findAbductable } from './components'
+import { Abductable, findAbductable, findAbductableModel } from './components'
 import { PROBE_COW_ABOVE_DECK_METERS } from './constants'
-import { cowOriginHeight } from './geometry'
 import { findNamed } from './sceneLookup'
 
 export type CowAboard = {
@@ -49,7 +48,7 @@ export function getCowAboard(): CowAboard | null {
     id: Abductable.get(cow).id,
     position: getWorldPosition(engine, cow),
     // Ship-local: the deck is flat at local Y 0.
-    aboveDeck: transform.position.y - cowOriginHeight() >= PROBE_COW_ABOVE_DECK_METERS,
+    aboveDeck: transform.position.y - (findAbductableModel(cow)?.originHeight ?? 0) >= PROBE_COW_ABOVE_DECK_METERS,
     probes: probeArmsCenter()
   }
 }

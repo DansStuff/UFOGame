@@ -1,7 +1,8 @@
 {
   "models_dir": "assets/scene/Models",
   "model_paths": {
-    "Cow": "Abductable/cow.glb"
+    "Cow": "Abductable/cow.glb",
+    "Cow_Bow": "Abductable/cow_bow.glb"
   },
   "only_listed": true
 }
