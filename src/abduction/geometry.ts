@@ -5,7 +5,7 @@
  */
 import { Vector3 } from '@dcl/sdk/math'
 import { SIMULATION_MAX_DELTA_SECONDS } from '../ship/constants'
-import { PLANET_SURFACE_RADIUS_METERS } from './constants'
+import { ABDUCTABLE_MODELS, PLANET_SURFACE_RADIUS_METERS } from './constants'
 import type { AbductableDirectionSnapshot } from '../gamestate'
 
 /** Frame delta clamped so a long hitch does not jump the simulation. */
@@ -26,9 +26,17 @@ export function outwardDirection(direction: AbductableDirectionSnapshot): Vector
   return Vector3.normalize(Vector3.create(direction.x, direction.y, direction.z))
 }
 
-/** Planet-local position of the cow along its ray, `yOffset` meters past the surface. */
+/** Meters from the cow's feet up to its origin. The spawned cow is always the first model. */
+export function cowOriginHeight(): number {
+  return ABDUCTABLE_MODELS[0]?.originHeight ?? 0
+}
+
+/**
+ * Planet-local position of the cow's origin along its ray. `yOffset` is how far its feet are past
+ * the surface; the origin is `cowOriginHeight()` further out.
+ */
 export function cowPlanetLocal(direction: AbductableDirectionSnapshot, yOffset: number): Vector3 {
-  return Vector3.scale(outwardDirection(direction), PLANET_SURFACE_RADIUS_METERS + yOffset)
+  return Vector3.scale(outwardDirection(direction), PLANET_SURFACE_RADIUS_METERS + cowOriginHeight() + yOffset)
 }
 
 export function moveToward(current: number, target: number, maxStep: number): number {

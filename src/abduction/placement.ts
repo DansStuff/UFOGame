@@ -4,11 +4,11 @@
  * surface radius, or to the ship-local height captured at the grab.
  */
 import { engine, Entity, getWorldRotation, Transform } from '@dcl/sdk/ecs'
-import { Quaternion, Vector3 } from '@dcl/sdk/math'
-import { ABDUCTABLE_CENTER_METERS_PER_SECOND, PLANET_SURFACE_RADIUS_METERS } from './constants'
+import { Quaternion } from '@dcl/sdk/math'
+import { ABDUCTABLE_CENTER_METERS_PER_SECOND } from './constants'
 import type { GameStateSnapshot } from '../gamestate'
 import { captureShipCarry, type ShipCarry } from './frames'
-import { moveToward, outwardDirection, simulationStep } from './geometry'
+import { cowPlanetLocal, moveToward, outwardDirection, simulationStep } from './geometry'
 import { invertQuaternion, rotationWithUp } from '../sphere/geometry'
 import { syncSpinner } from './spinner'
 
@@ -24,7 +24,7 @@ export function resetClientCarry(): void {
 export function placeOnPlanet(entity: Entity, planet: Entity, state: GameStateSnapshot): void {
   clientCarry = null
   const outward = outwardDirection(state.abductableDirection)
-  const position = Vector3.scale(outward, PLANET_SURFACE_RADIUS_METERS + state.abductableYOffset)
+  const position = cowPlanetLocal(state.abductableDirection, state.abductableYOffset)
   const transform = Transform.getMutable(entity)
   transform.parent = planet
   transform.position.x = position.x

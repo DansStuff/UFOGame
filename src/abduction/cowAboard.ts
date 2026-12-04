@@ -11,14 +11,15 @@ import { getGameState } from '../gamestate'
 import { sceneEntities } from '../scene/entities'
 import { Abductable, findAbductable } from './components'
 import { PROBE_COW_ABOVE_DECK_METERS } from './constants'
+import { cowOriginHeight } from './geometry'
 import { findNamed } from './sceneLookup'
 
 export type CowAboard = {
   /** Spawn id. A new id means the cow was replaced. */
   id: number
-  /** The cow's world position. */
+  /** The cow's world position: its origin, the middle of the model. */
   position: Vector3
-  /** True once the cow's origin (its feet) has risen PROBE_COW_ABOVE_DECK_METERS above the deck. */
+  /** True once the cow's feet level has risen PROBE_COW_ABOVE_DECK_METERS above the deck. */
   aboveDeck: boolean
   /** Average world position of the probe arms, or null if none are placed. */
   probes: Vector3 | null
@@ -48,7 +49,7 @@ export function getCowAboard(): CowAboard | null {
     id: Abductable.get(cow).id,
     position: getWorldPosition(engine, cow),
     // Ship-local: the deck is flat at local Y 0.
-    aboveDeck: transform.position.y >= PROBE_COW_ABOVE_DECK_METERS,
+    aboveDeck: transform.position.y - cowOriginHeight() >= PROBE_COW_ABOVE_DECK_METERS,
     probes: probeArmsCenter()
   }
 }

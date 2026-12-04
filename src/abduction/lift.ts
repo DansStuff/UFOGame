@@ -62,7 +62,10 @@ export function replaceAbductable(): void {
   applyAbductablePlacement(direction, ABDUCTABLE_MODELS[0]?.samples ?? 0)
 }
 
-/** Meters from the surface to just above the ship, along a ray from the planet center. */
+/**
+ * The y offset (feet past the surface) that puts the cow's feet level just above the ship, along a ray
+ * from the planet center. `cowPlanetLocal` adds the origin height, so the origin ends that much higher.
+ */
 function liftTargetMeters(planet: Entity, ship: Entity): number {
   const gap = Vector3.length(Vector3.subtract(getWorldPosition(engine, ship), getWorldPosition(engine, planet)))
   return Math.max(0, gap + ABDUCTABLE_LIFT_ABOVE_SHIP_METERS - PLANET_SURFACE_RADIUS_METERS)

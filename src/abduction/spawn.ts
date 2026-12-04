@@ -5,10 +5,10 @@
 import { Animator, engine, Entity, GltfContainer, Transform } from '@dcl/sdk/ecs'
 import { Vector3 } from '@dcl/sdk/math'
 import { EntityNames } from '../../assets/scene/entity-names'
-import { ABDUCTABLE_MODELS, PLANET_SURFACE_RADIUS_METERS } from './constants'
+import { ABDUCTABLE_MODELS } from './constants'
 import { getGameState, type AbductableDirectionSnapshot } from '../gamestate'
 import { Abductable, findAbductable } from './components'
-import { hasPlacement, outwardDirection } from './geometry'
+import { cowPlanetLocal, hasPlacement, outwardDirection } from './geometry'
 import { rotationWithUp } from '../sphere/geometry'
 import { placeOnPlanet, placeOnShip, resetClientCarry } from './placement'
 import { findNamed, findPlanet } from './sceneLookup'
@@ -29,7 +29,7 @@ function spawnAbductable(
   Transform.create(entity, {
     parent: planet,
     // Local to the planet entity, so the scene position is that entity's position plus this offset.
-    position: Vector3.scale(outward, PLANET_SURFACE_RADIUS_METERS + yOffset),
+    position: cowPlanetLocal(direction, yOffset),
     rotation: rotationWithUp(outward),
     scale: Vector3.create(model.scale, model.scale, model.scale)
   })

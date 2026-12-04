@@ -26,6 +26,11 @@ export type AbductableModel = {
   /** Meters above this model's origin, along its up. Measured in planet space. */
   arrowLocalY: number
   /**
+   * Meters from the model's feet up to its origin, at `scale`. A cow standing on the surface has
+   * its origin this far out, so it can tumble around its middle while it is carried.
+   */
+  originHeight: number
+  /**
    * Every clip in the file. An accepted probe plays one, chosen at random, once.
    * Each clip starts and ends in the rest pose, so the model needs no idle clip between them.
    */
@@ -43,7 +48,9 @@ export const ABDUCTABLE_MODELS: AbductableModel[] = [
     src: 'assets/scene/Models/Abductable/cow.glb',
     scale: 0.45,
     samples: 10,
-    arrowLocalY: 2,
+    arrowLocalY: 0.87,
+    // The GLB's origin is its bounding-box center, 2.506 above the hooves' old origin, times scale 0.45.
+    originHeight: 1.128,
     wiggleClips: ['Wiggle_Shake', 'Wiggle_Front', 'Wiggle_Back', 'Wiggle_Jolt'],
     // One recording, pitched -2, -1, 0, +1 and +2 semitones (source: references/sounds/moo/).
     probeClips: [
@@ -81,12 +88,15 @@ export const ABDUCTABLE_LIFT_MAX_ANGLE_DEGREES = 4
 /** Rise toward the ship, in meters per second, along the abductable's up. */
 export const ABDUCTABLE_LIFT_METERS_PER_SECOND = 6
 
-/** How far past the ship transform the abductable stops, along the ray from the planet center. */
+/**
+ * How far past the ship transform the abductable's feet level stops, along the ray from the planet center.
+ * Its origin stops `originHeight` further out.
+ */
 export const ABDUCTABLE_LIFT_ABOVE_SHIP_METERS = 1.5
 
 /**
- * The carried cow counts as levitating above the deck once its origin (its feet) is this
- * many meters above the ship-local deck (Y 0). The probe minigame can start from then.
+ * The carried cow counts as levitating above the deck once its feet level (its origin less
+ * `originHeight`) is this many meters above the ship-local deck (Y 0). The probe minigame can start from then.
  */
 export const PROBE_COW_ABOVE_DECK_METERS = 0
 
