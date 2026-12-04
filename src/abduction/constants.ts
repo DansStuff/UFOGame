@@ -119,7 +119,7 @@ export const ABDUCTABLE_DEPART_RISE_METERS = 4
  */
 export const ABDUCTABLE_BEAM_START_ABOVE_METERS = 0
 export const ABDUCTABLE_BEAM_LENGTH_METERS = 150
-export const ABDUCTABLE_BEAM_DIAMETER_METERS = 2.5
+export const ABDUCTABLE_BEAM_DIAMETER_METERS = 2
 
 /** Beam color, 0 to 1, its opacity, and how strongly it glows. */
 export const ABDUCTABLE_BEAM_COLOR = { r: 0.25, g: 1, b: 0.35 }
