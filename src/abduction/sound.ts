@@ -18,11 +18,14 @@ function speakerEntity(): Entity {
   return mooSpeaker
 }
 
-/** Plays one of the current cow model's probe clips. A missing cow or an empty list plays nothing. */
+/**
+ * Plays one of the current cow model's probe clips. With no cow (the probed one is leaving and the
+ * next has not spawned yet) it uses the first model's clips. An empty list plays nothing.
+ */
 export function playProbeSound(): void {
   const cow = findAbductable()
-  if (cow === null) return
-  const clips = findAbductableModel(cow)?.probeClips
+  const model = cow === null ? ABDUCTABLE_MODELS[0] : findAbductableModel(cow)
+  const clips = model?.probeClips
   if (!clips || clips.length === 0) return
   const clip = clips[Math.floor(Math.random() * clips.length)]
   if (!clip) return

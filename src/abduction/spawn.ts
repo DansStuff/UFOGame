@@ -12,6 +12,7 @@ import { cowPlanetLocal, hasPlacement, outwardDirection } from './geometry'
 import { rotationWithUp } from '../sphere/geometry'
 import { placeOnPlanet, placeOnShip, resetClientCarry } from './placement'
 import { findNamed, findPlanet } from './sceneLookup'
+import { isCowDeparting, startDeparture } from './departure'
 
 function spawnAbductable(
   planet: Entity,
@@ -46,6 +47,14 @@ function spawnAbductable(
   })
 }
 
+/**
+ * True when a replaced cow was riding the ship with its last sample: the server took that sample and
+ * placed the next cow in the same tick, so this client never sees the count reach zero.
+ */
+function wasFullyProbed(cow: Entity, ship: Entity): boolean {
+  return Transform.get(cow).parent === ship && Abductable.get(cow).samples <= 1
+}
+
 function removeAbductables(): void {
   const entities: Entity[] = []
   for (const [entity] of engine.getEntitiesWith(Abductable)) entities.push(entity)
@@ -67,8 +76,14 @@ export function AbductableSpawnSystem(dt: number): void {
   }
 
   if (existing === null || Abductable.get(existing).id !== state.abductableId) {
-    if (existing !== null) removeAbductables()
+    if (existing !== null) {
+      const ship = findNamed(EntityNames.Ship)
+      if (ship !== null && wasFullyProbed(existing, ship)) startDeparture(existing, Vector3.Up())
+      else removeAbductables()
+    }
     resetClientCarry()
+    // The next cow waits until the probed one has left.
+    if (isCowDeparting()) return
     const planet = findPlanet()
     if (planet === null) return
     spawnAbductable(

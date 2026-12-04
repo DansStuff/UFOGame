@@ -100,6 +100,18 @@ export const ABDUCTABLE_LIFT_ABOVE_SHIP_METERS = 1.5
  */
 export const PROBE_COW_ABOVE_DECK_METERS = 0
 
+/**
+ * Client-only exit of a fully probed cow: seconds from the last probe until it has spun,
+ * thinned to nothing and risen out of sight. The next cow spawns after it.
+ */
+export const ABDUCTABLE_DEPART_SECONDS = 1.2
+
+/** Full turns around the cow's up axis during its exit, speeding up the whole way. */
+export const ABDUCTABLE_DEPART_SPIN_TURNS = 4
+
+/** Meters the cow rises along the ship's up during its exit, speeding up the whole way. */
+export const ABDUCTABLE_DEPART_RISE_METERS = 4
+
 /** Client-only tumble while the abductable is off the surface, in degrees per second. */
 export const ABDUCTABLE_SPIN_DEGREES_PER_SECOND = 40
 

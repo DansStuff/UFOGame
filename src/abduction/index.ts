@@ -9,7 +9,8 @@
  * Client: `spawn.ts` and `placement.ts` mirror the cow from GameState,
  * `spinner.ts` tumbles it while airborne, `arrows.ts` drives the guidance arrows,
  * `cowSamples.ts` reports the samples left for the HUD bar, `sound.ts` plays the moo,
- * and `wiggle.ts` plays a random wiggle clip when a probe is accepted.
+ * `wiggle.ts` plays a random wiggle clip when a probe is accepted, and `departure.ts` spins,
+ * thins and lifts a fully probed cow away before the next one spawns.
  */
 import { engine } from '@dcl/sdk/ecs'
 import { isServer } from '@dcl/sdk/network'
@@ -21,6 +22,7 @@ import { HideSamplesSignSystem } from './cowSamples'
 import { resetSceneLookup } from './sceneLookup'
 import { MooOnPickupSystem, preloadProbeClips, playProbeSound, resetMooSpeaker } from './sound'
 import { AbductableSpawnSystem } from './spawn'
+import { DepartureSystem, removeDepartingCows } from './departure'
 import { SpinnerSystem } from './spinner'
 import { playProbeWiggle } from './wiggle'
 
@@ -40,12 +42,14 @@ export function setupAbduction(): void {
     return
   }
 
+  removeDepartingCows()
   setOnProbeAccepted(() => {
     playProbeSound()
     playProbeWiggle()
   })
   preloadProbeClips()
   engine.addSystem(AbductableSpawnSystem)
+  engine.addSystem(DepartureSystem)
   engine.addSystem(SpinnerSystem)
   engine.addSystem(MooOnPickupSystem)
   engine.addSystem(RedArrowSystem)
