@@ -7,6 +7,7 @@
 import { engine, InputAction, TouchScreenControls } from '@dcl/sdk/ecs'
 import { isServer } from '@dcl/sdk/network'
 import { onIntroFinished } from '../camera/intro'
+import { isCutscenePlaying } from '../crash/cutsceneState'
 import { hudButtonsLayer } from './layers/hudButtons.layer'
 import { redeemLayer } from './layers/redeem.layer'
 import { settingsLayer } from './layers/settings.layer'
@@ -23,9 +24,9 @@ const STOCK_HIDDEN_TOUCH_BUTTONS = [
 
 let popupWasOpen = false
 
-/** Hides the top-right buttons, joystick and touch buttons while the tutorial, redeem or settings popup is open. */
+/** Hides the top-right buttons, joystick and touch buttons while the tutorial, redeem or settings popup is open, or the crash cutscene plays. */
 function syncPopupCovers(): void {
-  const open = tutorialLayer.isOpen || redeemLayer.isOpen || settingsLayer.isOpen
+  const open = tutorialLayer.isOpen || redeemLayer.isOpen || settingsLayer.isOpen || isCutscenePlaying()
   if (open === popupWasOpen) return
   popupWasOpen = open
   if (open) {

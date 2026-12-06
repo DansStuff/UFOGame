@@ -20,6 +20,7 @@ import {
 import { sceneEntities } from '../scene/entities'
 import { findAbductable, findAbductableModel } from './components'
 import { angleBetweenDegrees, directionFromCenter, rotationWithUp, unrotate } from '../sphere/geometry'
+import { isCutscenePlaying } from '../crash/cutsceneState'
 import { findNamed, findPlanet, setVisible } from './sceneLookup'
 
 /**
@@ -150,7 +151,8 @@ export function AbductableArrowSystem(): void {
   const arrow = sceneEntities.abductableArrow
   const redArrow = sceneEntities.redArrow
   const abductable = findAbductable()
-  if (abductable === null) {
+  // Out of the crash cutscene's aerial shot too.
+  if (abductable === null || isCutscenePlaying()) {
     if (arrow !== null) setVisible(arrow, false)
     if (redArrow !== null) setVisible(redArrow, false)
     return

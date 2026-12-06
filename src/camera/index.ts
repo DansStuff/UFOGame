@@ -7,6 +7,7 @@
  * - Probe shot (`probeShot.ts`): a close view of the cow and the probing contraption while
  *   this player is in the probe minigame (`src/probing/`). `probeBlend` eases toward 1 while it runs and toward 0 after;
  *   other domains read it with `getProbeShotBlend`.
+ * A cutscene can take the view outright with `setCameraOverride` (the crash cutscene, `src/crash/`).
  * `intro.ts` is the opening fly-in, which lands on the saucer camera. `rig.ts` holds the
  * shared pose and transform math.
  *
@@ -42,6 +43,14 @@ import {
   smoothstep,
   writeCameraTransform
 } from './rig'
+
+/** A view that takes over the camera while it returns one (a cutscene), whatever the settings. */
+let cameraOverride: (() => CameraTransform | null) | null = null
+
+/** Hands the camera to `provider` for every frame it returns a placement. Null removes it. */
+export function setCameraOverride(provider: (() => CameraTransform | null) | null): void {
+  cameraOverride = provider
+}
 
 /** 0 to 1, linear in time. The camera uses it eased (`smoothstep`). */
 let probeBlend = 0
@@ -102,6 +111,14 @@ export function setupCamera(): void {
     const useDefaultCamera = getSettings().defaultCameraControl
     const ship = findShip()
     if (!CAMERA_PROMO_MODE) updateGameplayCamera(dt)
+
+    // A cutscene owns the view outright, the default-camera setting included.
+    const override = cameraOverride === null ? null : cameraOverride()
+    if (override !== null) {
+      writeCameraTransform(camera, override)
+      bindMainCamera(camera)
+      return
+    }
 
     // The fly-in owns the transform until it lands; no probe shot during it.
     if (isIntroActive() || ship === null) {

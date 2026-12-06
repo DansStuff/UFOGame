@@ -25,6 +25,7 @@ import { onEnterScene, onLeaveScene } from '@dcl/sdk/src/players'
 import { isServer } from '@dcl/sdk/network'
 import { movePlayerTo } from '~system/RestrictedActions'
 import { EntityNames } from '../../assets/scene/entity-names'
+import { isShipGrounded } from '../crash/state'
 import { SHIP_CENTER_X, SHIP_CENTER_Z, SHIP_TILT_SAFE_RADIUS } from '../ship/constants'
 import {
   ACTIVITY_HEARTBEAT_SECONDS,
@@ -175,6 +176,8 @@ function ActivityClientSystem(dt: number): void {
 }
 
 function ActivityServerSystem(): void {
+  // During a crash players wait in the bunker's cell with their input frozen; the cutscene brings them back.
+  if (isShipGrounded()) return
   const now = Date.now()
   for (const [playerAddress, joinedAt] of joinedAtByPlayer) {
     if (recalledPlayers.has(playerAddress)) continue

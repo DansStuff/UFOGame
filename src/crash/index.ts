@@ -5,8 +5,8 @@
  * opposite the cow. Then the screens fade back in.
  *
  * The server runs the timeline and writes the phase to the synced `CrashState` (`state.ts`).
- * Clients only draw it (`overlay.tsx`). The crash cutscene is not built yet; the black hold
- * (`CRASH_CUTSCENE_SECONDS`) stands in for it.
+ * Clients draw it (`overlay.tsx`) and play the crash cutscene (`cutscene.ts`) while the server holds the
+ * ship for `CRASH_CUTSCENE_SECONDS`, the cutscene's length.
  */
 import { engine, getWorldPosition } from '@dcl/sdk/ecs'
 import { Quaternion, Vector3 } from '@dcl/sdk/math'
@@ -25,6 +25,7 @@ import {
   CRASH_LANDING_SETTLE_SECONDS,
   CRASH_LANDMARKS
 } from './constants'
+import { setupCrashCutscene } from './cutscene'
 import { setupCrashOverlay } from './overlay'
 import { createCrashState, getCrashState, resetCrashState, writeCrashState } from './state'
 
@@ -107,6 +108,7 @@ export function setupCrash(): void {
 
   if (!isServer()) {
     setupCrashOverlay()
+    setupCrashCutscene()
     return
   }
 

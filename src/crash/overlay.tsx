@@ -25,6 +25,7 @@ import {
   CRASH_RENDERER_Z_INDEX,
   CRASH_WARNING_FONT_SIZE
 } from './constants'
+import { cutsceneBlackness } from './cutscene'
 import { getCrashState, isShipGrounded, type CrashPhase } from './state'
 import type { PlanetPropKind } from '../planetProps/constants'
 
@@ -48,7 +49,10 @@ function CrashOverlayClockSystem(dt: number): void {
   if (state.phase === 'crash' && lastPhase === 'countdown') playSfx('crash')
   lastPhase = state.phase
 
-  if (isShipGrounded()) {
+  const scripted = cutsceneBlackness()
+  if (scripted !== null) {
+    blackness = scripted
+  } else if (isShipGrounded()) {
     blackness = CRASH_FADE_OUT_SECONDS <= 0 ? 1 : Math.min(1, blackness + dt / CRASH_FADE_OUT_SECONDS)
   } else {
     blackness = CRASH_FADE_IN_SECONDS <= 0 ? 0 : Math.max(0, blackness - dt / CRASH_FADE_IN_SECONDS)

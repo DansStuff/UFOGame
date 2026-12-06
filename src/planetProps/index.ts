@@ -172,6 +172,13 @@ type ShownProp = {
 let pendingProps: PlanetProp[] | null = null
 const spawned: ShownProp[] = []
 
+/** Client-only. Planet-local direction of the first shown prop of `kind` (a landmark), or null before the layout arrives. */
+export function shownPropDirection(kind: string): Vector3 | null {
+  const shown = spawned.find((entry) => entry.prop.kind === kind) ?? pendingProps?.find((prop) => prop.kind === kind)
+  if (shown === undefined) return null
+  return 'prop' in shown ? shown.prop.direction : shown.direction
+}
+
 function removeSpawned(): void {
   for (const shown of spawned) {
     if (shown.models !== null) {
