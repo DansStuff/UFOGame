@@ -23,6 +23,14 @@ export const CRASH_LANDING_SETTLE_SECONDS = 1
 /** Seconds the screen takes to fade back in after the ship is moved. */
 export const CRASH_FADE_IN_SECONDS = 1
 
+/**
+ * Debug: the Crash button (debug layer) asks the server to crash the ship wherever it is, after a countdown of
+ * `CRASH_DEBUG_COUNTDOWN_SECONDS` that leaving a zone does not cancel. Anyone in the scene can press it, so turn
+ * this off for release; the server ignores the request and the button is hidden while it is false.
+ */
+export const CRASH_DEBUG_ENABLED = true
+export const CRASH_DEBUG_COUNTDOWN_SECONDS = 3
+
 /** Landmarks the ship crashes near, and the name the countdown shows for each. */
 export const CRASH_LANDMARKS: Partial<Record<PlanetPropKind, string>> = {
   roswellSign: 'ROSWELL',

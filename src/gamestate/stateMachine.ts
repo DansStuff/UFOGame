@@ -6,6 +6,7 @@
 import { isServer } from '@dcl/sdk/network'
 import { noteActivity } from '../player/activity'
 import { replaceAbductable } from '../abduction'
+import { forceCrash } from '../crash'
 import { publishPlanetProps } from '../planetProps'
 import { probeClaimRejection, resetProbeClaims } from '../probing/claims'
 import { awardSamplesToCrew, recordProbe } from '../samples'
@@ -151,6 +152,10 @@ export function setupStateMachine(): void {
     onActivity: (from) => {
       noteActivity(from)
       console.log(`[SERVER] Activity reported by ${from}`)
+    },
+    onDebugCrash: (from) => {
+      const result = forceCrash()
+      console.log(`[SERVER] Debug crash requested by ${from}: ${result}`)
     }
   })
 }

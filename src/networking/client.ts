@@ -49,6 +49,12 @@ export function requestProbe(abductableId: number): void {
   room.send('requestProbe', { requestedAt: Date.now(), abductableId })
 }
 
+/** Debug: asks the server to crash the ship now, wherever it is. The server ignores it unless `CRASH_DEBUG_ENABLED`. */
+export function requestDebugCrash(): void {
+  if (isServer() || !room.isReady()) return
+  room.send('requestDebugCrash', { requestedAt: Date.now() })
+}
+
 /**
  * Tells the server this client had input during the last heartbeat window.
  * Returns false when the room cannot take the message yet, so the caller can retry.

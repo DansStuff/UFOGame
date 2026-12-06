@@ -24,6 +24,10 @@ export const Messages = {
   requestActivity: Schemas.Map({
     reportedAt: Schemas.Int64
   }),
+  /** Debug: crash the ship wherever it is (`CRASH_DEBUG_ENABLED`). */
+  requestDebugCrash: Schemas.Map({
+    requestedAt: Schemas.Int64
+  }),
 
   // Server → Client
   notifyRoundStart: Schemas.Map({
