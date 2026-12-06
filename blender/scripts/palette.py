@@ -98,6 +98,10 @@ SWATCHES = [
     # Abductable cow (Cow collection): its black is Sign_CowBlack, eye white Sign_CowWhite, pupils AlienEye
     ("Cow_White", (0.64, 0.64, 0.64), (0, 0, 0), 0, 0.7),
     ("Cow_Pink", (0.64, 0.141, 0.173), (0, 0, 0), 0, 0.6),
+    # Crash cutscene (crash_cutscene.py): the scientist cow's surgical mask, and the bunker's surgical lamps.
+    # These fill the palette (64 cells); the next color needs a bigger texture or a second palette.
+    ("Lab_MaskBlue", (0.32, 0.55, 0.72), (0, 0, 0), 0, 0.85),
+    ("Lab_LampGlow", (1, 0.98, 0.92), (1, 0.97, 0.9), 0, 0.3),
 ]
 # Old material names that share another swatch's color.
 ALIASES = {"Sign_Beam": "Sign_TextGlow"}

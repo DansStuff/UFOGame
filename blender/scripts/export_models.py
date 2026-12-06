@@ -32,6 +32,8 @@ TARGETS = {
     "PlanetProps/cornField.glb": {"objects": ["CornField"], "to_origin": True},
     "PlanetProps/cornField_picked.glb": {"objects": ["CornField_Picked"], "to_origin": True},
     "Planet.gltf": {"objects": ["SoccerBall_GP7_7"], "gltf_separate": True},
+    # crash_cutscene.py: the lab hidden inside the planet; origin at the room floor center
+    "Bunker/bunker.glb": {"collection": "Bunker"},
 }
 
 # The shipped planet (exported 2026-11-24) is Planet_Terrain at timeline frame 95 (its
