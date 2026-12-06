@@ -15,6 +15,8 @@ export type SfxName =
   | 'uiWhooshOut'
   | 'shipSpeedUp'
   | 'shipSlowDown'
+  | 'crashBeep'
+  | 'crash'
 
 export type SfxClip = {
   src: string
@@ -41,7 +43,11 @@ export const SFX_CLIPS: Record<SfxName, SfxClip> = {
   // The saucer speeds up or slows down past a threshold (ship/speedSfx.ts). Synthesized by
   // tools/synth_ufo_speed.py, oscillator style.
   shipSpeedUp: { src: 'assets/scene/Sounds/ship_speedup.ogg', volume: 0.7, pitchSpread: 0.03 },
-  shipSlowDown: { src: 'assets/scene/Sounds/ship_slowdown.ogg', volume: 0.7, pitchSpread: 0.03 }
+  shipSlowDown: { src: 'assets/scene/Sounds/ship_slowdown.ogg', volume: 0.7, pitchSpread: 0.03 },
+  // Each second of the landmark crash countdown, and the crash at zero: the saucer dives for
+  // CRASH_FADE_OUT_SECONDS, then hits as the screen goes black (src/crash/). Synthesized by tools/synth_crash.py.
+  crashBeep: { src: 'assets/scene/Sounds/crash_beep.ogg', volume: 0.5, pitchSpread: 0 },
+  crash: { src: 'assets/scene/Sounds/crash.ogg', volume: 1, pitchSpread: 0 }
 }
 
 /** Speakers per clip, used round-robin so quick repeats overlap instead of cutting each other off. */

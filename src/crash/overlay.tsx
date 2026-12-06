@@ -7,6 +7,7 @@
 import { engine } from '@dcl/sdk/ecs'
 import { Color4 } from '@dcl/sdk/math'
 import ReactEcs, { ReactEcsRenderer, UiEntity } from '@dcl/sdk/react-ecs'
+import { playSfx } from '../sfx'
 import { OutlinedText } from '../ui/components/outlinedText'
 import {
   CRASH_COUNTDOWN_COLOR_A,
@@ -24,21 +25,28 @@ import {
   CRASH_RENDERER_Z_INDEX,
   CRASH_WARNING_FONT_SIZE
 } from './constants'
-import { getCrashState, isShipGrounded } from './state'
+import { getCrashState, isShipGrounded, type CrashPhase } from './state'
 import type { PlanetPropKind } from '../planetProps/constants'
 
 let clock = 0
 /** Clock time the countdown number last changed. */
 let numberChangedAt = 0
 let lastSecondsLeft = -1
+let lastPhase: CrashPhase = 'none'
 /** 0 clear, 1 black. */
 let blackness = 0
 
 function CrashOverlayClockSystem(dt: number): void {
   clock += dt
   const state = getCrashState()
-  if (state.phase === 'countdown' && state.secondsLeft !== lastSecondsLeft) numberChangedAt = clock
+  if (state.phase === 'countdown' && state.secondsLeft !== lastSecondsLeft && state.secondsLeft > 0) {
+    numberChangedAt = clock
+    playSfx('crashBeep')
+  }
   lastSecondsLeft = state.phase === 'countdown' ? state.secondsLeft : -1
+  // Only straight out of the countdown, so a player joining mid-crash does not hear it start late.
+  if (state.phase === 'crash' && lastPhase === 'countdown') playSfx('crash')
+  lastPhase = state.phase
 
   if (isShipGrounded()) {
     blackness = CRASH_FADE_OUT_SECONDS <= 0 ? 1 : Math.min(1, blackness + dt / CRASH_FADE_OUT_SECONDS)
@@ -128,6 +136,7 @@ export function setupCrashOverlay(): void {
   clock = 0
   numberChangedAt = 0
   lastSecondsLeft = -1
+  lastPhase = 'none'
   blackness = 0
   engine.addSystem(CrashOverlayClockSystem)
   ReactEcsRenderer.addUiRenderer(engine.addEntity(), CrashOverlay, {
