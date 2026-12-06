@@ -92,6 +92,26 @@ export function invertQuaternion(rotation: Quaternion): Quaternion {
   return Quaternion.create(-normalized.x, -normalized.y, -normalized.z, normalized.w)
 }
 
+/**
+ * The shortest rotation that turns unit direction `from` onto `to`. Opposite directions turn
+ * 180 degrees about any axis at right angles to them.
+ */
+export function rotationBetween(from: Vector3, to: Vector3): Quaternion {
+  const dot = Math.min(1, Math.max(-1, Vector3.dot(from, to)))
+  if (dot > 0.999999) return Quaternion.Identity()
+  let axis = Vector3.cross(from, to)
+  if (Vector3.lengthSquared(axis) < 1e-10) {
+    axis = Vector3.cross(from, Vector3.Right())
+    if (Vector3.lengthSquared(axis) < 1e-10) axis = Vector3.cross(from, Vector3.Up())
+  }
+  axis = Vector3.normalize(axis)
+  const degrees = Math.acos(dot) / DEGREES_TO_RADIANS
+  // Checked rather than assumed, so the result does not hang on the math library's handedness.
+  const turn = Quaternion.fromAngleAxis(degrees, axis)
+  if (Vector3.dot(Vector3.rotate(from, turn), to) > dot) return turn
+  return Quaternion.fromAngleAxis(-degrees, axis)
+}
+
 /** `vector` with `rotation` undone, for example a world direction turned into planet space. */
 export function unrotate(rotation: Quaternion, vector: Vector3): Vector3 {
   return Vector3.rotate(vector, invertQuaternion(rotation))

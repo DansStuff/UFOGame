@@ -80,7 +80,7 @@ export const PLANET_PROPS: Record<PlanetPropKind, PlanetPropConfig> = {
     color: Color4.create(0.4, 0.38, 0.15, 1),
     depletedColor: Color4.create(0.25, 0.24, 0.12, 1)
   },
-  // Landmarks: no gameplay yet, the server only logs when the ship flies over them.
+  // Landmarks: staying inside one's zone crashes the ship (src/crash/).
   roswellSign: {
     count: 1,
     fixed: { fromSpawnDegrees: 90, bearingDegrees: 0, faceSpawn: true },

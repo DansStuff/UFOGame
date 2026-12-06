@@ -7,6 +7,7 @@ import { setupAbduction } from './abduction'
 import { setupCamera } from './camera'
 import { setupCargo } from './cargo'
 import { setupCosmetics } from './cosmetics'
+import { setupCrash } from './crash'
 import { setupGameState } from './gamestate'
 import { setupStateMachine } from './gamestate/stateMachine'
 import { setupMusic } from './music'
@@ -35,6 +36,7 @@ export function main() {
   setupAbduction()
   setupCargo()
   setupPlanetProps()
+  setupCrash()
   setupSamples()
   setupActivity()
 

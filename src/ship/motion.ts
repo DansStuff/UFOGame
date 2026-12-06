@@ -29,11 +29,17 @@ import {
 } from '../gamestate'
 import { CARGO_MODELS } from '../cargo/constants'
 import { getLandedCargoItems } from '../cargo/state'
+import { isShipGrounded } from '../crash/state'
 
 /** Snap the tilt once it is this close, so easing reaches the target instead of crawling. */
 const SHIP_TILT_SNAP_DEGREES = 0.01
 /** Snap the 0..1 speed once it is this close. */
 const SHIP_SPEED_SNAP = 0.001
+/**
+ * A client whose shown planet is this far off the synced one snaps to it instead of easing.
+ * Normal sync lag stays far below this; a crash moving the ship across the planet does not.
+ */
+const PLANET_ROTATION_SNAP_DEGREES = 30
 
 let shipEntity: Entity | null = null
 let planetEntity: Entity | null = null
@@ -184,8 +190,23 @@ function integrateRotation(
   return { x: spun.x, y: spun.y, z: spun.z, w: spun.w }
 }
 
+/** While the ship is grounded by a crash: the planet stops at once and the tilt eases level. */
+function holdShipStill(step: number): void {
+  const state = getGameState()
+  const pitch = smoothToward(state.shipPitch, 0, step, SHIP_TILT_SNAP_DEGREES)
+  const roll = smoothToward(state.shipRoll, 0, step, SHIP_TILT_SNAP_DEGREES)
+  const velocity = state.planetAngularVelocity
+  const stopped = velocity.x === 0 && velocity.y === 0 && velocity.z === 0
+  if (stopped && pitch === state.shipPitch && roll === state.shipRoll) return
+  applyShipMotion(pitch, roll, state.planetRotation, { x: 0, y: 0, z: 0 })
+}
+
 function ShipMotionServerSystem(dt: number): void {
   const step = Math.min(Math.max(dt, 0), SIMULATION_MAX_DELTA_SECONDS)
+  if (isShipGrounded()) {
+    holdShipStill(step)
+    return
+  }
   const state = getGameState()
   const targetSpeed = Math.min(normalizedShipSpeed(), speedFractionLimit(state.abductableOnShip))
   const pitch = smoothToward(state.shipPitch, sampledShipPitch, step, SHIP_TILT_SNAP_DEGREES)
@@ -249,7 +270,7 @@ function smoothPlanetRotation(
   angularVelocity: PlanetAngularVelocitySnapshot,
   dt: number
 ): PlanetRotationSnapshot {
-  if (!displayedPlanetRotation) {
+  if (!displayedPlanetRotation || Quaternion.angle(displayedPlanetRotation, target) > PLANET_ROTATION_SNAP_DEGREES) {
     displayedPlanetRotation = { x: target.x, y: target.y, z: target.z, w: target.w }
     return displayedPlanetRotation
   }
