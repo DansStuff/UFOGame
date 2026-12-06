@@ -5,7 +5,8 @@
  * adds the shot lengths up into when each event happens.
  *
  * 1. Aerial: the ship is hidden (scaled to nothing) and a wreck built from the ship's own models sits in
- *    the ground where the ship was, leaning toward the landmark. The camera orbits it.
+ *    the ground where the ship was, leaning toward the landmark, with rocks heaped where its rim goes into
+ *    the ground (`spawnRubble`). The camera orbits it.
  * 2. Bunker: a lab inside the planet (`BUNKER_ORIGIN`). The player's real avatar waits, frozen, in a sealed
  *    cell under its floor; a copy of it (an AvatarShape dressed from the player's profile, plus the alien head)
  *    lies strapped to the table, since a real avatar cannot be laid down. A shot of the table, then a cut to
@@ -81,6 +82,13 @@ import {
   CUTSCENE_POV_PITCH_START_DEGREES,
   CUTSCENE_POV_SECONDS,
   CUTSCENE_POV_SWAY_DEGREES,
+  CUTSCENE_ROCK_MAX_COUNT,
+  CUTSCENE_ROCK_MAX_METERS,
+  CUTSCENE_ROCK_MIN_METERS,
+  CUTSCENE_ROCK_MODEL,
+  CUTSCENE_ROCK_MODEL_SIZE_METERS,
+  CUTSCENE_ROCK_SCATTER_METERS,
+  CUTSCENE_ROCK_SPACING_METERS,
   CUTSCENE_SETUP_SECONDS,
   CUTSCENE_TABLE_CAMERA,
   CUTSCENE_TABLE_FADE_IN_SECONDS,
@@ -89,6 +97,7 @@ import {
   CUTSCENE_TABLE_SECONDS,
   CUTSCENE_WRECK_HEIGHT_METERS,
   CUTSCENE_WRECK_MODELS,
+  CUTSCENE_WRECK_RADIUS_METERS,
   CUTSCENE_WRECK_TILT_DEGREES
 } from './constants'
 import { isCutscenePlaying, setCutscenePlaying } from './cutsceneState'
@@ -245,6 +254,65 @@ function addModel(parent: Entity | undefined, src: string, transform: Parameters
   return entity
 }
 
+function randomBetween(min: number, max: number): number {
+  return min + Math.random() * (max - min)
+}
+
+/**
+ * Rocks along the arc where the wreck meets the ground, to hide the seam. Planet-local, with the wreck taken as
+ * a flat disc of `CUTSCENE_WRECK_RADIUS_METERS` around `center` facing `normal`, and the planet as a sphere.
+ * The disc's plane cuts the sphere in a circle; the part of that circle within the disc's radius of its center
+ * is where the rim goes into the ground.
+ */
+function spawnRubble(planet: Entity, center: Vector3, normal: Vector3): void {
+  const radius = PLANET_SURFACE_RADIUS_METERS
+  // The plane is every p with p . normal = offset. It cuts the sphere in a circle around normal * offset.
+  const offset = Vector3.dot(center, normal)
+  if (Math.abs(offset) >= radius) return
+  const circleRadius = Math.sqrt(radius * radius - offset * offset)
+  const circleCenter = Vector3.scale(normal, offset)
+  // u points from the circle's center toward the wreck's, v across, both in the plane.
+  const toWreck = Vector3.subtract(center, circleCenter)
+  const apart = Vector3.length(toWreck)
+  if (apart < 1e-4) return
+  const u = Vector3.scale(toWreck, 1 / apart)
+  const v = Vector3.normalize(Vector3.cross(normal, u))
+  // Points of the circle at angle a from u are sqrt(r^2 + D^2 - 2 r D cos a) from the wreck's center:
+  // within the rim while cos a >= (r^2 + D^2 - R^2) / (2 r D).
+  const rim = CUTSCENE_WRECK_RADIUS_METERS
+  const cosLimit = (circleRadius * circleRadius + apart * apart - rim * rim) / (2 * circleRadius * apart)
+  if (cosLimit > 1) return // The rim does not reach the ground.
+  const halfAngle = Math.acos(Math.max(cosLimit, -1))
+  const arcLength = 2 * halfAngle * circleRadius
+  const count = Math.min(CUTSCENE_ROCK_MAX_COUNT, Math.max(2, Math.ceil(arcLength / CUTSCENE_ROCK_SPACING_METERS)))
+
+  for (let i = 0; i < count; i++) {
+    const angle = -halfAngle + (2 * halfAngle * (i + Math.random() * 0.6 + 0.2)) / count
+    const onArc = Vector3.add(
+      circleCenter,
+      Vector3.add(Vector3.scale(u, circleRadius * Math.cos(angle)), Vector3.scale(v, circleRadius * Math.sin(angle)))
+    )
+    const up = Vector3.normalize(onArc)
+    // Scatter to either side of the seam, along the ground.
+    const across = Vector3.normalize(Vector3.cross(up, Vector3.cross(normal, up)))
+    const sideways = Vector3.lengthSquared(across) > 1e-8 ? across : u
+    const spot = Vector3.normalize(
+      Vector3.add(up, Vector3.scale(sideways, randomBetween(-1, 1) * (CUTSCENE_ROCK_SCATTER_METERS / radius)))
+    )
+    const size = randomBetween(CUTSCENE_ROCK_MIN_METERS, CUTSCENE_ROCK_MAX_METERS)
+    const scale = size / CUTSCENE_ROCK_MODEL_SIZE_METERS
+    const rock = addModel(planet, CUTSCENE_ROCK_MODEL, {
+      position: Vector3.scale(spot, radius - size * 0.25),
+      rotation: Quaternion.multiply(
+        rotationWithUp(spot),
+        Quaternion.fromEulerDegrees(randomBetween(-20, 20), randomBetween(0, 360), randomBetween(-20, 20))
+      ),
+      scale: Vector3.create(scale, scale * randomBetween(0.6, 1), scale * randomBetween(0.8, 1.2))
+    })
+    spawned.push(rock)
+  }
+}
+
 /**
  * The wreck: the ship's own models, set in the ground under where the ship hangs, leaning so its low edge
  * points at the landmark. Also aims the aerial shot.
@@ -256,14 +324,13 @@ function spawnWreck(planet: Entity, ship: Entity): void {
   const landmark = shownPropDirection(getCrashState().landmark)
   const upright = landmark === null ? rotationWithUp(direction) : rotationWithUpFacing(direction, landmark)
   const wreck = engine.addEntity()
-  Transform.create(wreck, {
-    parent: planet,
-    position: Vector3.scale(direction, PLANET_SURFACE_RADIUS_METERS + CUTSCENE_WRECK_HEIGHT_METERS),
-    // Positive pitch dips the model's front (+Z), which faces the landmark.
-    rotation: Quaternion.multiply(upright, Quaternion.fromEulerDegrees(CUTSCENE_WRECK_TILT_DEGREES, 0, 0))
-  })
+  const center = Vector3.scale(direction, PLANET_SURFACE_RADIUS_METERS + CUTSCENE_WRECK_HEIGHT_METERS)
+  // Positive pitch dips the model's front (+Z), which faces the landmark.
+  const rotation = Quaternion.multiply(upright, Quaternion.fromEulerDegrees(CUTSCENE_WRECK_TILT_DEGREES, 0, 0))
+  Transform.create(wreck, { parent: planet, position: center, rotation })
   for (const src of CUTSCENE_WRECK_MODELS) addModel(wreck, src, {})
   spawned.push(wreck)
+  spawnRubble(planet, center, Vector3.rotate(Vector3.Up(), rotation))
 
   const planetPosition = getWorldPosition(engine, planet)
   const surfacePoint = (local: Vector3): Vector3 =>

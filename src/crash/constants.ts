@@ -112,10 +112,28 @@ export const CUTSCENE_WRECK_MODELS = [
   'assets/scene/Models/InnerLights.gltf',
   'assets/scene/Models/OuterLights.gltf'
 ]
-/** Wreck origin, meters from the planet surface along up. Negative sinks it into the ground. */
-export const CUTSCENE_WRECK_HEIGHT_METERS = 0.5
+/** Wreck origin, meters from the planet surface along up. Lower buries more of it. */
+export const CUTSCENE_WRECK_HEIGHT_METERS = 2
 /** Degrees the wreck leans, its low edge toward the landmark that brought it down. */
 export const CUTSCENE_WRECK_TILT_DEGREES = 24
+/** Radius of the saucer's rim: Base.gltf is 42.8 m across, scaled 1.057 inside the file. */
+export const CUTSCENE_WRECK_RADIUS_METERS = 22.6
+
+/**
+ * Rocks hide where the wreck meets the ground. The wreck is treated as a flat disc (its rim circle) and the planet
+ * as a sphere; rocks go along the arc where the two meet, about `CUTSCENE_ROCK_SPACING_METERS` apart, each up to
+ * `CUTSCENE_ROCK_SCATTER_METERS` to either side of it, sized between the min and max, sunk a quarter of their size.
+ */
+export const CUTSCENE_ROCK_MODEL = 'assets/scene/Models/PlanetProps/rock.glb'
+/** The rock model's width: it is the planet's own scatter rock, 4.4 cm across. */
+export const CUTSCENE_ROCK_MODEL_SIZE_METERS = 0.044
+export const CUTSCENE_ROCK_SPACING_METERS = 1.4
+export const CUTSCENE_ROCK_SCATTER_METERS = 1.5
+export const CUTSCENE_ROCK_MIN_METERS = 1.2
+export const CUTSCENE_ROCK_MAX_METERS = 3
+/** Never more than this many rocks, however long the arc. */
+export const CUTSCENE_ROCK_MAX_COUNT = 70
+
 /** The aerial shot orbits a point this far from the wreck toward the landmark (0 the wreck, 1 the landmark). */
 export const CUTSCENE_AERIAL_FOCUS_TOWARD_LANDMARK = 0.3
 /** Aerial camera distance from that point, height angle, and degrees it orbits over the shot. */
