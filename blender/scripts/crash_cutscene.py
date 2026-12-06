@@ -2,8 +2,9 @@
 Builds the crash cutscene models in mcp_models.blend (src/crash/cutscene.ts plays them).
 
   Cow_Scientist  collection: links CowRig and Cow.001 like Cow_Bow, plus clean-room headgear skinned to the
-                 head and neck: LabHood (white hood over cranium, ears and neck), LabMask (blue mask over the
-                 muzzle) and LabGoggles (round goggles over the eyes). Exported by dcl_export.py.
+                 head and neck: LabHood (white hood over cranium and neck, the ears poking out through it),
+                 LabMask (blue mask over the muzzle), LabFilters (a gas-mask filter canister on each side of the
+                 mask) and LabGoggles (round goggles over the eyes). Exported by dcl_export.py.
   Walk           action on CowRig: a one-second walk cycle (diagonal leg pairs, nodding head). It keys only
                  CowRig bones, so every cow variant exports it as a clip.
   Bunker         collection: the underground lab hidden inside the planet. Exported by export_models.py.
@@ -97,6 +98,16 @@ def cylinder(coll, name, center, radius, height, swatch, axis="y", radius_top=No
     elif axis == "z":
         bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(90), 4, "X"))
     bmesh.ops.translate(bm, vec=bl(*center), verts=bm.verts)
+    return _new_object(name, bm, coll, swatch)
+
+
+def oriented_cylinder(coll, name, center, axis, radius, length, swatch, segments=12):
+    """Cylinder in Blender axes, centered on `center` with its length along `axis`."""
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=segments, radius1=radius, radius2=radius, depth=length)
+    turn = Vector(axis).normalized().to_track_quat("Z", "Y").to_matrix().to_4x4()
+    bmesh.ops.transform(bm, matrix=turn, verts=bm.verts)
+    bmesh.ops.translate(bm, vec=Vector(center), verts=bm.verts)
     return _new_object(name, bm, coll, swatch)
 
 
@@ -220,9 +231,13 @@ def build_scientist_cow():
     coll.objects.link(bpy.data.objects["Cow.001"])
     pts = _rest_cow_points()
 
-    # Hood: the whole head but the muzzle tip, the ears and the neck down toward the shoulders, as one
-    # boxy hull, so no cow shows through. Blender -Y is the cow's front.
-    hood_pts = [p for p in pts if -4.25 < p.y < -2.2 and p.z > 0.85]
+    # Hood: the whole head but the muzzle tip and the neck down toward the shoulders, as one boxy hull, so no
+    # cow shows through. The ears are left out of the hull, so they poke out through its sides.
+    # Blender -Y is the cow's front.
+    def is_ear(p):
+        return abs(p.x) > 0.56 and -3.3 < p.y < -2.95 and p.z > 1.95
+
+    hood_pts = [p for p in pts if -4.25 < p.y < -2.2 and p.z > 0.85 and not is_ear(p)]
     hood = _hull(coll, "LabHood", hood_pts, 0.09, "A51_SignWhite")
     # Mask: the muzzle, standing proud of the hood so it reads as a separate piece.
     mask_pts = [p for p in pts if p.y < -3.95]
@@ -242,7 +257,22 @@ def build_scientist_cow():
         parts += [rim, lens]
     goggles = join("LabGoggles", parts)
 
-    for obj in (hood, mask, goggles):
+    # Gas-mask filters: a dark canister with a yellow band and cap on each side of the mask, angled out and
+    # down, its inner end on the mask's surface.
+    filters = []
+    for side in (1, -1):
+        axis = Vector((side * 0.85, -0.25, -0.45)).normalized()
+        aim = Vector((side * 0.2, -4.25, 1.05))
+        hit, location, _n, _i = mask.ray_cast(aim + axis * 2.0, -axis)
+        base = location if hit else aim + axis * 0.3
+        body = 0.32
+        filters.append(oriented_cylinder(coll, "_neck", base + axis * 0.05, axis, 0.1, 0.14, "Sign_Post"))
+        filters.append(oriented_cylinder(coll, "_can", base + axis * (0.1 + body / 2), axis, 0.19, body, "Sign_Post"))
+        filters.append(oriented_cylinder(coll, "_band", base + axis * (0.1 + body * 0.55), axis, 0.2, 0.07, "A51_StripeYellow"))
+        filters.append(oriented_cylinder(coll, "_cap", base + axis * (0.12 + body), axis, 0.15, 0.05, "Lube_Cap"))
+    lab_filters = join("LabFilters", filters)
+
+    for obj in (hood, mask, goggles, lab_filters):
         bpy.context.view_layer.objects.active = obj
         for o in bpy.context.view_layer.objects:
             o.select_set(o == obj)

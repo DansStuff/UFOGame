@@ -34,6 +34,8 @@ TARGETS = {
     "Planet.gltf": {"objects": ["SoccerBall_GP7_7"], "gltf_separate": True},
     # crash_cutscene.py: the lab hidden inside the planet; origin at the room floor center
     "Bunker/bunker.glb": {"collection": "Bunker"},
+    # The planet's scatter rock on its own (4.4 cm across, centered); the crash cutscene scales it up as rubble around the wreck
+    "PlanetProps/rock.glb": {"objects": ["Planet_Rock"]},
 }
 
 # The shipped planet (exported 2026-11-24) is Planet_Terrain at timeline frame 95 (its
