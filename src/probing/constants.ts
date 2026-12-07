@@ -44,3 +44,20 @@ export const PROBE_TARGET_START_DELAY_SECONDS = PROBE_TARGET_LIFETIME_SECONDS
 /** Circle centers land in the middle quarter of the screen on both axes, in percent, where the cow is. */
 export const PROBE_TARGET_AREA_MIN_PERCENT = 37.5
 export const PROBE_TARGET_AREA_MAX_PERCENT = 62.5
+
+// MARK: Pose (client)
+
+/**
+ * Built-in emote this player plays on each probe they send: a press on a button in front,
+ * the probe machine's. One-shot, so it does not need stopping.
+ */
+export const PROBE_PRESS_EMOTE = 'buttonFront'
+
+/** Seconds the avatar takes to turn to the ship center before the press. */
+export const PROBE_TURN_SECONDS = 0.2
+
+/** Closer than this to the ship center there is no direction to face, so the press plays without a turn. */
+export const PROBE_TURN_MIN_DISTANCE_METERS = 0.3
+
+/** Already facing the ship center within this many degrees, the press plays without a turn. */
+export const PROBE_TURN_ALREADY_FACING_DEGREES = 15

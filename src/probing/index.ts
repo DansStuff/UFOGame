@@ -8,7 +8,8 @@
  *
  * While in it, circles appear in the middle of the screen (`targets.ts`, drawn by
  * `ui/layers/probeTargets.layer.tsx`). Hitting one sends `requestProbe` for the cow, which
- * the server checks (`claims.ts`) before taking a sample. Missing one costs nothing.
+ * the server checks (`claims.ts`) before taking a sample, and turns this player to the ship
+ * center to press the probe machine's button (`pose.ts`). Missing one costs nothing.
  * On desktop the cursor is kept free while in it so the circles can be clicked.
  */
 import { engine, getWorldPosition, PointerLock, Transform } from '@dcl/sdk/ecs'
@@ -18,6 +19,7 @@ import { EntityNames } from '../../assets/scene/entity-names'
 import { getCowAboard, type CowAboard } from '../abduction/cowAboard'
 import { findNamed } from '../abduction/sceneLookup'
 import { requestProbe } from '../networking/client'
+import { playProbePose } from './pose'
 import { playSfx } from '../sfx'
 import { SHIP_CENTER_X, SHIP_CENTER_Z, SHIP_TILT_SAFE_RADIUS } from '../ship/constants'
 import { PROBE_MINIGAME_EXIT_MARGIN_METERS, PROBE_MINIGAME_MAX_BELOW_SHIP_METERS } from './constants'
@@ -98,6 +100,7 @@ export function hitProbeTarget(id: number): void {
   if (target === null) return
   playSfx('uiClick')
   requestProbe(activeCowId)
+  playProbePose()
   for (const listener of hitListeners) listener(target, SAMPLES_PER_PROBE)
 }
 
