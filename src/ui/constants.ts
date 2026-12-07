@@ -80,10 +80,11 @@ export const REDEEM_TAB_GAP = 12
  * Cards in the Cows tab, one per COW_TYPES row, rarest last. Virtual pixels. Portraits come from
  * tools/render_cow_portraits.py; a kind not found yet shows its portrait as a dark silhouette.
  */
-export const COWS_CARD_WIDTH = 236
+export const COWS_PER_ROW = 4
+export const COWS_CARD_WIDTH = 210
 export const COWS_CARD_GAP = 16
 export const COWS_CARD_PADDING = 10
-export const COWS_PORTRAIT_SIZE = 216
+export const COWS_PORTRAIT_SIZE = 170
 export const COWS_NAME_FONT_SIZE = 26
 export const COWS_TEXT_FONT_SIZE = 20
 /** Tint over an unfound kind's portrait (multiplies the image). */

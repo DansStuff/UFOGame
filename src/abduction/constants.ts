@@ -55,6 +55,8 @@ export type CowType = {
   /** Card art in the Cows tab, normal and golden, from tools/render_cow_portraits.py (its PORTRAITS uses `id`). */
   portrait: string
   portraitGolden: string
+  /** A slot for a kind not designed yet: it never spawns, and its card stays "???". */
+  placeholder?: boolean
 }
 
 /** Playback volume for a probe clip. 1 is the loudest an AudioSource will play. */
@@ -91,7 +93,7 @@ function portraits(id: string): Pick<CowType, 'portrait' | 'portraitGolden'> {
 /**
  * Every kind of cow. Per-cow samples (and sounds) are still the shared COW values, to be tuned per row later.
  * Append new rows: GameState syncs the index, and the first row is the fallback for an index a client does not
- * know. The Cows tab lists them by rarity, not by this order. Three more are planned (rarer: 1 in 64, 128, 512).
+ * know. The Cows tab lists them by rarity, not by this order. Rarities past the first five are not final.
  */
 export const COW_TYPES: CowType[] = [
   { ...COW, ...portraits('cow'), id: 'cow', name: 'Cow', oneIn: 2, src: 'assets/scene/Models/Abductable/cow.glb' },
@@ -126,6 +128,34 @@ export const COW_TYPES: CowType[] = [
     name: 'Science Cow',
     oneIn: 32,
     src: 'assets/scene/Models/Abductable/cow_scientist.glb'
+  },
+  // Blender collection Cow_Cowboy (cow_variants.py): pinched brown hat and a red bandana.
+  {
+    ...COW,
+    ...portraits('cowboy'),
+    id: 'cowboy',
+    name: 'Cowboy Cow',
+    oneIn: 64,
+    src: 'assets/scene/Models/Abductable/cow_cowboy.glb'
+  },
+  // Blender collection Cow_Tinfoil (cow_variants.py): a crumpled tinfoil hat.
+  {
+    ...COW,
+    ...portraits('tinfoil'),
+    id: 'tinfoil',
+    name: 'Tinfoil Cow',
+    oneIn: 128,
+    src: 'assets/scene/Models/Abductable/cow_tinfoil.glb'
+  },
+  // The eighth cow, not designed yet. Give it its real id, name, model and portraits before it ships.
+  {
+    ...COW,
+    ...portraits('cow'),
+    id: 'placeholder',
+    name: 'Placeholder Cow',
+    oneIn: 512,
+    src: 'assets/scene/Models/Abductable/cow.glb',
+    placeholder: true
   }
 ]
 

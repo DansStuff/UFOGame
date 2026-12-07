@@ -25,6 +25,7 @@ import {
   COWS_CARD_WIDTH,
   COWS_GOLD_COLOR,
   COWS_NAME_FONT_SIZE,
+  COWS_PER_ROW,
   COWS_PORTRAIT_SIZE,
   COWS_SILHOUETTE_COLOR,
   COWS_TEXT_FONT_SIZE,
@@ -237,20 +238,21 @@ function CowCard(props: { key?: string; cow: CowType; found: boolean; golden: bo
       />
       <Text
         key={`${id}_rarity`}
-        value={`1 in ${cow.oneIn}`}
+        value={golden ? `1 in ${cow.oneIn} · Golden` : `1 in ${cow.oneIn}`}
         fontSize={COWS_TEXT_FONT_SIZE}
-        fontColor={dim(theme.colors.light, found ? 0.85 : 0.5)}
-        textAlign="middle-center"
-      />
-      <Text
-        key={`${id}_golden`}
-        value={golden ? 'Golden' : ''}
-        fontSize={COWS_TEXT_FONT_SIZE}
-        fontColor={GOLD}
+        fontColor={golden ? GOLD : dim(theme.colors.light, found ? 0.85 : 0.5)}
         textAlign="middle-center"
       />
     </Column>
   )
+}
+
+/** The cards in rows of COWS_PER_ROW, commonest first. */
+function cowRows(): CowType[][] {
+  const cows = cowsByRarity()
+  const rows: CowType[][] = []
+  for (let i = 0; i < cows.length; i += COWS_PER_ROW) rows.push(cows.slice(i, i + COWS_PER_ROW))
+  return rows
 }
 
 function cowsSummary(cows: ReadonlyMap<string, boolean>): string {
@@ -382,26 +384,20 @@ class RedeemLayer extends Layer {
           fontColor={theme.colors.light}
           textAlign="middle-center"
         />
-        <UiEntity
-          key="cows_cards"
-          uiTransform={{
-            width: '100%',
-            flexDirection: 'row',
-            flexWrap: 'wrap',
-            justifyContent: 'center',
-            alignItems: 'flex-start',
-            margin: { top: REDEEM_PADDING / 2 }
-          }}
-        >
-          {cowsByRarity().map((cow) => (
-            <CowCard
-              key={`cow_${cow.id}`}
-              cow={cow}
-              found={cows?.has(cow.id) === true}
-              golden={cows?.get(cow.id) === true}
-            />
+        <Column key="cows_cards" width="100%" height="auto" spacing={0} alignItems="center">
+          {cowRows().map((row, index) => (
+            <Row key={`cows_row_${index}`} width="auto" height="auto" spacing={0} justifyContent="center">
+              {row.map((cow) => (
+                <CowCard
+                  key={`cow_${cow.id}`}
+                  cow={cow}
+                  found={cows?.has(cow.id) === true && cow.placeholder !== true}
+                  golden={cows?.get(cow.id) === true && cow.placeholder !== true}
+                />
+              ))}
+            </Row>
           ))}
-        </UiEntity>
+        </Column>
       </Column>
     )
   }

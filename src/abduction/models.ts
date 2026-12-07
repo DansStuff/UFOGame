@@ -11,9 +11,14 @@ export function cowTypeAt(index: number): CowType {
   return cow
 }
 
-/** Chance a new cow is this row: 1 / `oneIn`, except the first row, which takes what the others leave. */
+/**
+ * Chance a new cow is this row: 1 / `oneIn`, except the first row, which takes what the others leave, and a
+ * placeholder, which never spawns.
+ */
 export function cowTypeChance(index: number): number {
-  if (index !== 0) return 1 / Math.max(1, COW_TYPES[index]?.oneIn ?? Infinity)
+  const cow = COW_TYPES[index]
+  if (cow === undefined || cow.placeholder === true) return 0
+  if (index !== 0) return 1 / Math.max(1, cow.oneIn)
   let rest = 1
   for (let i = 1; i < COW_TYPES.length; i++) rest -= cowTypeChance(i)
   return Math.max(0, rest)
