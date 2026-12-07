@@ -92,6 +92,16 @@ export const COWS_SILHOUETTE_COLOR = { r: 0, g: 0, b: 0, a: 0.85 }
 /** Card trim and label for a kind found golden. */
 export const COWS_GOLD_COLOR = { r: 1, g: 0.78, b: 0.25, a: 1 }
 
+// MARK: Admin panel
+
+/** The admin panel on the right edge, shown only to ADMIN_ADDRESSES wallets (src/admin/). Virtual pixels. */
+export const ADMIN_PANEL_WIDTH = 300
+export const ADMIN_PANEL_PADDING = 14
+export const ADMIN_TITLE_FONT_SIZE = 22
+export const ADMIN_ROW_FONT_SIZE = 18
+export const ADMIN_ROW_HEIGHT = 52
+export const ADMIN_TOGGLE_HEIGHT = 32
+
 // MARK: Probe targets
 
 /** Diameter of each probe minigame circle, in virtual pixels. */

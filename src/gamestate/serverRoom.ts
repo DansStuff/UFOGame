@@ -12,6 +12,8 @@ export type ServerInboxHandlers = {
   onProbe: (playerAddress: string, abductableId: number) => void
   onActivity: (playerAddress: string) => void
   onDebugCrash: (playerAddress: string) => void
+  /** `playerAddress` is the transport-reported sender, so it can be trusted for the admin check. */
+  onAdminForceGolden: (playerAddress: string, enabled: boolean) => void
 }
 
 export function notifyRoundStart(startedAt: number, to?: string): void {
@@ -111,5 +113,10 @@ export function setupServerInbox(handlers: ServerInboxHandlers): void {
   room.onMessage('requestDebugCrash', (_data, context) => {
     if (!context) return
     handlers.onDebugCrash(context.from)
+  })
+
+  room.onMessage('requestAdminForceGolden', (data, context) => {
+    if (!context) return
+    handlers.onAdminForceGolden(context.from, data.enabled === true)
   })
 }

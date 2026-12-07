@@ -55,6 +55,12 @@ export function requestDebugCrash(): void {
   room.send('requestDebugCrash', { requestedAt: Date.now() })
 }
 
+/** Admin: asks the server to force every new cow golden, or stop. The server ignores anyone not in ADMIN_ADDRESSES. */
+export function requestAdminForceGolden(enabled: boolean): void {
+  if (isServer() || !room.isReady()) return
+  room.send('requestAdminForceGolden', { requestedAt: Date.now(), enabled })
+}
+
 /**
  * Tells the server this client had input during the last heartbeat window.
  * Returns false when the room cannot take the message yet, so the caller can retry.

@@ -28,6 +28,11 @@ export const Messages = {
   requestDebugCrash: Schemas.Map({
     requestedAt: Schemas.Int64
   }),
+  /** Admin: force every new cow golden, or stop. The server acts only for an ADMIN_ADDRESSES sender. */
+  requestAdminForceGolden: Schemas.Map({
+    requestedAt: Schemas.Int64,
+    enabled: Schemas.Boolean
+  }),
 
   // Server → Client
   notifyRoundStart: Schemas.Map({

@@ -9,6 +9,7 @@ import { replaceAbductable } from '../abduction'
 import { forceCrash } from '../crash'
 import { publishPlanetProps } from '../planetProps'
 import { probeClaimRejection, resetProbeClaims } from '../probing/claims'
+import { handleForceGoldenRequest } from '../admin'
 import { cowTypeAt } from '../abduction/models'
 import { awardSamplesToCrew, recordCowFound, recordProbe } from '../samples'
 import { SAMPLES_PER_PROBE } from '../samples/constants'
@@ -160,6 +161,9 @@ export function setupStateMachine(): void {
     onDebugCrash: (from) => {
       const result = forceCrash()
       console.log(`[SERVER] Debug crash requested by ${from}: ${result}`)
+    },
+    onAdminForceGolden: (from, enabled) => {
+      handleForceGoldenRequest(from, enabled)
     }
   })
 }

@@ -2,6 +2,7 @@
  * Picks and looks up rows of COW_TYPES. The server picks a row for each new cow, and rolls whether it is golden,
  * and syncs both on GameState (`abductableModel`, `abductableGolden`); everyone looks the row up from that index.
  */
+import { isForceGolden } from '../admin'
 import { COW_GOLDEN_CHANCE, COW_GOLDEN_MIN_PLAYERS, COW_TYPES, type CowType } from './constants'
 
 /** The row at a synced index. An index this build does not know falls back to the first row. */
@@ -39,7 +40,8 @@ export function cowGoldenChance(playerCount: number): number {
   return playerCount >= COW_GOLDEN_MIN_PLAYERS ? COW_GOLDEN_CHANCE : 0
 }
 
-/** Server-only. The second roll a new cow must pass to be golden. */
+/** Server-only. The second roll a new cow must pass to be golden. An admin can force it (`admin/`). */
 export function rollGolden(playerCount: number): boolean {
+  if (isForceGolden()) return true
   return Math.random() < cowGoldenChance(playerCount)
 }

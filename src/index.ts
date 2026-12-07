@@ -4,6 +4,7 @@
  */
 import { isServer } from '@dcl/sdk/network'
 import { setupAbduction } from './abduction'
+import { setupAdmin } from './admin'
 import { setupCamera } from './camera'
 import { setupCargo } from './cargo'
 import { setupCosmetics } from './cosmetics'
@@ -30,6 +31,7 @@ import { setupUi } from './ui/index'
 
 export function main() {
   setupGameState()
+  setupAdmin()
   setupStateMachine()
   setupShipMotion()
   setupSurfaceZones()
