@@ -201,6 +201,48 @@ def build():
     return _material("Palette", images), _material("Palette_Transparent", images, TRANSPARENT_ALPHA)
 
 
+# MARK: Gold
+
+# Golden cows: every swatch's brightness mapped onto a ramp from dark to bright gold (linear), so a cow's
+# markings still read. The game puts this texture on a golden cow at runtime (GltfNodeModifiers, see
+# COW_GOLDEN_MATERIAL in src/abduction/constants.ts); tools/render_cow_portraits.py renders gold portraits with it.
+GOLD_DARK = (0.16, 0.075, 0.01)
+GOLD_BRIGHT = (1.0, 0.72, 0.22)
+GOLD_METALLIC = 0.85
+GOLD_ROUGHNESS = 0.3
+GOLD_RUNTIME_PATH = "//../assets/images/cows/cow_gold_palette.png"
+
+
+def _gold_of(color):
+    lum = 0.2126 * color[0] + 0.7152 * color[1] + 0.0722 * color[2]
+    t = min(1.0, lum ** 0.6)
+    return tuple(srgb(d + (b - d) * t) for d, b in zip(GOLD_DARK, GOLD_BRIGHT))
+
+
+def build_gold():
+    """Writes the gold palette texture (textures/ and the scene's runtime copy) and the Palette_Gold material."""
+    pixels = _cells(lambda s: _gold_of(s[1]))
+    img = save_image("Palette_Gold", "palette_gold.png", SIZE, SIZE, pixels)
+    runtime = bpy.path.abspath(GOLD_RUNTIME_PATH)
+    os.makedirs(os.path.dirname(runtime), exist_ok=True)
+    img.save(filepath=runtime)
+    m = bpy.data.materials.get("Palette_Gold") or bpy.data.materials.new("Palette_Gold")
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+    t = nt.nodes.new("ShaderNodeTexImage")
+    t.image, t.interpolation = img, "Closest"
+    nt.links.new(t.outputs["Color"], bsdf.inputs["Base Color"])
+    bsdf.inputs["Metallic"].default_value = GOLD_METALLIC
+    bsdf.inputs["Roughness"].default_value = GOLD_ROUGHNESS
+    m.use_backface_culling = False
+    m.use_fake_user = True
+    return m
+
+
 def apply_palette(obj, slots=None):
     """Recolors obj by face material_index and gives it the single palette material.
 
