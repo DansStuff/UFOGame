@@ -3,11 +3,12 @@ Builds the cow variants that are the base cow plus extras, in mcp_models.blend.
 
   Cow_Gentle  collection: links CowRig and Cow.001 like Cow_Bow, plus GentleHat (a black top hat with a red band,
               tipped a little toward the cow's right, sitting between the ears) and GentleMonocle (a silver ring
-              over the cow's right eye with a short chain down to its cheek). Both are skinned wholly to the Head
-              bone, the way CowBow is, so every clip moves them. Exported by dcl_export.py to
+              over the cow's right eye with a short chain down to its cheek). The hat is skinned with the bone
+              weights of the crown under it (mostly Neck) so it stays on the head through every clip; the monocle
+              is wholly on the Head bone, the way CowBow is. Exported by dcl_export.py to
               Abductable/cow_gentle.glb.
-  Cow_Tinfoil collection: the cow plus TinfoilHat, a crumpled silver foil cone with a scrunched rim, on the Head
-              bone. Exported to Abductable/cow_tinfoil.glb.
+  Cow_Tinfoil collection: the cow plus TinfoilHat, a crumpled silver foil cone with a scrunched rim, skinned
+              like the crown under it. Exported to Abductable/cow_tinfoil.glb.
   Cow_Cowboy  collection: the cow plus CowboyHat (brown, pinched crown, dark band, a wide brim curling up at
               the sides, tipped back), skinned with the bone weights of the crown under it (mostly Neck) so it stays on
               the head through every clip, and CowboyBandana (a red band around the neck with a
@@ -32,6 +33,11 @@ from mathutils.bvhtree import BVHTree
 import palette
 from crash_cutscene import _eye_center, _skin_to_cow, fresh_collection, join, oriented_cylinder
 
+# Every hat is skinned with the bone weights of the crown under it (_scalp_weights): the cow skin within
+# SCALP_RADIUS of the hat's base, across X and Y, and no more than SCALP_DEPTH below it.
+SCALP_RADIUS = 0.5
+SCALP_DEPTH = 0.3
+
 # Blender axes: the cow faces -Y, Z is up, so the cow's right is -X. The crown between the ears is near
 # (0, -3.2, 2.57) and the ears stand out from |x| 0.57 to 1.12 below z 2.45.
 HAT_BASE = Vector((0.0, -3.17, 2.46))
@@ -55,8 +61,6 @@ TINFOIL_TILT_DEGREES = 6  # toward the cow's left (+X), so it does not echo the 
 TINFOIL_SEED = 7
 
 COWBOY_BASE = Vector((0.0, -3.12, 2.46))
-COWBOY_SCALP_RADIUS = 0.5  # meters of crown under the hat whose bone weights the hat copies
-SCALP_DEPTH = 0.3  # meters below a hat's base still counted as its crown
 COWBOY_TIP_BACK_DEGREES = 12  # brim front raised
 COWBOY_BRIM_RADIUS = 1.08
 COWBOY_BRIM_CURL = 0.32  # meters the brim rises at its sides
@@ -374,8 +378,9 @@ def build_gentle_cow():
     tree = _cow_surface()
     hat = _top_hat(coll)
     monocle = _monocle(coll, tree)
-    for obj in (hat, monocle):
-        _skin_to_head(obj)
+    # The hat follows the crown it sits on; the monocle stays on Head, with the eye it covers.
+    _skin_rigid(hat, _scalp_weights(HAT_BASE, SCALP_RADIUS))
+    _skin_to_head(monocle)
     # Excluded from the view layer like the other cow collections.
     _set_excluded(coll, True)
     return coll
@@ -394,15 +399,15 @@ def _variant(name, make):
 
 def build_tinfoil_cow():
     def make(coll):
-        _skin_to_head(_tinfoil_hat(coll))
+        _skin_rigid(_tinfoil_hat(coll), _scalp_weights(HAT_BASE, SCALP_RADIUS))
 
     return _variant("Cow_Tinfoil", make)
 
 
 def build_cowboy_cow():
     def make(coll):
-        # The scalp's weights, not Head alone: the wide brim showed the hat sliding over the crown as the head moved.
-        _skin_rigid(_cowboy_hat(coll), _scalp_weights(COWBOY_BASE, COWBOY_SCALP_RADIUS))
+        # The crown's weights, not Head alone: on Head the hat slid over the crown as the head moved.
+        _skin_rigid(_cowboy_hat(coll), _scalp_weights(COWBOY_BASE, SCALP_RADIUS))
         bandana = _bandana(coll, _cow_surface())
         _skin_to_cow(bandana)
 
