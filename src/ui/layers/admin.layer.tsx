@@ -30,6 +30,8 @@ function AdminToggleRow(props: {
         fontSize={ADMIN_ROW_FONT_SIZE}
         fontColor={theme.colors.light}
         textAlign="middle-left"
+        // Kit Text defaults to width 100% and flexShrink 0, which pushes the toggle out past the row's end.
+        uiTransform={{ width: 'auto', flexGrow: 1, flexShrink: 1, alignSelf: 'center' }}
       />
       <Toggle
         key={`${props.id}_toggle`}
