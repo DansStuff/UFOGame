@@ -25,6 +25,35 @@ export const DEBUG_BUTTON_HEIGHT = 56
 export const POPUP_PANEL_WIDTH = '75vw'
 export const POPUP_PANEL_HEIGHT = '75vh'
 
+/** Darkness of the backdrop behind a popup, 0 to 1. */
+export const POPUP_BACKDROP_OPACITY = 0.65
+/** The round close button of the cow window and settings. */
+export const POPUP_CLOSE_SIZE = 44
+export const POPUP_CLOSE_ICON_SIZE = 18
+
+/**
+ * Palette of the popups (cow window, settings, tutorial): night-sky indigo panels, alien lime for what is found
+ * or unlocked and for main buttons, magenta for samples (the same hue as the samples-remaining bar), gold for
+ * golden cows.
+ */
+export const POPUP_COLOR_PANEL = Color4.create(0.11, 0.1, 0.22, 0.97)
+export const POPUP_COLOR_CARD = Color4.create(0.17, 0.15, 0.32, 1)
+export const POPUP_COLOR_CARD_LOCKED = Color4.create(0.13, 0.12, 0.25, 1)
+/** Wells behind portraits and icons, the empty track, pills. */
+export const POPUP_COLOR_WELL = Color4.create(0.07, 0.06, 0.15, 1)
+export const POPUP_COLOR_EDGE = Color4.create(0.3, 0.27, 0.52, 1)
+export const POPUP_COLOR_TEXT = Color4.create(0.95, 0.93, 1, 1)
+export const POPUP_COLOR_MUTED = Color4.create(0.62, 0.59, 0.82, 1)
+export const POPUP_COLOR_ACCENT = Color4.create(0.62, 0.95, 0.38, 1)
+export const POPUP_COLOR_SAMPLE = Color4.create(0.93, 0.2, 0.6, 1)
+export const POPUP_COLOR_GOLD = Color4.create(1, 0.78, 0.25, 1)
+export const POPUP_COLOR_CLOSE_HOVER = Color4.create(0.93, 0.2, 0.6, 1)
+/** Text on a lime (accent) button. */
+export const POPUP_COLOR_ON_ACCENT = Color4.create(0.09, 0.08, 0.2, 1)
+/** Panel corner radius. */
+export const POPUP_RADIUS = 16
+
+
 // MARK: HUD buttons
 
 /** Side of each square top-right icon button (Redeem Samples, Settings), in percent of screen height. */
@@ -48,29 +77,6 @@ export const HUD_ZONE_INSET = 8
  */
 export const REDEEM_WINDOW_WIDTH = 1200
 export const REDEEM_WINDOW_HEIGHT = 780
-/** Darkness of the backdrop behind the window, 0 to 1. Clicking it closes the window. */
-export const REDEEM_BACKDROP_OPACITY = 0.65
-/** The round close button at the right end of the tab row. */
-export const REDEEM_CLOSE_SIZE = 44
-export const REDEEM_CLOSE_ICON_SIZE = 18
-
-/**
- * Palette of the cow window: night-sky indigo panels, alien lime for what is found or unlocked, magenta for
- * samples (the same hue as the samples-remaining bar), gold for golden cows.
- */
-export const REDEEM_COLOR_PANEL = Color4.create(0.11, 0.1, 0.22, 0.97)
-export const REDEEM_COLOR_CARD = Color4.create(0.17, 0.15, 0.32, 1)
-export const REDEEM_COLOR_CARD_LOCKED = Color4.create(0.13, 0.12, 0.25, 1)
-/** Wells behind portraits and icons, the empty track, pills. */
-export const REDEEM_COLOR_WELL = Color4.create(0.07, 0.06, 0.15, 1)
-export const REDEEM_COLOR_EDGE = Color4.create(0.3, 0.27, 0.52, 1)
-export const REDEEM_COLOR_TEXT = Color4.create(0.95, 0.93, 1, 1)
-export const REDEEM_COLOR_MUTED = Color4.create(0.62, 0.59, 0.82, 1)
-export const REDEEM_COLOR_ACCENT = Color4.create(0.62, 0.95, 0.38, 1)
-export const REDEEM_COLOR_SAMPLE = Color4.create(0.93, 0.2, 0.6, 1)
-export const REDEEM_COLOR_GOLD = Color4.create(1, 0.78, 0.25, 1)
-export const REDEEM_COLOR_CLOSE_HOVER = Color4.create(0.93, 0.2, 0.6, 1)
-
 /** Kit font sizes (theme base px; the kit adds a little at large screens). */
 export const REDEEM_SUMMARY_FONT_SIZE = 26
 export const REDEEM_TEXT_FONT_SIZE = 16
@@ -152,24 +158,25 @@ export const PROBE_TARGET_HAND_COLOR = Color4.create(0.1, 0.08, 0.16, 1)
 
 // MARK: Settings
 
-/** Settings popup size: a smaller centered panel than the tutorial, since it only holds a few rows. */
-export const SETTINGS_PANEL_WIDTH = '50vw'
-export const SETTINGS_PANEL_HEIGHT = '50vh'
+/** Settings popup width; its height fits its rows. Virtual pixels. */
+export const SETTINGS_PANEL_WIDTH = 720
 
 /** Padding inside the settings popup, in virtual pixels. */
-export const SETTINGS_PADDING = 24
+export const SETTINGS_PADDING = 28
 
-/** Title row height inside the settings popup. */
-export const SETTINGS_HEADER_HEIGHT = 64
+/** Title row height inside the settings popup, and the title's kit font size. */
+export const SETTINGS_HEADER_HEIGHT = 56
+export const SETTINGS_TITLE_FONT_SIZE = 28
 
 /** Replay tutorial button in the settings popup, in virtual pixels. */
 export const SETTINGS_BUTTON_WIDTH = 320
-export const SETTINGS_BUTTON_HEIGHT = 64
+export const SETTINGS_BUTTON_HEIGHT = 60
 
-/** Height of each setting row, its label size and its toggle's track height, in virtual pixels. */
-export const SETTINGS_ROW_HEIGHT = 80
-export const SETTINGS_ROW_FONT_SIZE = 24
-export const SETTINGS_TOGGLE_HEIGHT = 44
+/** Each setting row (a card): height, gap between rows, label size and toggle track height, in virtual pixels. */
+export const SETTINGS_ROW_HEIGHT = 72
+export const SETTINGS_ROW_GAP = 12
+export const SETTINGS_ROW_FONT_SIZE = 20
+export const SETTINGS_TOGGLE_HEIGHT = 40
 
 // MARK: Tutorial
 

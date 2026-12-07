@@ -1,5 +1,6 @@
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 import {
+  Backdrop,
   Background,
   ButtonText,
   Column,
@@ -8,13 +9,19 @@ import {
   Pulse,
   Row,
   ZoneType,
-  getTheme,
   playOnce,
   sizeValueToPixels
 } from '@stom66/dcl-ui-component-kit'
 import { playSfx, withClick } from '../../sfx'
 import {
+  POPUP_BACKDROP_OPACITY,
+  POPUP_COLOR_ACCENT,
+  POPUP_COLOR_EDGE,
+  POPUP_COLOR_ON_ACCENT,
+  POPUP_COLOR_PANEL,
+  POPUP_COLOR_TEXT,
   POPUP_PANEL_HEIGHT,
+  POPUP_RADIUS,
   POPUP_PANEL_WIDTH,
   TUTORIAL_BUTTON_FONT_SIZE,
   TUTORIAL_BUTTON_GAP,
@@ -86,7 +93,8 @@ const FRAME_HIDDEN = { r: 1, g: 1, b: 1, a: 0 }
 const PAGE_PULSE_ID = 'tutorial_page_pulse'
 
 /**
- * Centered tutorial popup, POPUP_PANEL_WIDTH x POPUP_PANEL_HEIGHT on the FullScreen zone,
+ * Centered tutorial popup in the popup palette, POPUP_PANEL_WIDTH x POPUP_PANEL_HEIGHT on the FullScreen zone,
+ * over a dimmed backdrop,
  * with one page image and a Next button; the last page's button reads Done and closes.
  * Hidden until src/ui/behaviors.ts opens it when the camera fly-in lands.
  * The image keeps its aspect and is centered in the space above the button. Each page is a
@@ -143,7 +151,6 @@ class TutorialLayer extends Layer {
   }
 
   protected body() {
-    const theme = getTheme()
     const isLast = this.page >= TUTORIAL_PAGES.length - 1
     const page = TUTORIAL_PAGES[this.page]
     const frames = page?.frames ?? []
@@ -153,7 +160,9 @@ class TutorialLayer extends Layer {
     // A text-only page shows its title centered where the image would be.
     const titleOnTop = title !== '' && hasImage
     const size = fitTutorialImage(page?.aspect ?? TUTORIAL_DEFAULT_ASPECT, titleOnTop)
-    return (
+    return [
+      // Dims the world and blocks clicks to it; the tutorial closes only through its own button.
+      <Backdrop key="tutorial_backdrop" opacity={POPUP_BACKDROP_OPACITY} />,
       // Idle until next() fires it once. Pulse resizes the panel itself, so the frame
       // swells and settles while the image and text keep their size.
       <Pulse
@@ -178,7 +187,13 @@ class TutorialLayer extends Layer {
           alignItems="center"
           pointerFilter="block"
         >
-          <Background key="tutorial_chrome" borderColor={theme.colors.secondary} borderRadius={theme.border.radiusSmall} />
+          <Background
+            key="tutorial_chrome"
+            backgroundColor={POPUP_COLOR_PANEL}
+            borderColor={POPUP_COLOR_EDGE}
+            borderRadius={POPUP_RADIUS}
+            borderWidth={2}
+          />
           {titleOnTop ? (
             <H2
               key="tutorial_title"
@@ -187,7 +202,8 @@ class TutorialLayer extends Layer {
               height={TUTORIAL_TITLE_HEIGHT}
               fontSize={TUTORIAL_TITLE_FONT_SIZE}
               margin={{ bottom: TUTORIAL_BUTTON_GAP }}
-              fontColor={theme.colors.light}
+              font="sans-serif"
+              fontColor={POPUP_COLOR_TEXT}
               textAlign="middle-center"
             />
           ) : null}
@@ -235,7 +251,8 @@ class TutorialLayer extends Layer {
                 value={title}
                 width="100%"
                 fontSize={TUTORIAL_TITLE_FONT_SIZE}
-                fontColor={theme.colors.light}
+                font="sans-serif"
+                fontColor={POPUP_COLOR_TEXT}
                 textAlign="middle-center"
               />
             )}
@@ -254,14 +271,16 @@ class TutorialLayer extends Layer {
               width={TUTORIAL_BUTTON_WIDTH}
               height={TUTORIAL_BUTTON_HEIGHT}
               fontSize={TUTORIAL_BUTTON_FONT_SIZE}
-              borderColor={theme.colors.secondary}
-              fontColor={theme.colors.light}
+              backgroundColor={POPUP_COLOR_ACCENT}
+              borderColor={POPUP_COLOR_ACCENT}
+              borderRadius={TUTORIAL_BUTTON_HEIGHT / 2}
+              fontColor={POPUP_COLOR_ON_ACCENT}
               callback={withClick(() => this.next())}
             />
           </Row>
         </Column>
       </Pulse>
-    )
+    ]
   }
 }
 

@@ -1,5 +1,4 @@
 import { Color4 } from '@dcl/sdk/math'
-import { isMobile } from '@dcl/sdk/platform'
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 import {
   Backdrop,
@@ -27,25 +26,22 @@ import {
   COWS_PORTRAIT_BACKING,
   COWS_PORTRAIT_SIZE,
   COWS_SILHOUETTE_COLOR,
-  REDEEM_BACKDROP_OPACITY,
+  POPUP_BACKDROP_OPACITY,
   REDEEM_CARD_GAP,
   REDEEM_CARD_HEIGHT,
   REDEEM_CARD_ICON_SIZE,
   REDEEM_CARD_RADIUS,
   REDEEM_CARD_WIDTH_PERCENT,
-  REDEEM_CLOSE_ICON_SIZE,
-  REDEEM_CLOSE_SIZE,
-  REDEEM_COLOR_ACCENT,
-  REDEEM_COLOR_CARD,
-  REDEEM_COLOR_CARD_LOCKED,
-  REDEEM_COLOR_CLOSE_HOVER,
-  REDEEM_COLOR_EDGE,
-  REDEEM_COLOR_GOLD,
-  REDEEM_COLOR_MUTED,
-  REDEEM_COLOR_PANEL,
-  REDEEM_COLOR_SAMPLE,
-  REDEEM_COLOR_TEXT,
-  REDEEM_COLOR_WELL,
+  POPUP_COLOR_ACCENT,
+  POPUP_COLOR_CARD,
+  POPUP_COLOR_CARD_LOCKED,
+  POPUP_COLOR_EDGE,
+  POPUP_COLOR_GOLD,
+  POPUP_COLOR_MUTED,
+  POPUP_COLOR_PANEL,
+  POPUP_COLOR_SAMPLE,
+  POPUP_COLOR_TEXT,
+  POPUP_COLOR_WELL,
   REDEEM_MARKER_IMAGE,
   REDEEM_MARKER_SIZE,
   REDEEM_PILL_HEIGHT,
@@ -58,6 +54,7 @@ import {
   REDEEM_WINDOW_HEIGHT,
   REDEEM_WINDOW_WIDTH
 } from '../constants'
+import { CenteredText, CloseButton } from './popupParts'
 
 // MARK: Track math
 // The track runs left to right across the tab. Tiers sit at even steps along it
@@ -101,23 +98,6 @@ function nextUnlockText(samples: number): string {
 
 // MARK: Pieces
 
-/**
- * Text sized to its words and centered in its column. The kit's Text fills its parent's width, and the
- * Explorer then draws `middle-center` text from the left, so centered text must not fill.
- */
-function CenteredText(props: { key?: string; value: string; fontSize: number; fontColor: Color4 }) {
-  return (
-    <Text
-      value={props.value}
-      fontSize={props.fontSize}
-      fontColor={props.fontColor}
-      textAlign="middle-center"
-      textWrap="nowrap"
-      uiTransform={{ width: 'auto', alignSelf: 'center' }}
-    />
-  )
-}
-
 /** A short label on a fully rounded well, like "1 in 8" or "10 samples". */
 function Pill(props: { key?: string; id: string; value: string; fontColor: Color4 }) {
   return (
@@ -132,7 +112,7 @@ function Pill(props: { key?: string; id: string; value: string; fontColor: Color
         borderRadius: REDEEM_PILL_HEIGHT / 2,
         flexShrink: 0
       }}
-      uiBackground={{ color: REDEEM_COLOR_WELL }}
+      uiBackground={{ color: POPUP_COLOR_WELL }}
     >
       <CenteredText key={`${props.id}_text`} value={props.value} fontSize={REDEEM_SMALL_FONT_SIZE} fontColor={props.fontColor} />
     </UiEntity>
@@ -163,7 +143,7 @@ function Summary(props: { key?: string; id: string; count: string; label: string
         key={`${props.id}_label`}
         value={props.label}
         fontSize={REDEEM_SUMMARY_FONT_SIZE}
-        fontColor={REDEEM_COLOR_TEXT}
+        fontColor={POPUP_COLOR_TEXT}
         textWrap="nowrap"
         uiTransform={{ width: 'auto', alignSelf: 'center' }}
       />
@@ -192,8 +172,8 @@ function RewardCard(props: { key?: string; index: number; unlocked: boolean }) {
     >
       <Background
         key={`${id}_chrome`}
-        backgroundColor={props.unlocked ? REDEEM_COLOR_CARD : REDEEM_COLOR_CARD_LOCKED}
-        borderColor={props.unlocked ? REDEEM_COLOR_ACCENT : REDEEM_COLOR_EDGE}
+        backgroundColor={props.unlocked ? POPUP_COLOR_CARD : POPUP_COLOR_CARD_LOCKED}
+        borderColor={props.unlocked ? POPUP_COLOR_ACCENT : POPUP_COLOR_EDGE}
         borderRadius={REDEEM_CARD_RADIUS}
         borderWidth={2}
       />
@@ -201,7 +181,7 @@ function RewardCard(props: { key?: string; index: number; unlocked: boolean }) {
         key={`${id}_title`}
         value={`Reward ${props.index + 1}`}
         fontSize={REDEEM_TEXT_FONT_SIZE}
-        fontColor={props.unlocked ? REDEEM_COLOR_TEXT : REDEEM_COLOR_MUTED}
+        fontColor={props.unlocked ? POPUP_COLOR_TEXT : POPUP_COLOR_MUTED}
       />
       <UiEntity
         key={`${id}_well`}
@@ -213,7 +193,7 @@ function RewardCard(props: { key?: string; index: number; unlocked: boolean }) {
           justifyContent: 'center',
           flexShrink: 0
         }}
-        uiBackground={{ color: REDEEM_COLOR_WELL }}
+        uiBackground={{ color: POPUP_COLOR_WELL }}
       >
         <Icon
           key={`${id}_icon`}
@@ -221,13 +201,13 @@ function RewardCard(props: { key?: string; index: number; unlocked: boolean }) {
           uvs={props.unlocked ? atlasIconsFontAwesome.uv.gift : atlasIconsFontAwesome.uv.lock}
           width={REDEEM_CARD_ICON_SIZE}
           height={REDEEM_CARD_ICON_SIZE}
-          iconColor={props.unlocked ? REDEEM_COLOR_ACCENT : REDEEM_COLOR_EDGE}
+          iconColor={props.unlocked ? POPUP_COLOR_ACCENT : POPUP_COLOR_EDGE}
         />
       </UiEntity>
       <Pill
         id={`${id}_need`}
         value={`${threshold} samples`}
-        fontColor={props.unlocked ? REDEEM_COLOR_ACCENT : REDEEM_COLOR_MUTED}
+        fontColor={props.unlocked ? POPUP_COLOR_ACCENT : POPUP_COLOR_MUTED}
       />
     </Column>
   )
@@ -245,10 +225,10 @@ function TierPip(props: { key?: string; index: number; reached: boolean }) {
         height: REDEEM_TIER_PIP_SIZE,
         margin: { left: -REDEEM_TIER_PIP_SIZE / 2, top: -REDEEM_TIER_PIP_SIZE / 2 },
         borderWidth: 3,
-        borderColor: props.reached ? REDEEM_COLOR_SAMPLE : REDEEM_COLOR_EDGE,
+        borderColor: props.reached ? POPUP_COLOR_SAMPLE : POPUP_COLOR_EDGE,
         borderRadius: REDEEM_TIER_PIP_SIZE / 2
       }}
-      uiBackground={{ color: props.reached ? REDEEM_COLOR_SAMPLE : REDEEM_COLOR_WELL }}
+      uiBackground={{ color: props.reached ? POPUP_COLOR_SAMPLE : POPUP_COLOR_WELL }}
     />
   )
 }
@@ -267,7 +247,7 @@ function cowsByRarity(): CowType[] {
 function CowCard(props: { key?: string; cow: CowType; found: boolean; golden: boolean }) {
   const { cow, found, golden } = props
   const id = `cow_card_${cow.id}`
-  const trim = golden ? REDEEM_COLOR_GOLD : found ? REDEEM_COLOR_ACCENT : REDEEM_COLOR_EDGE
+  const trim = golden ? POPUP_COLOR_GOLD : found ? POPUP_COLOR_ACCENT : POPUP_COLOR_EDGE
   return (
     <Column
       key={id}
@@ -280,7 +260,7 @@ function CowCard(props: { key?: string; cow: CowType; found: boolean; golden: bo
     >
       <Background
         key={`${id}_chrome`}
-        backgroundColor={found ? REDEEM_COLOR_CARD : REDEEM_COLOR_CARD_LOCKED}
+        backgroundColor={found ? POPUP_COLOR_CARD : POPUP_COLOR_CARD_LOCKED}
         borderColor={trim}
         borderRadius={REDEEM_CARD_RADIUS}
         borderWidth={2}
@@ -311,12 +291,12 @@ function CowCard(props: { key?: string; cow: CowType; found: boolean; golden: bo
         key={`${id}_name`}
         value={found ? cow.name : '???'}
         fontSize={COWS_NAME_FONT_SIZE}
-        fontColor={golden ? REDEEM_COLOR_GOLD : found ? REDEEM_COLOR_TEXT : REDEEM_COLOR_MUTED}
+        fontColor={golden ? POPUP_COLOR_GOLD : found ? POPUP_COLOR_TEXT : POPUP_COLOR_MUTED}
       />
       <Pill
         id={`${id}_rarity`}
         value={golden ? `1 in ${cow.oneIn} · Golden` : `1 in ${cow.oneIn}`}
-        fontColor={golden ? REDEEM_COLOR_GOLD : found ? REDEEM_COLOR_ACCENT : REDEEM_COLOR_MUTED}
+        fontColor={golden ? POPUP_COLOR_GOLD : found ? POPUP_COLOR_ACCENT : POPUP_COLOR_MUTED}
       />
     </Column>
   )
@@ -369,8 +349,6 @@ class RedeemLayer extends Layer {
     return !this.visibility.isHidden
   }
 
-  private closeHovered = false
-
   open(): void {
     if (this.isOpen) return
     playSfx('uiWhooshIn')
@@ -385,7 +363,7 @@ class RedeemLayer extends Layer {
 
   protected body() {
     return [
-      <Backdrop key="redeem_backdrop" opacity={REDEEM_BACKDROP_OPACITY} onClick={() => this.close()} />,
+      <Backdrop key="redeem_backdrop" opacity={POPUP_BACKDROP_OPACITY} onClick={() => this.close()} />,
       <UiEntity
         key="redeem_window"
         uiTransform={{
@@ -399,7 +377,7 @@ class RedeemLayer extends Layer {
           key={TABS_ID}
           id={TABS_ID}
           defaultTab="rewards"
-          backgroundColor={REDEEM_COLOR_PANEL}
+          backgroundColor={POPUP_COLOR_PANEL}
           uiTransform={{ flexGrow: 1 }}
           onChange={() => playSfx('uiClick')}
           tabs={TABS.map((entry) => ({
@@ -408,56 +386,13 @@ class RedeemLayer extends Layer {
             content: () => (entry.tab === 'cows' ? this.cowsBody() : this.rewardsBody())
           }))}
         />
-        {this.closeButton()}
-      </UiEntity>
-    ]
-  }
-
-  /** Round close button at the right end of the tab row, lined up with the tabs. */
-  private closeButton() {
-    const close = () => {
-      playSfx('uiClick')
-      this.close()
-    }
-    return (
-      <UiEntity
-        key="redeem_close"
-        uiTransform={{
-          positionType: 'absolute',
-          position: { top: 0, right: 0 },
-          width: REDEEM_CLOSE_SIZE,
-          height: REDEEM_CLOSE_SIZE,
-          borderRadius: REDEEM_CLOSE_SIZE / 2,
-          borderWidth: 2,
-          borderColor: this.closeHovered ? REDEEM_COLOR_CLOSE_HOVER : REDEEM_COLOR_EDGE,
-          alignItems: 'center',
-          justifyContent: 'center',
-          pointerFilter: 'block'
-        }}
-        uiBackground={{ color: this.closeHovered ? REDEEM_COLOR_CLOSE_HOVER : REDEEM_COLOR_PANEL }}
-        onMouseEnter={() => {
-          this.closeHovered = true
-        }}
-        onMouseLeave={() => {
-          this.closeHovered = false
-        }}
-        onMouseDown={() => {
-          if (isMobile()) close()
-        }}
-        onMouseUp={() => {
-          if (!isMobile()) close()
-        }}
-      >
-        <Icon
-          key="redeem_close_icon"
-          src={atlasIconsFontAwesome.source}
-          uvs={atlasIconsFontAwesome.uv.xmark}
-          width={REDEEM_CLOSE_ICON_SIZE}
-          height={REDEEM_CLOSE_ICON_SIZE}
-          iconColor={REDEEM_COLOR_TEXT}
+        <CloseButton
+          id="redeem_close"
+          onClose={() => this.close()}
+          uiTransform={{ positionType: 'absolute', position: { top: 0, right: 0 } }}
         />
       </UiEntity>
-    )
+    ]
   }
 
   private cowsBody() {
@@ -471,14 +406,14 @@ class RedeemLayer extends Layer {
             key="cows_loading"
             value="Loading cows..."
             fontSize={REDEEM_SUMMARY_FONT_SIZE}
-            fontColor={REDEEM_COLOR_MUTED}
+            fontColor={POPUP_COLOR_MUTED}
           />
         ) : (
           <Summary
             id="cows_total"
             count={`${kinds.length} / ${COW_TYPES.length}`}
             label={golden > 0 ? `cows found, ${golden} golden` : 'cows found'}
-            countColor={REDEEM_COLOR_ACCENT}
+            countColor={POPUP_COLOR_ACCENT}
           />
         )}
         <Column key="cows_cards" width="100%" height="auto" spacing={0} alignItems="center">
@@ -510,14 +445,14 @@ class RedeemLayer extends Layer {
             key="redeem_loading"
             value="Loading samples..."
             fontSize={REDEEM_SUMMARY_FONT_SIZE}
-            fontColor={REDEEM_COLOR_MUTED}
+            fontColor={POPUP_COLOR_MUTED}
           />
         ) : (
           <Summary
             id="redeem_total"
             count={`${samples}`}
             label={samples === 1 ? 'sample collected' : 'samples collected'}
-            countColor={REDEEM_COLOR_SAMPLE}
+            countColor={POPUP_COLOR_SAMPLE}
           />
         )}
         {/* Reward cards, each centered over its tier. */}
@@ -546,9 +481,9 @@ class RedeemLayer extends Layer {
             minValue={0}
             maxValue={1}
             height={REDEEM_TRACK_HEIGHT}
-            fillColor={REDEEM_COLOR_SAMPLE}
-            backgroundColor={REDEEM_COLOR_WELL}
-            borderColor={REDEEM_COLOR_EDGE}
+            fillColor={POPUP_COLOR_SAMPLE}
+            backgroundColor={POPUP_COLOR_WELL}
+            borderColor={POPUP_COLOR_EDGE}
             borderWidth={1}
             uiTransform={{
               positionType: 'absolute',
@@ -577,7 +512,7 @@ class RedeemLayer extends Layer {
             key="redeem_next"
             value={nextUnlockText(samples)}
             fontSize={REDEEM_TEXT_FONT_SIZE}
-            fontColor={REDEEM_COLOR_MUTED}
+            fontColor={POPUP_COLOR_MUTED}
           />
         ) : null}
       </Column>
