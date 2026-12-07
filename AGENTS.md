@@ -51,7 +51,7 @@ Source is grouped by domain, not by client vs server. `src/index.ts` is the comp
 - `scene.json`: scene metadata (parcels, spawn points, permissions). `authoritativeMultiplayer` stays enabled for the auth-server runtime.
 - `assets/`: 3D models and other content.
 
-The SDK is the auth-server build `@dcl/sdk@7.32.1-41691874543.commit-3063788`, not `@dcl/sdk@latest`. That build is what provides `isServer`, `syncEntity`, `registerMessages`, and `validateBeforeChange`.
+The SDK is the auth-server build `@dcl/sdk@7.34.1-45870774320.commit-456d0c1` (the `auth-server` tag as of 2026-12-07), pinned exactly in `devDependencies` and `overrides`, not `@dcl/sdk@latest`. That build is what provides `isServer`, `syncEntity`, `registerMessages`, and `validateBeforeChange`; stable releases do not. `npm run upgrade-sdk` installs the current `auth-server` build with `--save-exact`; update `overrides` to the same version after it.
 
 ## Key constraints
 
