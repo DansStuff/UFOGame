@@ -1,7 +1,8 @@
 /**
- * Per-player samples and successful probes. When the crew probes a cow, every player in the
+ * Per-player samples, successful probes and found cows. When the crew probes a cow, every player in the
  * scene earns the sample at once, and each keeps their own total across visits. The player
- * whose probe landed also gets a probe counted (`recordProbe`).
+ * whose probe landed also gets a probe counted (`recordProbe`). When the crew takes a cow's last
+ * sample, every player in the scene has found that kind of cow, golden or not (`recordCowFound`).
  *
  * Server: keeps each player's stats in memory, keyed by lower-cased address. A player's save
  * is loaded from player Storage (one key per stat) when they appear in the scene (created only
@@ -16,6 +17,7 @@ import { isServer } from '@dcl/sdk/network'
 import { Storage } from '@dcl/sdk/server'
 import { getPlayer } from '@dcl/sdk/src/players'
 import {
+  COWS_STORAGE_KEY,
   PROBES_STORAGE_KEY,
   SAMPLE_REWARD_TIERS,
   SAMPLES_FLUSH_SECONDS,
@@ -23,7 +25,15 @@ import {
   SAMPLES_ROSTER_POLL_SECONDS,
   SAMPLES_STORAGE_KEY
 } from './constants'
-import { createPlayerSamplesState, getPlayerSamples, resetPlayerSamplesState, writePlayerSamples } from './state'
+import {
+  createPlayerSamplesState,
+  getPlayerCows,
+  getPlayerSamples,
+  resetPlayerSamplesState,
+  writePlayerSamples,
+  type FoundCows,
+  type PlayerSamplesEntry
+} from './state'
 
 // MARK: Server
 
@@ -34,6 +44,47 @@ type PlayerStats = {
   samples: number
   /** This player's own successful probes. */
   probes: number
+  /** Kinds found, by COW_TYPES id; true once found golden. No prototype (see `stats`). */
+  cows: FoundCows
+}
+
+function noCows(): FoundCows {
+  return Object.create(null) as FoundCows
+}
+
+function emptyStats(): PlayerStats {
+  return { samples: 0, probes: 0, cows: noCows() }
+}
+
+/** Adds `from`'s found cows into `into`. Golden sticks once set. */
+function mergeCows(into: FoundCows, from: FoundCows): boolean {
+  let changed = false
+  for (const id of Object.keys(from)) {
+    const golden = into[id] === true || from[id] === true
+    if (into[id] !== golden) {
+      into[id] = golden
+      changed = true
+    }
+  }
+  return changed
+}
+
+/** The stored shape: id -> { golden }. */
+function cowsForStorage(cows: FoundCows): Record<string, { golden: boolean }> {
+  const out: Record<string, { golden: boolean }> = {}
+  for (const id of Object.keys(cows).sort()) out[id] = { golden: cows[id] === true }
+  return out
+}
+
+function parseStoredCows(value: unknown): FoundCows {
+  const cows = noCows()
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return cows
+  for (const [id, entry] of Object.entries(value as Record<string, unknown>)) {
+    if (id.length === 0) continue
+    const golden = typeof entry === 'object' && entry !== null && (entry as { golden?: unknown }).golden === true
+    cows[id] = golden
+  }
+  return cows
 }
 
 /** Loaded stats. No prototype, so an odd key never finds an inherited value. */
@@ -52,10 +103,16 @@ let flushElapsed = 0
 let flushing = false
 
 function publish(): void {
-  const players: Array<{ address: string; samples: number; probes: number }> = []
+  const players: PlayerSamplesEntry[] = []
   for (const address of present) {
     const entry = stats[address]
-    if (entry !== undefined) players.push({ address, samples: entry.samples, probes: entry.probes })
+    if (entry === undefined) continue
+    players.push({
+      address,
+      samples: entry.samples,
+      probes: entry.probes,
+      cows: Object.keys(entry.cows).map((id) => ({ id, golden: entry.cows[id] === true }))
+    })
   }
   writePlayerSamples(players)
 }
@@ -68,21 +125,25 @@ function parseStoredCount(value: unknown): number {
 async function load(address: string): Promise<void> {
   loading.add(address)
   try {
-    const [storedSamples, storedProbes] = await Promise.all([
+    const [storedSamples, storedProbes, storedCows] = await Promise.all([
       Storage.player.get<number>(address, SAMPLES_STORAGE_KEY),
-      Storage.player.get<number>(address, PROBES_STORAGE_KEY)
+      Storage.player.get<number>(address, PROBES_STORAGE_KEY),
+      Storage.player.get<unknown>(address, COWS_STORAGE_KEY)
     ])
-    const earned = pending[address] ?? { samples: 0, probes: 0 }
+    const earned = pending[address] ?? emptyStats()
     delete pending[address]
+    const cows = parseStoredCows(storedCows)
+    const foundWhileLoading = mergeCows(cows, earned.cows)
     stats[address] = {
       samples: parseStoredCount(storedSamples) + earned.samples,
-      probes: parseStoredCount(storedProbes) + earned.probes
+      probes: parseStoredCount(storedProbes) + earned.probes,
+      cows
     }
     // New keys, or anything earned while loading, are written at the next flush.
-    const isNew = storedSamples === null || storedProbes === null
-    if (isNew || earned.samples > 0 || earned.probes > 0) dirty.add(address)
+    const isNew = storedSamples === null || storedProbes === null || storedCows === null
+    if (isNew || earned.samples > 0 || earned.probes > 0 || foundWhileLoading) dirty.add(address)
     console.log(
-      `[SERVER] Stats loaded for ${address}: ${stats[address].samples} samples, ${stats[address].probes} probes${isNew ? ' (new save)' : ''}`
+      `[SERVER] Stats loaded for ${address}: ${stats[address].samples} samples, ${stats[address].probes} probes, ${Object.keys(cows).length} cows${isNew ? ' (new save)' : ''}`
     )
     publish()
   } catch (error) {
@@ -98,17 +159,21 @@ async function load(address: string): Promise<void> {
 async function save(address: string): Promise<boolean> {
   const entry = stats[address]
   if (entry === undefined || !dirty.has(address)) return true
-  const snapshot = { ...entry }
+  const snapshot = { samples: entry.samples, probes: entry.probes, cows: cowsForStorage(entry.cows) }
   dirty.delete(address)
   // Storage skips a key whose value has not changed since its last confirmed write.
-  const [samplesOk, probesOk] = await Promise.all([
+  const [samplesOk, probesOk, cowsOk] = await Promise.all([
     Storage.player.set(address, SAMPLES_STORAGE_KEY, snapshot.samples),
-    Storage.player.set(address, PROBES_STORAGE_KEY, snapshot.probes)
+    Storage.player.set(address, PROBES_STORAGE_KEY, snapshot.probes),
+    Storage.player.set(address, COWS_STORAGE_KEY, snapshot.cows)
   ])
-  const ok = samplesOk && probesOk
+  const ok = samplesOk && probesOk && cowsOk
   const current = stats[address]
   const changedDuringWrite =
-    current !== undefined && (current.samples !== snapshot.samples || current.probes !== snapshot.probes)
+    current !== undefined &&
+    (current.samples !== snapshot.samples ||
+      current.probes !== snapshot.probes ||
+      JSON.stringify(cowsForStorage(current.cows)) !== JSON.stringify(snapshot.cows))
   // A failed write, or anything earned during it, keeps the player dirty for the next flush.
   if (!ok || changedDuringWrite) dirty.add(address)
   if (!ok) console.error(`[SERVER] Stats save failed for ${address}; will retry`)
@@ -169,12 +234,14 @@ function addStats(address: string, change: PlayerStats): void {
   if (entry !== undefined) {
     entry.samples += change.samples
     entry.probes += change.probes
-    dirty.add(address)
+    const found = mergeCows(entry.cows, change.cows)
+    if (change.samples !== 0 || change.probes !== 0 || found) dirty.add(address)
     return
   }
-  const held = pending[address] ?? { samples: 0, probes: 0 }
+  const held = pending[address] ?? emptyStats()
   held.samples += change.samples
   held.probes += change.probes
+  mergeCows(held.cows, change.cows)
   pending[address] = held
 }
 
@@ -182,7 +249,7 @@ function addStats(address: string, change: PlayerStats): void {
 export function awardSamplesToCrew(count: number): void {
   if (!Number.isInteger(count) || count <= 0) return
   pollRoster()
-  for (const address of present) addStats(address, { samples: count, probes: 0 })
+  for (const address of present) addStats(address, { samples: count, probes: 0, cows: noCows() })
   publish()
 }
 
@@ -190,7 +257,19 @@ export function awardSamplesToCrew(count: number): void {
 export function recordProbe(playerAddress: string): void {
   const address = playerAddress.toLowerCase()
   if (!ADDRESS.test(address)) return
-  addStats(address, { samples: 0, probes: 1 })
+  addStats(address, { samples: 0, probes: 1, cows: noCows() })
+  publish()
+}
+
+/** Server-only. Every player in the scene has found this kind of cow (COW_TYPES `id`), golden or not. */
+export function recordCowFound(cowId: string, golden: boolean): void {
+  if (cowId.length === 0) return
+  pollRoster()
+  for (const address of present) {
+    const cows = noCows()
+    cows[cowId] = golden
+    addStats(address, { samples: 0, probes: 0, cows })
+  }
   publish()
 }
 
@@ -201,6 +280,16 @@ export function getLocalPlayerSamples(): number | null {
   const address = getPlayer()?.userId
   if (!address) return null
   return getPlayerSamples(address)
+}
+
+/**
+ * The cows this player has found, by COW_TYPES id (true once found golden), or null until the server has loaded
+ * them.
+ */
+export function getLocalPlayerCows(): ReadonlyMap<string, boolean> | null {
+  const address = getPlayer()?.userId
+  if (!address) return null
+  return getPlayerCows(address)
 }
 
 export type SampleTierProgress = {

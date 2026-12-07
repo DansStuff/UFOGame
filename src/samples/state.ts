@@ -1,5 +1,6 @@
 /**
- * Synced per-player sample totals and successful probe counts for the players in the scene. The server is the only writer.
+ * Synced per-player sample totals, successful probe counts and found cows for the players in the scene. The server is
+ * the only writer.
  * Each client reads its own entry; the others are there for later (nametags, a leaderboard).
  */
 import { engine, Entity, Schemas } from '@dcl/sdk/ecs'
@@ -14,10 +15,22 @@ export const PlayerSamplesState = engine.defineComponent('samples:PlayerState', 
       address: Schemas.String,
       samples: Schemas.Int,
       /** This player's own successful probes. */
-      probes: Schemas.Int
+      probes: Schemas.Int,
+      /** Kinds of cow found, by COW_TYPES id; `golden` once found golden. */
+      cows: Schemas.Array(Schemas.Map({ id: Schemas.String, golden: Schemas.Boolean }))
     })
   )
 })
+
+/** Kinds of cow found, by COW_TYPES id: true once found golden. */
+export type FoundCows = Record<string, boolean>
+
+export type PlayerSamplesEntry = {
+  address: string
+  samples: number
+  probes: number
+  cows: Array<{ id: string; golden: boolean }>
+}
 
 let stateEntity: Entity | null = null
 
@@ -39,8 +52,21 @@ export function getPlayerSamples(address: string): number | null {
   return entry === undefined ? null : entry.samples
 }
 
+/** This player's found cows (id -> golden), or null until the server has loaded them and the state has synced. */
+export function getPlayerCows(address: string): ReadonlyMap<string, boolean> | null {
+  stateEntity = findSyncedSingleton(PlayerSamplesState, stateEntity)
+  if (stateEntity === null) return null
+  const key = address.toLowerCase()
+  const entry = PlayerSamplesState.get(stateEntity).players.find((player) => player.address === key)
+  if (entry === undefined) return null
+  return new Map(entry.cows.map((cow) => [cow.id, cow.golden]))
+}
+
 /** Server-only. Replaces the synced list. */
-export function writePlayerSamples(players: Array<{ address: string; samples: number; probes: number }>): void {
+export function writePlayerSamples(players: PlayerSamplesEntry[]): void {
   if (stateEntity === null) return
-  PlayerSamplesState.getMutable(stateEntity).players = players.map((player) => ({ ...player }))
+  PlayerSamplesState.getMutable(stateEntity).players = players.map((player) => ({
+    ...player,
+    cows: player.cows.map((cow) => ({ ...cow }))
+  }))
 }

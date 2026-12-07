@@ -16,6 +16,11 @@ export const SAMPLES_PER_PROBE = 1
 export const SAMPLES_STORAGE_KEY = 'samples'
 /** Player Storage key holding a player's successful probe count (a JSON number). */
 export const PROBES_STORAGE_KEY = 'probes'
+/**
+ * Player Storage key holding the cows a player has found: a JSON object from COW_TYPES `id` to
+ * `{ golden: boolean }`, true once they have found that kind golden. A kind not in it is not found yet.
+ */
+export const COWS_STORAGE_KEY = 'cows'
 
 /** How often the server checks who is in the scene, to load joiners and save leavers. */
 export const SAMPLES_ROSTER_POLL_SECONDS = 1
