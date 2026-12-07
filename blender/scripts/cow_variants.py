@@ -9,7 +9,8 @@ Builds the cow variants that are the base cow plus extras, in mcp_models.blend.
   Cow_Tinfoil collection: the cow plus TinfoilHat, a crumpled silver foil cone with a scrunched rim, on the Head
               bone. Exported to Abductable/cow_tinfoil.glb.
   Cow_Cowboy  collection: the cow plus CowboyHat (brown, pinched crown, dark band, a wide brim curling up at
-              the sides, tipped back), on the Head bone, and CowboyBandana (a red band around the neck with a
+              the sides, tipped back), skinned with the bone weights of the crown under it (mostly Neck) so it stays on
+              the head through every clip, and CowboyBandana (a red band around the neck with a
               triangle hanging at the throat), skinned from the nearest cow vertices so it bends with the neck.
               Exported to Abductable/cow_cowboy.glb.
 
@@ -54,6 +55,8 @@ TINFOIL_TILT_DEGREES = 6  # toward the cow's left (+X), so it does not echo the 
 TINFOIL_SEED = 7
 
 COWBOY_BASE = Vector((0.0, -3.12, 2.46))
+COWBOY_SCALP_RADIUS = 0.5  # meters of crown under the hat whose bone weights the hat copies
+SCALP_DEPTH = 0.3  # meters below a hat's base still counted as its crown
 COWBOY_TIP_BACK_DEGREES = 12  # brim front raised
 COWBOY_BRIM_RADIUS = 1.08
 COWBOY_BRIM_CURL = 0.32  # meters the brim rises at its sides
@@ -116,12 +119,41 @@ def _torus(coll, name, center, axis, major, minor, swatch, segments=20, sides=8)
 
 def _skin_to_head(obj):
     """Every vertex wholly on the Head bone, parented to CowRig with an Armature modifier, like CowBow."""
+    _skin_rigid(obj, {"Head": 1.0})
+
+
+def _scalp_weights(center, radius):
+    """The cow's average bone weights over its skin within `radius` (across X and Y) of `center`, at or above
+    `center`'s height less SCALP_DEPTH: what the top of the head there follows when the rig moves. The cow's
+    crown is mostly on the Neck bone, not Head, so a hat on Head alone slides over it as the head nods."""
+    cow = bpy.data.objects["Cow.001"]
+    names = [g.name for g in cow.vertex_groups]
+    totals = {}
+    for v in cow.data.vertices:
+        p = cow.matrix_world @ v.co
+        # Cow.001 is the +X half (a Mirror modifier makes the rest), so weigh each vertex for both sides.
+        if (Vector((p.x, p.y)) - Vector((abs(center.x), center.y))).length > radius or p.z < center.z - SCALP_DEPTH:
+            continue
+        for g in v.groups:
+            if g.weight > 0:
+                totals[names[g.group]] = totals.get(names[g.group], 0.0) + g.weight
+    whole = sum(totals.values())
+    if not whole:
+        raise RuntimeError(f"No cow skin within {radius} m of {tuple(center)}")
+    return {name: weight / whole for name, weight in totals.items()}
+
+
+def _skin_rigid(obj, weights):
+    """Every vertex with the same bone `weights`, so the object moves in one piece, parented to CowRig with an
+    Armature modifier. Replaces any vertex groups it had."""
     rig = bpy.data.objects["CowRig"]
-    vg = obj.vertex_groups.new(name="Head")
-    vg.add(list(range(len(obj.data.vertices))), 1.0, "REPLACE")
+    obj.vertex_groups.clear()
+    every = list(range(len(obj.data.vertices)))
+    for name, weight in weights.items():
+        obj.vertex_groups.new(name=name).add(every, weight, "REPLACE")
     obj.parent = rig
     obj.matrix_parent_inverse = rig.matrix_world.inverted()
-    mod = obj.modifiers.new("Armature", "ARMATURE")
+    mod = obj.modifiers.get("Armature") or obj.modifiers.new("Armature", "ARMATURE")
     mod.object = rig
 
 
@@ -369,7 +401,8 @@ def build_tinfoil_cow():
 
 def build_cowboy_cow():
     def make(coll):
-        _skin_to_head(_cowboy_hat(coll))
+        # The scalp's weights, not Head alone: the wide brim showed the hat sliding over the crown as the head moved.
+        _skin_rigid(_cowboy_hat(coll), _scalp_weights(COWBOY_BASE, COWBOY_SCALP_RADIUS))
         bandana = _bandana(coll, _cow_surface())
         _skin_to_cow(bandana)
 
