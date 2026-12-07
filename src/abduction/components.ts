@@ -3,12 +3,11 @@ import { type CowType } from './constants'
 import { cowTypeAt } from './models'
 
 /**
- * The cow. `samples` is how many probes it has left. `yOffset` is meters along local up past the surface.
+ * The cow. `samples` is how many probes it has left.
  * `model` is its COW_TYPES index (the mini cow shares the cow's GLB, so the file cannot tell them apart).
  */
 export const Abductable = engine.defineComponent('abductable:Target', {
   id: Schemas.Int,
-  yOffset: Schemas.Float,
   samples: Schemas.Int,
   model: Schemas.Int,
   golden: Schemas.Boolean

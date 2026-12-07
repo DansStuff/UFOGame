@@ -5,8 +5,8 @@
  * count. A successful probe removes one. At zero a new id replaces the cow.
  * Local up points away from the planet origin.
  *
- * Server: `lift.ts` checks the ship is over the cow (surfaceZones geometry), owns the lift onto the ship, and the fall back down.
- * Client: `spawn.ts` and `placement.ts` mirror the cow from GameState,
+ * Server: `lift.ts` checks the ship is over the cow (surfaceZones geometry) and decides when the beam holds it.
+ * Client: `spawn.ts` mirrors the cow from GameState, `placement.ts` lifts it to the ship and drops it back,
  * `spinner.ts` tumbles it while airborne, `arrows.ts` drives the guidance arrows,
  * `cowSamples.ts` reports the samples left for the HUD bar, `sound.ts` plays the moo,
  * `wiggle.ts` plays a random wiggle clip when a probe is accepted, and `departure.ts` spins,
@@ -16,7 +16,7 @@ import { engine } from '@dcl/sdk/ecs'
 import { isServer } from '@dcl/sdk/network'
 import { setOnProbeAccepted } from '../networking/client'
 import { AbductableArrowSystem, CompassArrowSystem, RedArrowSystem } from './arrows'
-import { AbductableAngleSystem, replaceAbductable, resetLift } from './lift'
+import { AbductableAngleSystem, replaceAbductable } from './lift'
 import { resetClientCarry } from './placement'
 import { resetSceneLookup } from './sceneLookup'
 import { MooOnPickupSystem, preloadProbeClips, playProbeSound, resetMooSpeaker } from './sound'
@@ -32,7 +32,6 @@ export { getCowSamplesFraction } from './cowSamples'
 export function setupAbduction(): void {
   resetSceneLookup()
   resetMooSpeaker()
-  resetLift()
   resetClientCarry()
 
   if (isServer()) {

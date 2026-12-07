@@ -202,11 +202,11 @@ export const ARROW_HIDE_ANGLE_DEGREES = 6
  */
 export const ABDUCTABLE_LIFT_MAX_ANGLE_DEGREES = 4
 
-/** Rise toward the ship, in meters per second, along the abductable's up. */
+/** Client-only rise toward the ship, in meters per second, along the ship's up. */
 export const ABDUCTABLE_LIFT_METERS_PER_SECOND = 6
 
 /**
- * How far past the ship transform the abductable's feet level stops, along the ray from the planet center.
+ * How far above the ship-local deck (Y 0) the abductable's feet level stops, along the ship's up.
  * Its origin stops `originHeight` further out.
  */
 export const ABDUCTABLE_LIFT_ABOVE_SHIP_METERS = 0.5
@@ -255,5 +255,11 @@ export const ABDUCTABLE_SPIN_DEGREES_PER_SECOND = 40
 /** Client-only slide toward the ship center while carried, in meters per second. */
 export const ABDUCTABLE_CENTER_METERS_PER_SECOND = 2
 
-/** Acceleration toward the planet center after the beam lets go, in meters per second squared. */
+/** Client-only acceleration toward the planet center after the beam lets go, in meters per second squared. */
 export const ABDUCTABLE_FALL_GRAVITY_METERS_PER_SECOND_SQUARED = 20
+
+/**
+ * Client-only. While falling, the cow drifts from where this client dropped it onto the synced landing spot,
+ * closing most of the gap in about this many seconds.
+ */
+export const ABDUCTABLE_FALL_DIRECTION_BLEND_SECONDS = 0.3

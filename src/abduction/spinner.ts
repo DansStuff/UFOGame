@@ -11,8 +11,8 @@ export const Spinner = engine.defineComponent('abductable:Spinner', {
 })
 
 /** Adds a tumble while the cow is off the surface. Standing it back up is the planet placement's job. */
-export function syncSpinner(entity: Entity, yOffset: number): void {
-  if (yOffset > 0) {
+export function syncSpinner(entity: Entity, airborne: boolean): void {
+  if (airborne) {
     if (Spinner.getOrNull(entity) !== null) return
     const axis = randomSurfaceDirection()
     Spinner.create(entity, { axis: Vector3.create(axis.x, axis.y, axis.z) })

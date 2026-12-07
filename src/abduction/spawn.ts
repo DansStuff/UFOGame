@@ -28,7 +28,6 @@ function spawnAbductable(
   planet: Entity,
   direction: AbductableDirectionSnapshot,
   id: number,
-  yOffset: number,
   samples: number,
   modelIndex: number,
   golden: boolean
@@ -37,11 +36,11 @@ function spawnAbductable(
 
   const outward = outwardDirection(direction)
   const entity = engine.addEntity()
-  Abductable.create(entity, { id, yOffset, samples, model: modelIndex, golden })
+  Abductable.create(entity, { id, samples, model: modelIndex, golden })
   Transform.create(entity, {
     parent: planet,
     // Local to the planet entity, so the scene position is that entity's position plus this offset.
-    position: cowPlanetLocal(direction, yOffset, model.originHeight),
+    position: cowPlanetLocal(direction, 0, model.originHeight),
     rotation: rotationWithUp(outward),
     scale: Vector3.create(model.scale, model.scale, model.scale)
   })
@@ -124,7 +123,6 @@ export function AbductableSpawnSystem(dt: number): void {
       planet,
       state.abductableDirection,
       state.abductableId,
-      state.abductableYOffset,
       state.abductableSamples,
       state.abductableModel,
       state.abductableGolden
@@ -135,7 +133,6 @@ export function AbductableSpawnSystem(dt: number): void {
 
   const component = Abductable.getMutable(existing)
   component.id = state.abductableId
-  component.yOffset = state.abductableYOffset
   component.samples = state.abductableSamples
 
   const planet = findPlanet()
@@ -143,8 +140,8 @@ export function AbductableSpawnSystem(dt: number): void {
   if (state.abductableOnShip) {
     const ship = findNamed(EntityNames.Ship)
     if (ship === null) return
-    placeOnShip(existing, planet, ship, state, dt)
+    placeOnShip(existing, ship, state, dt)
     return
   }
-  placeOnPlanet(existing, planet, state)
+  placeOnPlanet(existing, planet, state, dt)
 }

@@ -36,7 +36,6 @@ export function defaultGameState(): GameStateSnapshot {
     planetAngularVelocity: { x: 0, y: 0, z: 0 },
     abductableDirection: { x: 0, y: 0, z: 0 },
     abductableId: 0,
-    abductableYOffset: 0,
     abductableOnShip: false,
     abductableSamples: 0,
     abductableModel: 0,
@@ -69,7 +68,6 @@ function readSnapshot(): GameStateSnapshot {
     planetAngularVelocity: copyAngularVelocity(state.planetAngularVelocity),
     abductableDirection: copyDirection(state.abductableDirection),
     abductableId: state.abductableId,
-    abductableYOffset: state.abductableYOffset,
     abductableOnShip: state.abductableOnShip,
     abductableSamples: state.abductableSamples,
     abductableModel: state.abductableModel,
@@ -182,7 +180,6 @@ export function applyAbductablePlacement(
   state.abductableDirection.x = direction.x
   state.abductableDirection.y = direction.y
   state.abductableDirection.z = direction.z
-  state.abductableYOffset = 0
   state.abductableOnShip = false
   state.abductableSamples = Math.max(0, Math.floor(samples))
   state.abductableModel = model
@@ -211,11 +208,6 @@ export function applyAbductableDirection(direction: AbductableDirectionSnapshot)
 /** Server-only. True parents the abductable to the ship. False parents it to the planet. */
 export function applyAbductableOnShip(onShip: boolean): void {
   GameState.getMutable(stateEntityOrThrow()).abductableOnShip = onShip
-}
-
-/** Server-only. Meters along local up, past the surface. The id stays the same. */
-export function applyAbductableYOffset(meters: number): void {
-  GameState.getMutable(stateEntityOrThrow()).abductableYOffset = meters
 }
 
 export function setupGameState(): void {

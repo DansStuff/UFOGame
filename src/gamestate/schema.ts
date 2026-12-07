@@ -25,12 +25,9 @@ export const GameState = engine.defineComponent('game:State', {
   /** 0 until the server places one. Increments each time a new one is placed. */
   abductableId: Schemas.Int,
   /**
-   * Meters above the planet surface.
-   * On the planet this is added to the surface radius. On the ship it is added to the
-   * ship-local height captured when the lift started. After a release it falls back to 0.
+   * True while the abductable is in the beam: clients parent it to the ship and lift it there. False parents it
+   * to the planet, and clients drop it from wherever it is onto `abductableDirection`.
    */
-  abductableYOffset: Schemas.Float,
-  /** True while the abductable is parented to the ship. False parents it to the planet. */
   abductableOnShip: Schemas.Boolean,
   /**
    * Samples left on the current abductable.
@@ -79,7 +76,6 @@ export type GameStateSnapshot = {
   planetAngularVelocity: PlanetAngularVelocitySnapshot
   abductableDirection: AbductableDirectionSnapshot
   abductableId: number
-  abductableYOffset: number
   abductableOnShip: boolean
   abductableSamples: number
   abductableModel: number
