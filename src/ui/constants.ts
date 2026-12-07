@@ -69,10 +69,13 @@ export const REDEEM_TIER_PIP_SIZE = 32
 export const REDEEM_MARKER_IMAGE = 'assets/images/ui/alien_head.png'
 export const REDEEM_MARKER_SIZE = 96
 
-/** Tabs under the window's title: Rewards (the redeem track) and Cows (the collection). Virtual pixels. */
-export const REDEEM_TAB_HEIGHT = 52
-export const REDEEM_TAB_WIDTH = 200
-export const REDEEM_TAB_GAP = 12
+/**
+ * The kit's Tabs under the window's title: Rewards (the redeem track) and Cows (the collection). These match
+ * the kit's own sizes, not set here: its tab bar height (the active tab) and its padding above and below the
+ * tab panel's content. Virtual pixels. Recheck them when updating the kit.
+ */
+export const REDEEM_TABS_BAR_HEIGHT = 44
+export const REDEEM_TABS_PANEL_PADDING_Y = 16
 
 // MARK: Cow collection
 

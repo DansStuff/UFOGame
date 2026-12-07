@@ -3,17 +3,18 @@ import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 import {
   Background,
   ButtonImageClose,
-  ButtonText,
   Column,
   H2,
   Icon,
   Layer,
   ProgressBar,
   Row,
+  Tabs,
   Text,
   ZoneType,
   atlasIconsFontAwesome,
-  getTheme
+  getTheme,
+  sizeValueToPixels
 } from '@stom66/dcl-ui-component-kit'
 import { COW_TYPES, type CowType } from '../../abduction/constants'
 import { getLocalPlayerCows, getLocalPlayerSamples, sampleTierProgress } from '../../samples'
@@ -39,9 +40,8 @@ import {
   REDEEM_MARKER_IMAGE,
   REDEEM_MARKER_SIZE,
   REDEEM_PADDING,
-  REDEEM_TAB_GAP,
-  REDEEM_TAB_HEIGHT,
-  REDEEM_TAB_WIDTH,
+  REDEEM_TABS_BAR_HEIGHT,
+  REDEEM_TABS_PANEL_PADDING_Y,
   REDEEM_TEXT_FONT_SIZE,
   REDEEM_TICK_HEIGHT,
   REDEEM_TICK_WIDTH,
@@ -265,36 +265,30 @@ function cowsSummary(cows: ReadonlyMap<string, boolean>): string {
 
 type RedeemTab = 'rewards' | 'cows'
 
+const TABS_ID = 'redeem_tabs'
+
 const TABS: Array<{ tab: RedeemTab; label: string; title: string }> = [
   { tab: 'rewards', label: 'Rewards', title: 'Redeem Samples' },
   { tab: 'cows', label: 'Cows', title: 'Cow Collection' }
 ]
 
 /**
- * One tab button. The kit keeps a button's fill per id from its first render, so a selected and an unselected tab
- * use different ids to show their own fill at once.
+ * Height left for a tab's content inside the window: the window less its padding, the header, the kit's tab
+ * bar and the kit's padding inside the tab panel. Virtual pixels. Each body takes this whole height, so its
+ * content stays centered and the window does not change size between tabs.
  */
-function TabButton(props: { key?: string; label: string; selected: boolean; onClick: () => void }) {
-  const theme = getTheme()
-  return (
-    <ButtonText
-      id={`tab_${props.label}_${props.selected ? 'on' : 'off'}`}
-      textLabel={props.label}
-      width={REDEEM_TAB_WIDTH}
-      height={REDEEM_TAB_HEIGHT}
-      fontSize={REDEEM_TEXT_FONT_SIZE}
-      fontColor={props.selected ? theme.colors.dark : theme.colors.light}
-      backgroundColor={props.selected ? theme.colors.secondary : theme.colors.primary}
-      borderColor={theme.colors.secondary}
-      callback={props.onClick}
-    />
+function tabBodyHeight(): number {
+  const window = sizeValueToPixels(POPUP_PANEL_HEIGHT) ?? 0
+  return Math.max(
+    1,
+    window - REDEEM_PADDING * 2 - REDEEM_HEADER_HEIGHT - REDEEM_TABS_BAR_HEIGHT - REDEEM_TABS_PANEL_PADDING_Y * 2
   )
 }
 
 // MARK: RedeemLayer
 /**
  * The cow window, POPUP_PANEL_WIDTH x POPUP_PANEL_HEIGHT centered on the FullScreen zone, opened from the
- * top-right cow button, with two tabs. Rewards, laid out like a battle pass: a reward card per tier above a
+ * top-right cow button, with two tabs in the kit's Tabs. Rewards, laid out like a battle pass: a reward card per tier above a
  * track, with the alien head marking this player's progress along it (`samples/`); the cards are placeholders,
  * and redeeming is not built yet. Cows: a card per kind of cow (`COW_TYPES`) with its portrait, name and
  * rarity, golden once this player has found it golden, a silhouette until found (`getLocalPlayerCows`).
@@ -317,6 +311,7 @@ class RedeemLayer extends Layer {
     return !this.visibility.isHidden
   }
 
+  /** The selected tab, kept in step with the kit's Tabs through onChange; the header title follows it. */
   private tab: RedeemTab = 'rewards'
 
   open(): void {
@@ -334,6 +329,7 @@ class RedeemLayer extends Layer {
   protected body() {
     const theme = getTheme()
     const title = TABS.find((entry) => entry.tab === this.tab)?.title ?? ''
+    const bodyHeight = tabBodyHeight()
     return (
       <Column
         key="redeem_window"
@@ -355,28 +351,29 @@ class RedeemLayer extends Layer {
           <H2 key="redeem_title" value={title} fontColor={theme.colors.light} alignSelf="center" />
           <ButtonImageClose key="btn_redeem_close" id="btn_redeem_close" callback={withClick(() => this.close())} />
         </Row>
-        <Row key="redeem_tabs" height={REDEEM_TAB_HEIGHT} spacing={REDEEM_TAB_GAP} alignItems="center">
-          {TABS.map((entry) => (
-            <TabButton
-              key={`redeem_tab_${entry.tab}`}
-              label={entry.label}
-              selected={entry.tab === this.tab}
-              onClick={withClick(() => {
-                this.tab = entry.tab
-              })}
-            />
-          ))}
-        </Row>
-        {this.tab === 'cows' ? this.cowsBody() : this.rewardsBody()}
+        <Tabs
+          key={TABS_ID}
+          id={TABS_ID}
+          defaultTab={this.tab}
+          onChange={(tabId) => {
+            playSfx('uiClick')
+            this.tab = tabId === 'cows' ? 'cows' : 'rewards'
+          }}
+          tabs={TABS.map((entry) => ({
+            id: entry.tab,
+            label: entry.label,
+            content: () => (entry.tab === 'cows' ? this.cowsBody(bodyHeight) : this.rewardsBody(bodyHeight))
+          }))}
+        />
       </Column>
     )
   }
 
-  private cowsBody() {
+  private cowsBody(height: number) {
     const theme = getTheme()
     const cows = getLocalPlayerCows()
     return (
-      <Column key="cows_body" width="100%" flexGrow={1} spacing={0} justifyContent="center" alignItems="center">
+      <Column key="cows_body" width="100%" height={height} spacing={0} justifyContent="center" alignItems="center">
         <Text
           key="cows_total"
           value={cows === null ? 'Loading cows...' : cowsSummary(cows)}
@@ -402,13 +399,13 @@ class RedeemLayer extends Layer {
     )
   }
 
-  private rewardsBody() {
+  private rewardsBody(height: number) {
     const theme = getTheme()
     const samples = getLocalPlayerSamples()
     const { tiersReached } = sampleTierProgress(samples ?? 0)
     const marker = markerFraction(samples ?? 0)
     return (
-      <Column key="redeem_body" width="100%" flexGrow={1} spacing={0} justifyContent="center" alignItems="center">
+      <Column key="redeem_body" width="100%" height={height} spacing={0} justifyContent="center" alignItems="center">
         <Text
           key="redeem_total"
           value={samples === null ? 'Loading samples...' : `${samples} ${samples === 1 ? 'sample' : 'samples'} collected`}
