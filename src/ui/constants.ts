@@ -21,7 +21,7 @@ export const DEBUG_BUTTON_HEIGHT = 56
 
 // MARK: Popups
 
-/** Size of the tutorial and redeem popups, centered on the screen, as a share of screen width and height. */
+/** Size of the tutorial popup, centered on the screen, as a share of screen width and height. */
 export const POPUP_PANEL_WIDTH = '75vw'
 export const POPUP_PANEL_HEIGHT = '75vh'
 
@@ -42,51 +42,76 @@ export const HUD_ZONE_INSET = 8
 
 // MARK: Redeem
 
-/** Padding inside the redeem samples window, in virtual pixels. */
-export const REDEEM_PADDING = 24
+/**
+ * The cow window: the kit's Tabs (Rewards, Cows) on a dimmed backdrop, no frame of its own. Fixed size in
+ * virtual pixels (the canvas is 1920 x 1080), so both tabs share one size.
+ */
+export const REDEEM_WINDOW_WIDTH = 1200
+export const REDEEM_WINDOW_HEIGHT = 780
+/** Darkness of the backdrop behind the window, 0 to 1. Clicking it closes the window. */
+export const REDEEM_BACKDROP_OPACITY = 0.65
+/** The round close button at the right end of the tab row. */
+export const REDEEM_CLOSE_SIZE = 44
+export const REDEEM_CLOSE_ICON_SIZE = 18
 
-/** Title row height inside the redeem samples window. */
-export const REDEEM_HEADER_HEIGHT = 64
+/**
+ * Palette of the cow window: night-sky indigo panels, alien lime for what is found or unlocked, magenta for
+ * samples (the same hue as the samples-remaining bar), gold for golden cows.
+ */
+export const REDEEM_COLOR_PANEL = Color4.create(0.11, 0.1, 0.22, 0.97)
+export const REDEEM_COLOR_CARD = Color4.create(0.17, 0.15, 0.32, 1)
+export const REDEEM_COLOR_CARD_LOCKED = Color4.create(0.13, 0.12, 0.25, 1)
+/** Wells behind portraits and icons, the empty track, pills. */
+export const REDEEM_COLOR_WELL = Color4.create(0.07, 0.06, 0.15, 1)
+export const REDEEM_COLOR_EDGE = Color4.create(0.3, 0.27, 0.52, 1)
+export const REDEEM_COLOR_TEXT = Color4.create(0.95, 0.93, 1, 1)
+export const REDEEM_COLOR_MUTED = Color4.create(0.62, 0.59, 0.82, 1)
+export const REDEEM_COLOR_ACCENT = Color4.create(0.62, 0.95, 0.38, 1)
+export const REDEEM_COLOR_SAMPLE = Color4.create(0.93, 0.2, 0.6, 1)
+export const REDEEM_COLOR_GOLD = Color4.create(1, 0.78, 0.25, 1)
+export const REDEEM_COLOR_CLOSE_HOVER = Color4.create(0.93, 0.2, 0.6, 1)
 
-/** Text sizes in the redeem window, in virtual pixels. */
-export const REDEEM_TOTAL_FONT_SIZE = 40
-export const REDEEM_TEXT_FONT_SIZE = 24
+/** Kit font sizes (theme base px; the kit adds a little at large screens). */
+export const REDEEM_SUMMARY_FONT_SIZE = 26
+export const REDEEM_TEXT_FONT_SIZE = 16
+export const REDEEM_SMALL_FONT_SIZE = 13
 
-/** Reward cards above the track. Width is a percent of the window's inner width; height and gaps are virtual pixels. */
+/** Corner radius of cards; pills are fully round. Virtual pixels. */
+export const REDEEM_CARD_RADIUS = 12
+export const REDEEM_PILL_HEIGHT = 28
+
+/** Reward cards above the track. Width is a percent of the tab's inner width; height and gaps are virtual pixels. */
 export const REDEEM_CARD_WIDTH_PERCENT = 18
 export const REDEEM_CARD_HEIGHT = 220
-export const REDEEM_CARD_GAP = 12
-export const REDEEM_CARD_ICON_SIZE = 64
+export const REDEEM_CARD_ICON_SIZE = 44
+export const REDEEM_CARD_GAP = 24
 
-/** The track: its inset from each side (percent), bar thickness, end ticks and tier pips (virtual pixels). */
+/** The track: its inset from each side (percent), bar thickness and tier pips (virtual pixels). */
 export const REDEEM_TRACK_INSET_PERCENT = 6
-export const REDEEM_TRACK_HEIGHT = 16
-export const REDEEM_TICK_WIDTH = 6
-export const REDEEM_TICK_HEIGHT = 44
-export const REDEEM_TIER_PIP_SIZE = 32
+export const REDEEM_TRACK_HEIGHT = 12
+export const REDEEM_TIER_PIP_SIZE = 26
 
 /** The progress marker riding the track: the alien head, rendered by `tools/render_ui_alien_head.py`. */
 export const REDEEM_MARKER_IMAGE = 'assets/images/ui/alien_head.png'
-export const REDEEM_MARKER_SIZE = 96
-
+export const REDEEM_MARKER_SIZE = 84
 
 // MARK: Cow collection
 
 /**
  * Cards in the Cows tab, one per COW_TYPES row, rarest last. Virtual pixels. Portraits come from
- * tools/render_cow_portraits.py; a kind not found yet shows its portrait as a dark silhouette.
+ * tools/render_cow_portraits.py, all at one scale (the mini cow stands small); a kind not found yet shows its
+ * portrait as a silhouette.
  */
 export const COWS_PER_ROW = 4
 export const COWS_CARD_WIDTH = 210
 export const COWS_CARD_GAP = 16
-export const COWS_CARD_PADDING = 10
-export const COWS_PORTRAIT_SIZE = 170
-export const COWS_NAME_FONT_SIZE = 26
-export const COWS_TEXT_FONT_SIZE = 20
-/** Tint over an unfound kind's portrait (multiplies the image). */
-export const COWS_SILHOUETTE_COLOR = { r: 0, g: 0, b: 0, a: 0.85 }
-/** Card trim and label for a kind found golden. */
-export const COWS_GOLD_COLOR = { r: 1, g: 0.78, b: 0.25, a: 1 }
+export const COWS_CARD_PADDING = 12
+export const COWS_PORTRAIT_SIZE = 160
+export const COWS_NAME_FONT_SIZE = 18
+/** Backing behind each portrait: lighter than the card, so a silhouette stands out against it. */
+export const COWS_PORTRAIT_BACKING = Color4.create(0.24, 0.22, 0.45, 1)
+/** Tint over an unfound kind's portrait (multiplies the image): near black, so only the outline shows. */
+export const COWS_SILHOUETTE_COLOR = Color4.create(0.03, 0.025, 0.08, 1)
 
 // MARK: Admin panel
 
