@@ -3,7 +3,8 @@
   "model_paths": {
     "Cow": "Abductable/cow.glb",
     "Cow_Bow": "Abductable/cow_bow.glb",
-    "Cow_Scientist": "Abductable/cow_scientist.glb"
+    "Cow_Scientist": "Abductable/cow_scientist.glb",
+    "Cow_Gentle": "Abductable/cow_gentle.glb"
   },
   "only_listed": true
 }
