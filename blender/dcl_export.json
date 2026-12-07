@@ -4,7 +4,9 @@
     "Cow": "Abductable/cow.glb",
     "Cow_Bow": "Abductable/cow_bow.glb",
     "Cow_Scientist": "Abductable/cow_scientist.glb",
-    "Cow_Gentle": "Abductable/cow_gentle.glb"
+    "Cow_Gentle": "Abductable/cow_gentle.glb",
+    "Cow_Tinfoil": "Abductable/cow_tinfoil.glb",
+    "Cow_Cowboy": "Abductable/cow_cowboy.glb"
   },
   "only_listed": true
 }

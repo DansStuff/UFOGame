@@ -28,6 +28,8 @@ PORTRAITS = [
     ("mini", "Cow", 0.25),
     ("gentle", "Cow_Gentle", 1.0),
     ("scientist", "Cow_Scientist", 1.0),
+    ("tinfoil", "Cow_Tinfoil", 1.0),
+    ("cowboy", "Cow_Cowboy", 1.0),
 ]
 
 PORTRAIT_SIZE = 256
