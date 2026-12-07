@@ -25,8 +25,9 @@ export const DEBUG_BUTTON_HEIGHT = 56
 export const POPUP_PANEL_WIDTH = '75vw'
 export const POPUP_PANEL_HEIGHT = '75vh'
 
-/** Darkness of the backdrop behind a popup, 0 to 1. */
+/** Darkness of the backdrop behind a popup, 0 to 1, and how long it takes to fade in or out. */
 export const POPUP_BACKDROP_OPACITY = 0.65
+export const POPUP_BACKDROP_FADE_SECONDS = 0.2
 /**
  * The round close button of the cow window and settings. Big enough to hit easily on a touch screen (it was
  * 44, too small a target on mobile).

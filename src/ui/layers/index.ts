@@ -4,6 +4,7 @@ import { adminLayer } from './admin.layer'
 import { cowSamplesLayer } from './cowSamples.layer'
 import { debugLayer } from './debug.layer'
 import { hudButtonsLayer } from './hudButtons.layer'
+import { popupBackdropLayer } from './popupBackdrop.layer'
 import { probeRewardsLayer } from './probeRewards.layer'
 import { probeTargetsLayer } from './probeTargets.layer'
 import { redeemLayer } from './redeem.layer'
@@ -14,4 +15,4 @@ import { tutorialLayer } from './tutorial.layer'
  * Every HUD layer, bottom to top. Paint order also follows each Layer's zIndex.
  * toastHostLayer stays last so showToast() works from any domain.
  */
-export const layers: Layer[] = [debugLayer, adminLayer, cowSamplesLayer, hudButtonsLayer, probeTargetsLayer, probeRewardsLayer, redeemLayer, settingsLayer, tutorialLayer, toastHostLayer]
+export const layers: Layer[] = [debugLayer, adminLayer, cowSamplesLayer, hudButtonsLayer, probeTargetsLayer, probeRewardsLayer, popupBackdropLayer, redeemLayer, settingsLayer, tutorialLayer, toastHostLayer]

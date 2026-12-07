@@ -9,6 +9,7 @@ import { isServer } from '@dcl/sdk/network'
 import { onIntroFinished } from '../camera/intro'
 import { isCutscenePlaying } from '../crash/cutsceneState'
 import { hudButtonsLayer } from './layers/hudButtons.layer'
+import { popupBackdropLayer } from './layers/popupBackdrop.layer'
 import { redeemLayer } from './layers/redeem.layer'
 import { settingsLayer } from './layers/settings.layer'
 import { tutorialLayer } from './layers/tutorial.layer'
@@ -46,6 +47,7 @@ export function registerUiBehaviors(): void {
   onIntroFinished(() => tutorialLayer.open())
   engine.addSystem(function UiBehaviorSystem(dt: number) {
     tutorialLayer.tick(dt)
+    popupBackdropLayer.tick(dt)
     syncPopupCovers()
   })
 }

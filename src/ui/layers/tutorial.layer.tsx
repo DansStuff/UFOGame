@@ -1,6 +1,5 @@
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 import {
-  Backdrop,
   Background,
   ButtonText,
   Column,
@@ -13,8 +12,8 @@ import {
   sizeValueToPixels
 } from '@stom66/dcl-ui-component-kit'
 import { playSfx, withClick } from '../../sfx'
+import { popupBackdropLayer } from './popupBackdrop.layer'
 import {
-  POPUP_BACKDROP_OPACITY,
   POPUP_COLOR_ACCENT,
   POPUP_COLOR_EDGE,
   POPUP_COLOR_ON_ACCENT,
@@ -94,7 +93,7 @@ const PAGE_PULSE_ID = 'tutorial_page_pulse'
 
 /**
  * Centered tutorial popup in the popup palette, POPUP_PANEL_WIDTH x POPUP_PANEL_HEIGHT on the FullScreen zone,
- * over a dimmed backdrop,
+ * over the dimmed popup backdrop (`popupBackdropLayer`),
  * with one page image and a Next button; the last page's button reads Done and closes.
  * Hidden until src/ui/behaviors.ts opens it when the camera fly-in lands.
  * The image keeps its aspect and is centered in the space above the button. Each page is a
@@ -126,12 +125,15 @@ class TutorialLayer extends Layer {
     if (!this.isOpen) playSfx('uiWhooshIn')
     this.page = 0
     this.elapsed = 0
+    // No click handler: the tutorial closes only through its own button.
+    popupBackdropLayer.open('tutorial')
     this.show()
   }
 
   close(): void {
     if (!this.isOpen) return
     playSfx('uiWhooshOut')
+    popupBackdropLayer.close('tutorial')
     this.hide()
   }
 
@@ -160,9 +162,7 @@ class TutorialLayer extends Layer {
     // A text-only page shows its title centered where the image would be.
     const titleOnTop = title !== '' && hasImage
     const size = fitTutorialImage(page?.aspect ?? TUTORIAL_DEFAULT_ASPECT, titleOnTop)
-    return [
-      // Dims the world and blocks clicks to it; the tutorial closes only through its own button.
-      <Backdrop key="tutorial_backdrop" opacity={POPUP_BACKDROP_OPACITY} />,
+    return (
       // Idle until next() fires it once. Pulse resizes the panel itself, so the frame
       // swells and settles while the image and text keep their size.
       <Pulse
@@ -280,7 +280,7 @@ class TutorialLayer extends Layer {
           </Row>
         </Column>
       </Pulse>
-    ]
+    )
   }
 }
 

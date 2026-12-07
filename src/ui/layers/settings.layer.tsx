@@ -1,11 +1,11 @@
 import ReactEcs from '@dcl/sdk/react-ecs'
-import { Backdrop, Background, ButtonText, Column, Layer, Row, Text, Toggle, ZoneType } from '@stom66/dcl-ui-component-kit'
+import { Background, ButtonText, Column, Layer, Row, Text, Toggle, ZoneType } from '@stom66/dcl-ui-component-kit'
 import { getSettings, updateSettings } from '../../settings'
 import { playSfx, withClick } from '../../sfx'
 import { tutorialLayer } from './tutorial.layer'
+import { popupBackdropLayer } from './popupBackdrop.layer'
 import { CloseButton } from './popupParts'
 import {
-  POPUP_BACKDROP_OPACITY,
   POPUP_COLOR_ACCENT,
   POPUP_COLOR_CARD,
   POPUP_COLOR_EDGE,
@@ -72,9 +72,9 @@ function SettingRow(props: {
 
 // MARK: SettingsLayer
 /**
- * Settings popup in the popup palette, centered on the FullScreen zone over a dimmed backdrop (clicking it
- * closes the popup), opened from the top-right gear button. Each toggle row writes straight into
- * `src/settings`, and the domains react from there. Replay tutorial closes this popup and opens the tutorial
+ * Settings popup in the popup palette, centered on the FullScreen zone over the dimmed popup backdrop
+ * (`popupBackdropLayer`; clicking it closes this popup), opened from the top-right gear button. Each toggle row
+ * writes straight into `src/settings`, and the domains react from there. Replay tutorial closes this popup and opens the tutorial
  * from its first page.
  */
 class SettingsLayer extends Layer {
@@ -98,19 +98,20 @@ class SettingsLayer extends Layer {
   open(): void {
     if (this.isOpen) return
     playSfx('uiWhooshIn')
+    popupBackdropLayer.open('settings', () => this.close())
     this.show()
   }
 
   close(): void {
     if (!this.isOpen) return
     playSfx('uiWhooshOut')
+    popupBackdropLayer.close('settings')
     this.hide()
   }
 
   protected body() {
     const settings = getSettings()
-    return [
-      <Backdrop key="settings_backdrop" opacity={POPUP_BACKDROP_OPACITY} onClick={() => this.close()} />,
+    return (
       <Column
         key="settings_window"
         width={SETTINGS_PANEL_WIDTH}
@@ -183,7 +184,7 @@ class SettingsLayer extends Layer {
           />
         </Row>
       </Column>
-    ]
+    )
   }
 }
 

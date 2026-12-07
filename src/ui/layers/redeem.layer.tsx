@@ -1,7 +1,6 @@
 import { Color4 } from '@dcl/sdk/math'
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 import {
-  Backdrop,
   Background,
   Column,
   Icon,
@@ -26,7 +25,6 @@ import {
   COWS_PORTRAIT_BACKING,
   COWS_PORTRAIT_SIZE,
   COWS_SILHOUETTE_COLOR,
-  POPUP_BACKDROP_OPACITY,
   REDEEM_CARD_GAP,
   REDEEM_CARD_HEIGHT,
   REDEEM_CARD_ICON_SIZE,
@@ -56,6 +54,7 @@ import {
   REDEEM_WINDOW_HEIGHT,
   REDEEM_WINDOW_WIDTH
 } from '../constants'
+import { popupBackdropLayer } from './popupBackdrop.layer'
 import { CenteredText, CloseButton } from './popupParts'
 
 // MARK: Track math
@@ -326,8 +325,8 @@ const TABS: Array<{ tab: RedeemTab; label: string }> = [
 // MARK: RedeemLayer
 /**
  * The cow window, opened from the top-right cow button: the kit's Tabs, REDEEM_WINDOW_WIDTH x
- * REDEEM_WINDOW_HEIGHT, centered over a dimmed backdrop that closes it when clicked, with a round close button
- * at the right end of the tab row. No frame or title of its own; the tabs name what is shown.
+ * REDEEM_WINDOW_HEIGHT, centered over the dimmed popup backdrop (`popupBackdropLayer`; clicking it closes this),
+ * with a round close button at the right end of the tab row. No frame or title of its own; the tabs name what is shown.
  * Rewards, laid out like a battle pass: a reward card per tier above a track, with the alien head marking this
  * player's progress along it (`samples/`); the cards are placeholders, and redeeming is not built yet. Cows: a
  * card per kind of cow (`COW_TYPES`) with its portrait, name and rarity, golden once this player has found it
@@ -354,18 +353,19 @@ class RedeemLayer extends Layer {
   open(): void {
     if (this.isOpen) return
     playSfx('uiWhooshIn')
+    popupBackdropLayer.open('redeem', () => this.close())
     this.show()
   }
 
   close(): void {
     if (!this.isOpen) return
     playSfx('uiWhooshOut')
+    popupBackdropLayer.close('redeem')
     this.hide()
   }
 
   protected body() {
-    return [
-      <Backdrop key="redeem_backdrop" opacity={POPUP_BACKDROP_OPACITY} onClick={() => this.close()} />,
+    return (
       <UiEntity
         key="redeem_window"
         uiTransform={{
@@ -396,7 +396,7 @@ class RedeemLayer extends Layer {
           uiTransform={{ positionType: 'absolute', position: { top: 0, right: 0 } }}
         />
       </UiEntity>
-    ]
+    )
   }
 
   private cowsBody() {
