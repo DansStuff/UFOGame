@@ -13,7 +13,7 @@
   "devDependencies": {
     "@dcl/js-runtime": "7.34.1-45870774320.commit-456d0c1",
     "@dcl/sdk": "7.34.1-45870774320.commit-456d0c1",
-    "@stom66/dcl-ui-component-kit": "github:DansStuff/dcl-ui-component-kit#540c9e67faa51a45748e655706b93f1825cb07b8"
+    "@stom66/dcl-ui-component-kit": "github:DansStuff/dcl-ui-component-kit#caec88900c6ea1ed9bfcecdbfb941abf6c9c371e"
   },
   "overrides": {
     "@dcl/js-runtime": "7.34.1-45870774320.commit-456d0c1",

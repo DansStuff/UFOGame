@@ -27,9 +27,12 @@ export const POPUP_PANEL_HEIGHT = '75vh'
 
 /** Darkness of the backdrop behind a popup, 0 to 1. */
 export const POPUP_BACKDROP_OPACITY = 0.65
-/** The round close button of the cow window and settings. */
-export const POPUP_CLOSE_SIZE = 44
-export const POPUP_CLOSE_ICON_SIZE = 18
+/**
+ * The round close button of the cow window and settings. Big enough to hit easily on a touch screen (it was
+ * 44, too small a target on mobile).
+ */
+export const POPUP_CLOSE_SIZE = 88
+export const POPUP_CLOSE_ICON_SIZE = 36
 
 /**
  * Palette of the popups (cow window, settings, tutorial): night-sky indigo panels, alien lime for what is found
@@ -76,7 +79,13 @@ export const HUD_ZONE_INSET = 8
  * virtual pixels (the canvas is 1920 x 1080), so both tabs share one size.
  */
 export const REDEEM_WINDOW_WIDTH = 1200
-export const REDEEM_WINDOW_HEIGHT = 780
+export const REDEEM_WINDOW_HEIGHT = 820
+/**
+ * The cow window's tab handles: the active tab's height (the kit's default is 44) and label size. Sized as
+ * touch targets for mobile, as tall as the close button that shares their row.
+ */
+export const REDEEM_TAB_HEIGHT = POPUP_CLOSE_SIZE
+export const REDEEM_TAB_FONT_SIZE = 24
 /** Kit font sizes (theme base px; the kit adds a little at large screens). */
 export const REDEEM_SUMMARY_FONT_SIZE = 26
 export const REDEEM_TEXT_FONT_SIZE = 16
@@ -165,7 +174,7 @@ export const SETTINGS_PANEL_WIDTH = 720
 export const SETTINGS_PADDING = 28
 
 /** Title row height inside the settings popup, and the title's kit font size. */
-export const SETTINGS_HEADER_HEIGHT = 56
+export const SETTINGS_HEADER_HEIGHT = POPUP_CLOSE_SIZE
 export const SETTINGS_TITLE_FONT_SIZE = 28
 
 /** Replay tutorial button in the settings popup, in virtual pixels. */

@@ -47,6 +47,8 @@ import {
   REDEEM_PILL_HEIGHT,
   REDEEM_SMALL_FONT_SIZE,
   REDEEM_SUMMARY_FONT_SIZE,
+  REDEEM_TAB_FONT_SIZE,
+  REDEEM_TAB_HEIGHT,
   REDEEM_TEXT_FONT_SIZE,
   REDEEM_TIER_PIP_SIZE,
   REDEEM_TRACK_HEIGHT,
@@ -379,6 +381,8 @@ class RedeemLayer extends Layer {
           defaultTab="rewards"
           backgroundColor={POPUP_COLOR_PANEL}
           uiTransform={{ flexGrow: 1 }}
+          tabHeight={REDEEM_TAB_HEIGHT}
+          fontSize={REDEEM_TAB_FONT_SIZE}
           onChange={() => playSfx('uiClick')}
           tabs={TABS.map((entry) => ({
             id: entry.tab,
