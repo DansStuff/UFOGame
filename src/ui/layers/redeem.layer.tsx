@@ -13,8 +13,7 @@ import {
   Text,
   ZoneType,
   atlasIconsFontAwesome,
-  getTheme,
-  sizeValueToPixels
+  getTheme
 } from '@stom66/dcl-ui-component-kit'
 import { COW_TYPES, type CowType } from '../../abduction/constants'
 import { getLocalPlayerCows, getLocalPlayerSamples, sampleTierProgress } from '../../samples'
@@ -40,8 +39,6 @@ import {
   REDEEM_MARKER_IMAGE,
   REDEEM_MARKER_SIZE,
   REDEEM_PADDING,
-  REDEEM_TABS_BAR_HEIGHT,
-  REDEEM_TABS_PANEL_PADDING_Y,
   REDEEM_TEXT_FONT_SIZE,
   REDEEM_TICK_HEIGHT,
   REDEEM_TICK_WIDTH,
@@ -272,19 +269,6 @@ const TABS: Array<{ tab: RedeemTab; label: string; title: string }> = [
   { tab: 'cows', label: 'Cows', title: 'Cow Collection' }
 ]
 
-/**
- * Height left for a tab's content inside the window: the window less its padding, the header, the kit's tab
- * bar and the kit's padding inside the tab panel. Virtual pixels. Each body takes this whole height, so its
- * content stays centered and the window does not change size between tabs.
- */
-function tabBodyHeight(): number {
-  const window = sizeValueToPixels(POPUP_PANEL_HEIGHT) ?? 0
-  return Math.max(
-    1,
-    window - REDEEM_PADDING * 2 - REDEEM_HEADER_HEIGHT - REDEEM_TABS_BAR_HEIGHT - REDEEM_TABS_PANEL_PADDING_Y * 2
-  )
-}
-
 // MARK: RedeemLayer
 /**
  * The cow window, POPUP_PANEL_WIDTH x POPUP_PANEL_HEIGHT centered on the FullScreen zone, opened from the
@@ -329,7 +313,6 @@ class RedeemLayer extends Layer {
   protected body() {
     const theme = getTheme()
     const title = TABS.find((entry) => entry.tab === this.tab)?.title ?? ''
-    const bodyHeight = tabBodyHeight()
     return (
       <Column
         key="redeem_window"
@@ -355,6 +338,7 @@ class RedeemLayer extends Layer {
           key={TABS_ID}
           id={TABS_ID}
           defaultTab={this.tab}
+          uiTransform={{ flexGrow: 1 }}
           onChange={(tabId) => {
             playSfx('uiClick')
             this.tab = tabId === 'cows' ? 'cows' : 'rewards'
@@ -362,18 +346,18 @@ class RedeemLayer extends Layer {
           tabs={TABS.map((entry) => ({
             id: entry.tab,
             label: entry.label,
-            content: () => (entry.tab === 'cows' ? this.cowsBody(bodyHeight) : this.rewardsBody(bodyHeight))
+            content: () => (entry.tab === 'cows' ? this.cowsBody() : this.rewardsBody())
           }))}
         />
       </Column>
     )
   }
 
-  private cowsBody(height: number) {
+  private cowsBody() {
     const theme = getTheme()
     const cows = getLocalPlayerCows()
     return (
-      <Column key="cows_body" width="100%" height={height} spacing={0} justifyContent="center" alignItems="center">
+      <Column key="cows_body" width="100%" flexGrow={1} spacing={0} justifyContent="center" alignItems="center">
         <Text
           key="cows_total"
           value={cows === null ? 'Loading cows...' : cowsSummary(cows)}
@@ -399,13 +383,13 @@ class RedeemLayer extends Layer {
     )
   }
 
-  private rewardsBody(height: number) {
+  private rewardsBody() {
     const theme = getTheme()
     const samples = getLocalPlayerSamples()
     const { tiersReached } = sampleTierProgress(samples ?? 0)
     const marker = markerFraction(samples ?? 0)
     return (
-      <Column key="redeem_body" width="100%" height={height} spacing={0} justifyContent="center" alignItems="center">
+      <Column key="redeem_body" width="100%" flexGrow={1} spacing={0} justifyContent="center" alignItems="center">
         <Text
           key="redeem_total"
           value={samples === null ? 'Loading samples...' : `${samples} ${samples === 1 ? 'sample' : 'samples'} collected`}
