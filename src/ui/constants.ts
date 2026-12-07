@@ -69,6 +69,28 @@ export const REDEEM_TIER_PIP_SIZE = 32
 export const REDEEM_MARKER_IMAGE = 'assets/images/ui/alien_head.png'
 export const REDEEM_MARKER_SIZE = 96
 
+/** Tabs under the window's title: Rewards (the redeem track) and Cows (the collection). Virtual pixels. */
+export const REDEEM_TAB_HEIGHT = 52
+export const REDEEM_TAB_WIDTH = 200
+export const REDEEM_TAB_GAP = 12
+
+// MARK: Cow collection
+
+/**
+ * Cards in the Cows tab, one per COW_TYPES row, rarest last. Virtual pixels. Portraits come from
+ * tools/render_cow_portraits.py; a kind not found yet shows its portrait as a dark silhouette.
+ */
+export const COWS_CARD_WIDTH = 236
+export const COWS_CARD_GAP = 16
+export const COWS_CARD_PADDING = 10
+export const COWS_PORTRAIT_SIZE = 216
+export const COWS_NAME_FONT_SIZE = 26
+export const COWS_TEXT_FONT_SIZE = 20
+/** Tint over an unfound kind's portrait (multiplies the image). */
+export const COWS_SILHOUETTE_COLOR = { r: 0, g: 0, b: 0, a: 0.85 }
+/** Card trim and label for a kind found golden. */
+export const COWS_GOLD_COLOR = { r: 1, g: 0.78, b: 0.25, a: 1 }
+
 // MARK: Probe targets
 
 /** Diameter of each probe minigame circle, in virtual pixels. */
