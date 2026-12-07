@@ -13,12 +13,12 @@ import { Quaternion, Vector3 } from '@dcl/sdk/math'
 import { EntityNames } from '../../assets/scene/entity-names'
 import {
   ABDUCTABLE_ARROW_MAX_ANGLE_DEGREES,
-  ABDUCTABLE_MODELS,
   ARROW_HIDE_ANGLE_DEGREES,
   RED_ARROW_RING_Y
 } from './constants'
 import { sceneEntities } from '../scene/entities'
 import { findAbductable, findAbductableModel } from './components'
+import { cowTypeAt } from './models'
 import { angleBetweenDegrees, directionFromCenter, rotationWithUp, unrotate } from '../sphere/geometry'
 import { isCutscenePlaying } from '../crash/cutsceneState'
 import { findNamed, findPlanet, setVisible } from './sceneLookup'
@@ -118,8 +118,7 @@ export function CompassArrowSystem(): void {
 
 /** Arrow height for the model on this cow. Falls back to the first model. */
 function arrowLocalY(abductable: Entity): number {
-  const model = findAbductableModel(abductable) ?? ABDUCTABLE_MODELS[0]
-  return model?.arrowLocalY ?? 0
+  return (findAbductableModel(abductable) ?? cowTypeAt(0)).arrowLocalY
 }
 
 /**

@@ -39,7 +39,8 @@ export function defaultGameState(): GameStateSnapshot {
     abductableYOffset: 0,
     abductableOnShip: false,
     abductableSamples: 0,
-    abductableModel: 0
+    abductableModel: 0,
+    abductableGolden: false
   }
 }
 
@@ -71,7 +72,8 @@ function readSnapshot(): GameStateSnapshot {
     abductableYOffset: state.abductableYOffset,
     abductableOnShip: state.abductableOnShip,
     abductableSamples: state.abductableSamples,
-    abductableModel: state.abductableModel
+    abductableModel: state.abductableModel,
+    abductableGolden: state.abductableGolden
   }
 }
 
@@ -166,10 +168,15 @@ export function applyShipMotion(
 }
 
 /**
- * Server-only. Places a new abductable showing ABDUCTABLE_MODELS[`model`]. The id bump tells clients to replace the
- * previous one.
+ * Server-only. Places a new abductable showing COW_TYPES[`model`], golden or not. The id bump tells clients to replace
+ * the previous one.
  */
-export function applyAbductablePlacement(direction: AbductableDirectionSnapshot, samples: number, model: number): void {
+export function applyAbductablePlacement(
+  direction: AbductableDirectionSnapshot,
+  samples: number,
+  model: number,
+  golden: boolean
+): void {
   const state = GameState.getMutable(stateEntityOrThrow())
   state.abductableId += 1
   state.abductableDirection.x = direction.x
@@ -179,6 +186,7 @@ export function applyAbductablePlacement(direction: AbductableDirectionSnapshot,
   state.abductableOnShip = false
   state.abductableSamples = Math.max(0, Math.floor(samples))
   state.abductableModel = model
+  state.abductableGolden = golden
 }
 
 /**

@@ -17,16 +17,26 @@ export const PLANET_SURFACE_RADIUS_METERS = 97
  */
 export const ABDUCTABLE_PLACEMENT_ATTEMPTS = 30
 
+// MARK: Cow types
+
 /**
- * One abductable model. The uniform scale, the sample count, the arrow height, and the clips belong to that file.
- * A new cow picks a row at random, each as likely as its `weight`, and GameState syncs the row's index.
+ * One kind of cow. A new cow is one row of COW_TYPES, picked by `oneIn`; GameState syncs the row's index.
+ * Everything a kind needs lives in its row: model, size, samples, clips, rarity, name and portraits.
  */
-export type AbductableModel = {
+export type CowType = {
+  /** Stable key saved in each player's found-cows record (`samples/`). Never rename one that has shipped. */
+  id: string
+  /** Shown on its card in the Cows tab. */
+  name: string
+  /**
+   * Rarity: a new cow is this kind 1 time in `oneIn`. The first row is the common cow and takes whatever chance the
+   * other rows leave, so its own `oneIn` is only what its card shows. The other rows' 1 / `oneIn` must add up to
+   * less than 1.
+   */
+  oneIn: number
   src: string
-  /** Relative chance a new cow uses this model. 0 never picks it. */
-  weight: number
   scale: number
-  /** Samples a probe can extract from this target before it is replaced. */
+  /** Samples a probe can extract from this cow before it is replaced. */
   samples: number
   /** Meters above this model's origin, along its up. Measured in planet space. */
   arrowLocalY: number
@@ -42,6 +52,9 @@ export type AbductableModel = {
   wiggleClips: string[]
   /** One-shot sounds. A successful probe plays one, chosen at random. */
   probeClips: string[]
+  /** Card art in the Cows tab, normal and golden, from tools/render_cow_portraits.py (its PORTRAITS uses `id`). */
+  portrait: string
+  portraitGolden: string
 }
 
 /** Playback volume for a probe clip. 1 is the loudest an AudioSource will play. */
@@ -51,7 +64,7 @@ export const ABDUCTABLE_PROBE_VOLUME = 0.7
  * The cow: one rig, mesh size and clip set that every cow variant shares. Each variant is a GLB exported from its
  * own collection in blender/mcp_models.blend, which links the same CowRig and Cow.001 objects plus its extras.
  */
-const COW: Omit<AbductableModel, 'src' | 'weight'> = {
+const COW: Pick<CowType, 'scale' | 'samples' | 'arrowLocalY' | 'originHeight' | 'wiggleClips' | 'probeClips'> = {
   scale: 0.45,
   samples: 10,
   arrowLocalY: 0.87,
@@ -68,15 +81,74 @@ const COW: Omit<AbductableModel, 'src' | 'weight'> = {
   ]
 }
 
+/** The mini cow's size against the cow. */
+const MINI_COW_SIZE = 0.25
+
+function portraits(id: string): Pick<CowType, 'portrait' | 'portraitGolden'> {
+  return { portrait: `assets/images/cows/${id}.png`, portraitGolden: `assets/images/cows/${id}_gold.png` }
+}
+
 /**
- * Models that can be placed on the planet. Add a row for each abductable or variant. Append new rows: GameState
- * syncs the index, and the first row is the fallback for an index a client does not know.
+ * Every kind of cow. Per-cow samples (and sounds) are still the shared COW values, to be tuned per row later.
+ * Append new rows: GameState syncs the index, and the first row is the fallback for an index a client does not
+ * know. The Cows tab lists them by rarity, not by this order. Three more are planned (rarer: 1 in 64, 128, 512).
  */
-export const ABDUCTABLE_MODELS: AbductableModel[] = [
-  { ...COW, src: 'assets/scene/Models/Abductable/cow.glb', weight: 1 },
+export const COW_TYPES: CowType[] = [
+  { ...COW, ...portraits('cow'), id: 'cow', name: 'Cow', oneIn: 2, src: 'assets/scene/Models/Abductable/cow.glb' },
   // Blender collection Cow_Bow: the cow plus CowBow, a red bow skinned to the Head bone.
-  { ...COW, src: 'assets/scene/Models/Abductable/cow_bow.glb', weight: 1 }
+  { ...COW, ...portraits('bow'), id: 'bow', name: 'Cute Cow', oneIn: 4, src: 'assets/scene/Models/Abductable/cow_bow.glb' },
+  // cow.glb at a quarter of the size. Its arrow keeps the cow's gap above its back.
+  {
+    ...COW,
+    ...portraits('mini'),
+    id: 'mini',
+    name: 'Mini Cow',
+    oneIn: 8,
+    src: 'assets/scene/Models/Abductable/cow.glb',
+    scale: COW.scale * MINI_COW_SIZE,
+    originHeight: COW.originHeight * MINI_COW_SIZE,
+    arrowLocalY: COW.arrowLocalY - COW.originHeight * (1 - MINI_COW_SIZE)
+  },
+  // Blender collection Cow_Gentle (blender/scripts/cow_variants.py): top hat and monocle.
+  {
+    ...COW,
+    ...portraits('gentle'),
+    id: 'gentle',
+    name: 'Gentlecow',
+    oneIn: 16,
+    src: 'assets/scene/Models/Abductable/cow_gentle.glb'
+  },
+  // Blender collection Cow_Scientist: the crash cutscene's cow, in clean-room hood, mask and goggles.
+  {
+    ...COW,
+    ...portraits('scientist'),
+    id: 'scientist',
+    name: 'Science Cow',
+    oneIn: 32,
+    src: 'assets/scene/Models/Abductable/cow_scientist.glb'
+  }
 ]
+
+// MARK: Golden cows
+
+/**
+ * After its kind is picked, a new cow is golden on a second roll: COW_GOLDEN_CHANCE while at least
+ * COW_GOLDEN_MIN_PLAYERS players are in the scene, never with fewer. A golden cow is the same model wearing
+ * COW_GOLDEN_MATERIAL, and finding one sets the golden flag on that kind in each player's record.
+ */
+export const COW_GOLDEN_CHANCE = 0.25
+export const COW_GOLDEN_MIN_PLAYERS = 2
+
+/**
+ * A golden cow's whole-model material (GltfNodeModifiers). The texture is the palette with every swatch on a gold
+ * ramp (`palette.build_gold()` in blender/scripts/palette.py, written by tools/render_cow_portraits.py), so the
+ * cow's markings still read; same metallic and roughness as Blender's Palette_Gold.
+ */
+export const COW_GOLDEN_MATERIAL = {
+  texture: 'assets/images/cows/cow_gold_palette.png',
+  metallic: 0.85,
+  roughness: 0.3
+}
 
 /** Scene-space height of the ring the direction arrow travels. */
 export const RED_ARROW_RING_Y = 45

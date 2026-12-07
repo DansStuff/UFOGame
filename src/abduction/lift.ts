@@ -4,7 +4,7 @@
  * then rides the ship. The beam follows ship speed, so flying too fast turns it off,
  * which releases the cow to fall onto the planet where the ship carried it.
  */
-import { engine, Entity, getWorldPosition } from '@dcl/sdk/ecs'
+import { engine, Entity, getWorldPosition, PlayerIdentityData } from '@dcl/sdk/ecs'
 import { Vector3 } from '@dcl/sdk/math'
 import { EntityNames } from '../../assets/scene/entity-names'
 import {
@@ -33,7 +33,7 @@ import {
 } from './frames'
 import { hasPlacement, outwardDirection, sameDirection, simulationStep } from './geometry'
 import { findNamed, findPlanet } from './sceneLookup'
-import { abductableModelAt, pickAbductableModelIndex } from './models'
+import { cowTypeAt, pickCowTypeIndex, rollGolden } from './models'
 import { landmarkZones, shipSpawnDirection } from '../planetProps/landmarks'
 import { cosOfDegrees, isWithinCos, pickClearDirection } from '../sphere/geometry'
 import { shipPlanetDirection } from '../surfaceZones/geometry'
@@ -50,6 +50,15 @@ export function resetLift(): void {
   fallSpeedMetersPerSecond = 0
 }
 
+/** Players in the scene as the server sees them, by address (one player can briefly have two entities). */
+function playersInScene(): number {
+  const addresses = new Set<string>()
+  for (const [, identity] of engine.getEntitiesWith(PlayerIdentityData)) {
+    if (identity.address) addresses.add(identity.address.toLowerCase())
+  }
+  return addresses.size
+}
+
 /** Drops the current cow and places a new one on the surface, never inside a landmark sign's zone. */
 export function replaceAbductable(): void {
   resetLift()
@@ -59,8 +68,8 @@ export function replaceAbductable(): void {
     // Opposite the spawn point: the signs sit 90 degrees from spawn, so it is clear of them.
     fallback: Vector3.scale(shipSpawnDirection(), -1)
   })
-  const model = pickAbductableModelIndex()
-  applyAbductablePlacement(direction, abductableModelAt(model).samples, model)
+  const model = pickCowTypeIndex()
+  applyAbductablePlacement(direction, cowTypeAt(model).samples, model, rollGolden(playersInScene()))
 }
 
 /**

@@ -4,7 +4,7 @@
  * full volume, wherever they stand.
  */
 import { AssetLoad, AudioSource, engine, Entity, Transform } from '@dcl/sdk/ecs'
-import { ABDUCTABLE_BEAM_UP_CLIP, ABDUCTABLE_BEAM_UP_VOLUME, ABDUCTABLE_MODELS, ABDUCTABLE_PROBE_VOLUME } from './constants'
+import { ABDUCTABLE_BEAM_UP_CLIP, ABDUCTABLE_BEAM_UP_VOLUME, ABDUCTABLE_PROBE_VOLUME, COW_TYPES } from './constants'
 import { findAbductable, findAbductableModel } from './components'
 import { getGameState } from '../gamestate'
 
@@ -44,7 +44,7 @@ export function playBeamUpSound(): void {
  */
 export function playProbeSound(): void {
   const cow = findAbductable()
-  const model = cow === null ? ABDUCTABLE_MODELS[0] : findAbductableModel(cow)
+  const model = cow === null ? COW_TYPES[0] : findAbductableModel(cow)
   const clips = model?.probeClips
   if (!clips || clips.length === 0) return
   const clip = clips[Math.floor(Math.random() * clips.length)]
@@ -69,7 +69,7 @@ export function playProbeSound(): void {
 /** Loads every probe clip and the beam-up, so the first of each can play immediately. */
 export function preloadProbeClips(): void {
   const assets: string[] = [ABDUCTABLE_BEAM_UP_CLIP]
-  for (const model of ABDUCTABLE_MODELS) {
+  for (const model of COW_TYPES) {
     for (const clip of model.probeClips) {
       if (!assets.includes(clip)) assets.push(clip)
     }

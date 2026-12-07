@@ -38,10 +38,12 @@ export const GameState = engine.defineComponent('game:State', {
    */
   abductableSamples: Schemas.Int,
   /**
-   * Index into ABDUCTABLE_MODELS of the current abductable, set with each new id. Next to the id so a client never
+   * Index into COW_TYPES of the current abductable, set with each new id. Next to the id so a client never
    * sees a new id with the previous model.
    */
-  abductableModel: Schemas.Int
+  abductableModel: Schemas.Int,
+  /** True when the current abductable passed the golden roll. Set with each new id, like `abductableModel`. */
+  abductableGolden: Schemas.Boolean
 })
 
 export type GamePhase = 'idle' | 'inRound' | 'roundEnded'
@@ -81,4 +83,5 @@ export type GameStateSnapshot = {
   abductableOnShip: boolean
   abductableSamples: number
   abductableModel: number
+  abductableGolden: boolean
 }

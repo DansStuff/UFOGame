@@ -1,24 +1,40 @@
 /**
- * Picks and looks up rows of ABDUCTABLE_MODELS. The server picks a row for each new cow and syncs its index on
- * GameState (`abductableModel`); everyone looks the row up from that index.
+ * Picks and looks up rows of COW_TYPES. The server picks a row for each new cow, and rolls whether it is golden,
+ * and syncs both on GameState (`abductableModel`, `abductableGolden`); everyone looks the row up from that index.
  */
-import { ABDUCTABLE_MODELS, type AbductableModel } from './constants'
+import { COW_GOLDEN_CHANCE, COW_GOLDEN_MIN_PLAYERS, COW_TYPES, type CowType } from './constants'
 
 /** The row at a synced index. An index this build does not know falls back to the first row. */
-export function abductableModelAt(index: number): AbductableModel {
-  const model = ABDUCTABLE_MODELS[index] ?? ABDUCTABLE_MODELS[0]
-  if (!model) throw new Error('ABDUCTABLE_MODELS is empty')
-  return model
+export function cowTypeAt(index: number): CowType {
+  const cow = COW_TYPES[index] ?? COW_TYPES[0]
+  if (!cow) throw new Error('COW_TYPES is empty')
+  return cow
 }
 
-/** A random row index, each row as likely as its `weight`. All weights zero picks the first row. */
-export function pickAbductableModelIndex(): number {
-  const total = ABDUCTABLE_MODELS.reduce((sum, model) => sum + Math.max(0, model.weight), 0)
-  if (total <= 0) return 0
-  let roll = Math.random() * total
-  for (let i = 0; i < ABDUCTABLE_MODELS.length; i++) {
-    roll -= Math.max(0, ABDUCTABLE_MODELS[i]?.weight ?? 0)
+/** Chance a new cow is this row: 1 / `oneIn`, except the first row, which takes what the others leave. */
+export function cowTypeChance(index: number): number {
+  if (index !== 0) return 1 / Math.max(1, COW_TYPES[index]?.oneIn ?? Infinity)
+  let rest = 1
+  for (let i = 1; i < COW_TYPES.length; i++) rest -= cowTypeChance(i)
+  return Math.max(0, rest)
+}
+
+/** A random row index, each row as likely as `cowTypeChance`. */
+export function pickCowTypeIndex(): number {
+  let roll = Math.random()
+  for (let i = COW_TYPES.length - 1; i > 0; i--) {
+    roll -= cowTypeChance(i)
     if (roll < 0) return i
   }
-  return ABDUCTABLE_MODELS.length - 1
+  return 0
+}
+
+/** Chance a new cow is golden with this many players in the scene. */
+export function cowGoldenChance(playerCount: number): number {
+  return playerCount >= COW_GOLDEN_MIN_PLAYERS ? COW_GOLDEN_CHANCE : 0
+}
+
+/** Server-only. The second roll a new cow must pass to be golden. */
+export function rollGolden(playerCount: number): boolean {
+  return Math.random() < cowGoldenChance(playerCount)
 }

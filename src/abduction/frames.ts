@@ -8,7 +8,7 @@ import { Quaternion, Vector3 } from '@dcl/sdk/math'
 import type { AbductableDirectionSnapshot, GameStateSnapshot, PlanetRotationSnapshot } from '../gamestate'
 import { shipTiltQuaternion } from '../ship/motion'
 import { cowPlanetLocal } from './geometry'
-import { abductableModelAt } from './models'
+import { cowTypeAt } from './models'
 import { unrotate } from '../sphere/geometry'
 
 /** Ship-local XZ captured at the grab, and the Y that corresponds to a y offset of 0. Not synced. */
@@ -47,7 +47,7 @@ export function planetDirectionOfWorld(
 
 /** Ship-local pose of the cow from the synced direction and y offset. */
 export function shipLocalFromState(planet: Entity, ship: Entity, state: GameStateSnapshot): Vector3 {
-  const alongRay = cowPlanetLocal(state.abductableDirection, state.abductableYOffset, abductableModelAt(state.abductableModel).originHeight)
+  const alongRay = cowPlanetLocal(state.abductableDirection, state.abductableYOffset, cowTypeAt(state.abductableModel).originHeight)
   const world = planetLocalToWorld(planet, state.planetRotation, alongRay)
   return shipLocalOfWorld(ship, tiltOf(state), world)
 }
