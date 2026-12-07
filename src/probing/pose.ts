@@ -1,18 +1,18 @@
 /**
  * Client-only. When this player sends a probe, their avatar turns to the ship center (the
- * probe machine) and presses its button. Only the local player: each client poses its own.
+ * probe machine) and cheers. Only the local player: each client poses its own.
  *
  * The turn is a `movePlayerTo` to the player's own position with an `avatarTarget`. On
  * desktop a scene-driven move cancels a full-body emote, so the emote starts once the turn
  * has finished (a short `duration` makes the move awaitable). Hits during a turn are ignored
- * here; the press from the turn already plays.
+ * here; the cheer from the turn already plays.
  */
 import { engine, Transform } from '@dcl/sdk/ecs'
 import { Vector3 } from '@dcl/sdk/math'
 import { movePlayerTo, triggerEmote } from '~system/RestrictedActions'
 import { SHIP_CENTER_X, SHIP_CENTER_Z } from '../ship/constants'
 import {
-  PROBE_PRESS_EMOTE,
+  PROBE_CHEER_EMOTE,
   PROBE_TURN_ALREADY_FACING_DEGREES,
   PROBE_TURN_MIN_DISTANCE_METERS,
   PROBE_TURN_SECONDS
@@ -20,8 +20,8 @@ import {
 
 let turning = false
 
-function press(): void {
-  void triggerEmote({ predefinedEmote: PROBE_PRESS_EMOTE })
+function cheer(): void {
+  void triggerEmote({ predefinedEmote: PROBE_CHEER_EMOTE })
 }
 
 /** True when the avatar already faces (dx, dz) within PROBE_TURN_ALREADY_FACING_DEGREES. */
@@ -33,7 +33,7 @@ function facing(rotation: { x: number; y: number; z: number; w: number }, dx: nu
   return cos >= Math.cos((PROBE_TURN_ALREADY_FACING_DEGREES * Math.PI) / 180)
 }
 
-/** Turns this player to the ship center, then plays the probe press. */
+/** Turns this player to the ship center, then plays the cheer. */
 export function playProbePose(): void {
   if (turning) return
   const player = Transform.getOrNull(engine.PlayerEntity)
@@ -43,7 +43,7 @@ export function playProbePose(): void {
   const dz = SHIP_CENTER_Z - position.z
   // On the center itself there is no direction to face; facing it already needs no turn.
   if (Math.hypot(dx, dz) < PROBE_TURN_MIN_DISTANCE_METERS || facing(rotation, dx, dz)) {
-    press()
+    cheer()
     return
   }
   turning = true
@@ -54,7 +54,7 @@ export function playProbePose(): void {
   }).then(
     () => {
       turning = false
-      press()
+      cheer()
     },
     () => {
       turning = false

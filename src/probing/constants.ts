@@ -48,16 +48,16 @@ export const PROBE_TARGET_AREA_MAX_PERCENT = 62.5
 // MARK: Pose (client)
 
 /**
- * Built-in emote this player plays on each probe they send: a press on a button in front,
- * the probe machine's. One-shot, so it does not need stopping.
+ * Built-in emote this player plays on each probe they send: a "hurrah!" with both hands
+ * thrown in the air. One-shot, so it does not need stopping.
  */
-export const PROBE_PRESS_EMOTE = 'buttonFront'
+export const PROBE_CHEER_EMOTE = 'handsair'
 
-/** Seconds the avatar takes to turn to the ship center before the press. */
+/** Seconds the avatar takes to turn to the ship center before the cheer. */
 export const PROBE_TURN_SECONDS = 0.2
 
-/** Closer than this to the ship center there is no direction to face, so the press plays without a turn. */
+/** Closer than this to the ship center there is no direction to face, so the cheer plays without a turn. */
 export const PROBE_TURN_MIN_DISTANCE_METERS = 0.3
 
-/** Already facing the ship center within this many degrees, the press plays without a turn. */
+/** Already facing the ship center within this many degrees, the cheer plays without a turn. */
 export const PROBE_TURN_ALREADY_FACING_DEGREES = 15

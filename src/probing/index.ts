@@ -9,7 +9,7 @@
  * While in it, circles appear in the middle of the screen (`targets.ts`, drawn by
  * `ui/layers/probeTargets.layer.tsx`). Hitting one sends `requestProbe` for the cow, which
  * the server checks (`claims.ts`) before taking a sample, and turns this player to the ship
- * center to press the probe machine's button (`pose.ts`). Missing one costs nothing.
+ * center to cheer (`pose.ts`). Missing one costs nothing.
  * On desktop the cursor is kept free while in it so the circles can be clicked.
  */
 import { engine, getWorldPosition, PointerLock, Transform } from '@dcl/sdk/ecs'
