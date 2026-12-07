@@ -1,7 +1,9 @@
-"""Renders every cow's portrait for the cow collection tab, normal and golden, from one fixed camera.
+"""Renders every cow's portrait for the cow collection tab, normal and golden, from one fixed camera angle.
 
-Every portrait uses the same camera angle, distance and framing, so cows compare at their true size (the mini cow
-stands small in its frame). Names and rarities are drawn over the image by the UI, not baked in.
+Every portrait uses the same camera angle and zoom. Most frame the head and neck, where the hats, bows, monocle
+and bandana that tell the cows apart sit. A cow whose difference is its size (the mini cow) is framed whole at
+the same zoom instead, so it reads as a small cow beside the head shots. Names and rarities are drawn over the
+image by the UI, not baked in.
 
 Run headless; the .blend is opened read-only and never saved:
   "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b blender/mcp_models.blend --python tools/render_cow_portraits.py
@@ -21,24 +23,32 @@ from pathlib import Path
 import bpy
 from mathutils import Vector
 
-# (id, collection, scale). The scale shrinks the rig about the hooves, so a smaller cow stands on the same ground.
+# (id, collection, scale, framing). The scale shrinks the rig about the hooves, so a smaller cow stands on the
+# same ground. Framing "head" centers HEAD_CENTER; "body" centers the whole (scaled) cow.
 PORTRAITS = [
-    ("cow", "Cow", 1.0),
-    ("bow", "Cow_Bow", 1.0),
-    ("mini", "Cow", 0.25),
-    ("gentle", "Cow_Gentle", 1.0),
-    ("scientist", "Cow_Scientist", 1.0),
-    ("tinfoil", "Cow_Tinfoil", 1.0),
-    ("cowboy", "Cow_Cowboy", 1.0),
+    ("cow", "Cow", 1.0, "head"),
+    ("bow", "Cow_Bow", 1.0, "head"),
+    ("mini", "Cow", 0.25, "body"),
+    ("gentle", "Cow_Gentle", 1.0, "head"),
+    ("scientist", "Cow_Scientist", 1.0, "head"),
+    ("tinfoil", "Cow_Tinfoil", 1.0, "head"),
+    ("cowboy", "Cow_Cowboy", 1.0, "head"),
 ]
 
 PORTRAIT_SIZE = 256
-# Fixed framing for every portrait, in Blender axes (the cow faces -Y, Z up). The view is from the cow's front
+# Fixed camera for every portrait, in Blender axes (the cow faces -Y, Z up). The view is from the cow's front
 # right (-X), a little above, so the monocle and the face read.
-FRAME_CENTER = Vector((0.0, 0.35, 0.75))
 VIEW_DIRECTION = Vector((-0.85, -1.0, 0.38)).normalized()
-ORTHO_SCALE = 8.8
 CAMERA_DISTANCE = 30.0
+# Width of the view in metres, the same for every portrait: wide enough for the head, the top of the top hat
+# and the bandana on the neck.
+ORTHO_SCALE = 4.4
+# Head-and-neck framing: around the CowRig Head bone (head (0, -3.2, 2.0), nose tip (0, -4.5, 1.2)), nudged up
+# for hats. From this camera, screen right runs along +X / -Y, so the -X offset slides the frame toward the neck
+# and leaves the head with room in front of the muzzle.
+HEAD_CENTER = Vector((-0.5, -3.85, 1.85))
+# Whole-cow framing at full size, scaled about the hooves with the cow.
+BODY_CENTER = Vector((0.0, 0.35, 0.75))
 # Rest-pose hoof level of the cow rig; scaled cows shrink about this point.
 GROUND_Z = -2.574
 
@@ -66,7 +76,6 @@ def _portrait_scene():
     cam_data.clip_end = CAMERA_DISTANCE * 3
     cam = bpy.data.objects.new("_PortraitCam", cam_data)
     scene.collection.objects.link(cam)
-    cam.location = FRAME_CENTER + VIEW_DIRECTION * CAMERA_DISTANCE
     cam.rotation_euler = (-VIEW_DIRECTION).to_track_quat("-Z", "Y").to_euler()
     scene.camera = cam
 
@@ -97,6 +106,13 @@ def _portrait_scene():
     return scene
 
 
+def _frame_center(framing, scale):
+    if framing == "head":
+        return HEAD_CENTER
+    ground = Vector((0.0, 0.0, GROUND_Z))
+    return ground + (BODY_CENTER - ground) * scale
+
+
 def _meshes(coll):
     return [o for o in coll.all_objects if o.type == "MESH"]
 
@@ -113,11 +129,12 @@ def render(ids=None):
     try:
         if bpy.context.window:
             bpy.context.window.scene = scene
-        for cow_id, coll_name, scale in PORTRAITS:
+        for cow_id, coll_name, scale, framing in PORTRAITS:
             if ids and cow_id not in ids:
                 continue
             coll = bpy.data.collections[coll_name]
             scene.collection.children.link(coll)
+            scene.camera.location = _frame_center(framing, scale) + VIEW_DIRECTION * CAMERA_DISTANCE
             rig.scale = saved_rig[1] * scale
             rig.location = Vector((0, 0, GROUND_Z * (1 - scale)))
             try:
