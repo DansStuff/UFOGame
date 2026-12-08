@@ -11,9 +11,9 @@ export const SIMULATION_MAX_DELTA_SECONDS = 0.1
 // MARK: Ship steering
 
 /** Scene-space X of the ship. Player positions are measured from here. */
-export const SHIP_CENTER_X = 88
+export const SHIP_CENTER_X = 120
 /** Scene-space Z of the ship. Player positions are measured from here. */
-export const SHIP_CENTER_Z = 88
+export const SHIP_CENTER_Z = 120
 
 /** Width of the saucer mesh. The steering edge is half of this. */
 export const SHIP_DISC_DIAMETER_METERS = 39

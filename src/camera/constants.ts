@@ -76,9 +76,9 @@ export const CAMERA_INTRO_ORBIT_TURNS = 0.6
 /**
  * Distance from the ship origin to the camera while it orbits, in meters.
  * The camera is clamped to the scene volume, so the orbit's ground radius
- * (distance * cos(angle)) must stay inside it. The scene is 11x11 parcels (176 m)
- * with the ship at its center, so the edge is 88 m out; height is capped about
- * 73 m above the ship. 75 m at 22 degrees gives a ~70 m circle, 28 m up.
+ * (distance * cos(angle)) must stay inside it. The scene is 15x15 parcels (240 m)
+ * with the ship at its center, so the edge is 120 m out; height is capped about
+ * 91 m above the ship. 75 m at 22 degrees gives a ~70 m circle, 28 m up.
  */
 export const CAMERA_INTRO_DISTANCE_METERS = 75
 

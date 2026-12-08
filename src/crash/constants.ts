@@ -150,7 +150,7 @@ export const CUTSCENE_AERIAL_ORBIT_DEGREES = 50
  * Bunker origin in the scene: straight under the ship, inside the planet (center y -47, radius 97), high enough
  * that the holding cell under its floor stays above the ground collider at y 0.
  */
-export const BUNKER_ORIGIN = Vector3.create(88, 5, 88)
+export const BUNKER_ORIGIN = Vector3.create(120, 5, 120)
 export const BUNKER_MODEL = 'assets/scene/Models/Bunker/bunker.glb'
 /**
  * Sealed cell under the room's floor where the players' real avatars wait, out of every shot. It is under the
