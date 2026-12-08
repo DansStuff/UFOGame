@@ -280,7 +280,7 @@
   },
   "creator": "",
   "skyboxConfig": {
-    "fixedTime": 50400,
+    "fixedTime": 46800,
     "transitionMode": 0
   },
   "landscapeTerrain": false,
