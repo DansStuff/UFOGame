@@ -13,9 +13,15 @@ export const PLANET_SURFACE_RADIUS_METERS = 97
 
 /**
  * Random picks for a new cow's spot before falling back to the point opposite the ship spawn.
- * A pick is rejected inside a landmark sign's zone (`zoneRadiusDegrees` in planetProps/constants.ts).
+ * A pick is rejected inside a landmark sign's zone (`zoneRadiusDegrees` in planetProps/constants.ts) or near the ship spawn.
  */
 export const ABDUCTABLE_PLACEMENT_ATTEMPTS = 30
+
+/**
+ * A new cow never lands within this many degrees of the ship spawn point, so the ship never starts or lands after a
+ * crash right on top of it. 1 degree is about 1.7 m on the surface.
+ */
+export const ABDUCTABLE_SHIP_SPAWN_CLEAR_DEGREES = 20
 
 // MARK: Cow types
 
@@ -98,7 +104,14 @@ function portraits(id: string): Pick<CowType, 'portrait' | 'portraitGolden'> {
 export const COW_TYPES: CowType[] = [
   { ...COW, ...portraits('cow'), id: 'cow', name: 'Cow', oneIn: 2, src: 'assets/scene/Models/Abductable/cow.glb' },
   // Blender collection Cow_Bow: the cow plus CowBow, a red bow skinned to the Head bone.
-  { ...COW, ...portraits('bow'), id: 'bow', name: 'Cute Cow', oneIn: 4, src: 'assets/scene/Models/Abductable/cow_bow.glb' },
+  {
+    ...COW,
+    ...portraits('bow'),
+    id: 'bow',
+    name: 'Cute Cow',
+    oneIn: 4,
+    src: 'assets/scene/Models/Abductable/cow_bow.glb'
+  },
   // cow.glb at a quarter of the size. Its arrow keeps the cow's gap above its back.
   {
     ...COW,

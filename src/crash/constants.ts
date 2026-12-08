@@ -1,6 +1,6 @@
 /**
- * Tunable numbers for the landmark crash: flying too close to a landmark sign (Roswell, Area 51, Kecksburg, Shag Harbour)
- * starts a countdown, and at zero the ship crashes and is moved to the far side of the planet.
+ * Tunable numbers for the landmark crash: flying too close to a landmark sign (Roswell, Area 51, Kecksburg,
+ * Shag Harbour) starts a countdown, and at zero the ship crashes and is moved back to its spawn point.
  */
 import { Color3, Color4, Vector3 } from '@dcl/sdk/math'
 import type { PlanetPropKind } from '../planetProps/constants'

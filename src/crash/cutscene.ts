@@ -1,7 +1,7 @@
 /**
  * Client-only crash cutscene. Starts on every client that sees the countdown hit zero, runs on the local
  * clock while the server holds the ship still, and ends with the player back on the ship, which the server
- * has moved to the far side of the planet by then. Every time is in `constants.ts`; `CUTSCENE_TIMES`
+ * has moved back to its spawn point by then. Every time is in `constants.ts`; `CUTSCENE_TIMES`
  * adds the shot lengths up into when each event happens.
  *
  * 1. Aerial: the ship is hidden (scaled to nothing) and a wreck built from the ship's own models sits in

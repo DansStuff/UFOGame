@@ -38,7 +38,8 @@ import {
   PLANET_PROPS,
   type PlanetPropKind
 } from './constants'
-import { landmarks, shipSpawnDirection } from './landmarks'
+import { shipSpawnDirection } from '../ship/spawn'
+import { landmarks } from './landmarks'
 import {
   createPlanetPropState,
   isPlanetPropAvailable,

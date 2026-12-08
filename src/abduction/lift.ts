@@ -9,14 +9,19 @@
 import { engine, PlayerIdentityData } from '@dcl/sdk/ecs'
 import { Vector3 } from '@dcl/sdk/math'
 import { EntityNames } from '../../assets/scene/entity-names'
-import { ABDUCTABLE_LIFT_MAX_ANGLE_DEGREES, ABDUCTABLE_PLACEMENT_ATTEMPTS } from './constants'
+import {
+  ABDUCTABLE_LIFT_MAX_ANGLE_DEGREES,
+  ABDUCTABLE_PLACEMENT_ATTEMPTS,
+  ABDUCTABLE_SHIP_SPAWN_CLEAR_DEGREES
+} from './constants'
 import { applyAbductableDirection, applyAbductableOnShip, applyAbductablePlacement, getGameState } from '../gamestate'
 import { abductionBeamOn } from '../ship/speed'
 import { hasPlacement, outwardDirection, sameDirection } from './geometry'
 import { findNamed, findPlanet } from './sceneLookup'
 import { cowTypeAt, pickCowTypeIndex, rollGolden } from './models'
-import { landmarkZones, shipSpawnDirection } from '../planetProps/landmarks'
-import { cosOfDegrees, isWithinCos, pickClearDirection } from '../sphere/geometry'
+import { landmarkZones } from '../planetProps/landmarks'
+import { shipSpawnDirection } from '../ship/spawn'
+import { clearArea, cosOfDegrees, isWithinCos, pickClearDirection } from '../sphere/geometry'
 import { shipPlanetDirection } from '../surfaceZones/geometry'
 
 const LIFT_MAX_COS = cosOfDegrees(ABDUCTABLE_LIFT_MAX_ANGLE_DEGREES)
@@ -30,13 +35,18 @@ function playersInScene(): number {
   return addresses.size
 }
 
-/** Drops the current cow and places a new one on the surface, never inside a landmark sign's zone. */
+/**
+ * Drops the current cow and places a new one at a random spot on the surface, never inside a landmark sign's zone or
+ * around the ship spawn point, where the ship starts and lands after a crash. The first cow and every later one are
+ * placed the same way.
+ */
 export function replaceAbductable(): void {
+  const spawn = shipSpawnDirection()
   const direction = pickClearDirection({
-    clear: landmarkZones(),
+    clear: [...landmarkZones(), clearArea(spawn, ABDUCTABLE_SHIP_SPAWN_CLEAR_DEGREES)],
     attempts: ABDUCTABLE_PLACEMENT_ATTEMPTS,
-    // Opposite the spawn point: the signs sit 90 degrees from spawn, so it is clear of them.
-    fallback: Vector3.scale(shipSpawnDirection(), -1)
+    // Opposite the spawn point: the middle of the far tetrahedron edge, 54.7 degrees from every landmark.
+    fallback: Vector3.scale(spawn, -1)
   })
   const model = pickCowTypeIndex()
   applyAbductablePlacement(direction, cowTypeAt(model).samples, model, rollGolden(playersInScene()))
