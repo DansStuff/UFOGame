@@ -105,12 +105,12 @@ export const PLANET_PROPS: Record<PlanetPropKind, PlanetPropConfig> = {
     clearDegrees: 12,
     zoneRadiusDegrees: 15,
     cooldownSeconds: 0,
-    // About 16 m wide, 19 m deep and 15.3 m tall in the file: the gate under a raised, double-sided neon sign, a
-    // hangar behind it, and a radar tower whose satellite dish is the highest point. Source: blender/mcp_models.blend,
+    // About 16 m wide, 19.5 m deep and 15.3 m tall in the file: a checkpoint (guard booth, raised boom) under a raised,
+    // double-sided neon sign, a road through the open fence gate to the hangar, and a radar tower whose satellite dish is the highest point. Source: blender/mcp_models.blend,
     // Area51Sign collection; its small text is textures/a51_signs.png (blender/scripts/a51_sign_text.py).
     model: 'assets/scene/Models/PlanetProps/area51Sign.glb',
     modelScale: LANDMARK_MODEL_SCALE,
-    size: { x: 16, y: 15.3, z: 19 },
+    size: { x: 16, y: 15.3, z: 19.5 },
     color: Color4.create(0.62, 0.6, 0.56, 1),
     depletedColor: Color4.create(0.62, 0.6, 0.56, 1)
   }
