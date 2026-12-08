@@ -26,9 +26,12 @@ TARGETS = {
     "Cargo/lube_barrel.glb": {"objects": ["LubeBarrel"]},
     "Cargo/corn_cob.glb": {"objects": ["CornCob"], "to_origin": True},
     "PlanetProps/newsstand.glb": {"objects": ["Newsstand"]},
+    # Landmark signs: the sign is raised to the ship's deck height (about 10.3 file units, 15.4 m at the game's
+    # 1.5 scale) and reads from both sides.
     "PlanetProps/roswellSign.glb": {"collection": "RoswellSign", "skip": ["Ground"]},
-    # laid out 20 m to the side of the Roswell sign in the .blend; the GLB is centered
-    "PlanetProps/area51Sign.glb": {"collection": "Area51Sign", "skip": ["A51_Ground"], "offset": (-20, 0, 0)},
+    # Gate, hangar and radar tower; the satellite dish is the highest point. Small text comes from
+    # textures/a51_signs.png (a51_sign_text.py). Laid out around x 20 in the .blend; the GLB is centered on the footprint.
+    "PlanetProps/area51Sign.glb": {"collection": "Area51Sign", "skip": ["A51_Ground"], "offset": (-21.2, -5.45, 0)},
     "PlanetProps/cornField.glb": {"objects": ["CornField"], "to_origin": True},
     "PlanetProps/cornField_picked.glb": {"objects": ["CornField_Picked"], "to_origin": True},
     "Planet.gltf": {"objects": ["SoccerBall_GP7_7"], "gltf_separate": True},
