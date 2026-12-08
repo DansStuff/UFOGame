@@ -32,6 +32,10 @@ TARGETS = {
     # Gate, hangar and radar tower; the satellite dish is the highest point. Small text comes from
     # textures/a51_signs.png (a51_sign_text.py). Laid out around x 20 in the .blend; the GLB is centered on the footprint.
     "PlanetProps/area51Sign.glb": {"collection": "Area51Sign", "skip": ["A51_Ground"], "offset": (-21.2, -5.45, 0)},
+    # Bronze acorn (kecksburg_acorn.py) buried in a crater, pines, cordon. Laid out around x 50; centered on the footprint.
+    "PlanetProps/kecksburgSign.glb": {"collection": "KecksburgSign", "skip": ["KB_Ground"], "offset": (-49.95, 1.36, 0)},
+    # Lighthouse, a cove with a half-sunk saucer, dock, boat and shack. Laid out around x 80; centered on the footprint.
+    "PlanetProps/shagHarbourSign.glb": {"collection": "ShagHarbourSign", "skip": ["SH_Ground"], "offset": (-79.04, 2.44, 0)},
     "PlanetProps/cornField.glb": {"objects": ["CornField"], "to_origin": True},
     "PlanetProps/cornField_picked.glb": {"objects": ["CornField_Picked"], "to_origin": True},
     "Planet.gltf": {"objects": ["SoccerBall_GP7_7"], "gltf_separate": True},

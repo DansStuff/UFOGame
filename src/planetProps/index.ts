@@ -96,7 +96,7 @@ function scatterProps(): PlanetProp[] {
         clear,
         attempts: PLANET_PROP_PLACEMENT_ATTEMPTS,
         prefer: isSpacedOut,
-        // Opposite the spawn point: outside the spawn area, and the signs sit 90 degrees from spawn.
+        // Opposite the spawn point: outside the spawn area, and 54.7 degrees from every landmark.
         fallback: Vector3.scale(spawn, -1)
       })
       props.push({ id: nextId++, kind, direction, facing: null })
@@ -143,13 +143,13 @@ function setupServer(): void {
     console.log(`[SERVER] Ship flew over newsstand ${zone.id}`)
     notifyTabloids(zone.id)
   })
-  // Landmarks do nothing yet. They are never taken, so there is no cooldown.
-  onSurfaceZoneEnter('roswellSign', (zone) => {
-    console.log(`[SERVER] Ship flew over the Roswell sign (prop ${zone.id})`)
-  })
-  onSurfaceZoneEnter('area51Sign', (zone) => {
-    console.log(`[SERVER] Ship flew over the Area 51 sign (prop ${zone.id})`)
-  })
+  // Landmarks only start the crash countdown (src/crash/). They are never taken, so there is no cooldown.
+  for (const kind of KINDS) {
+    if (!PLANET_PROPS[kind].fixed) continue
+    onSurfaceZoneEnter(kind, (zone) => {
+      console.log(`[SERVER] Ship flew over landmark ${kind} (prop ${zone.id})`)
+    })
+  }
   engine.addSystem(PlanetPropCooldownSystem)
   console.log(`[SERVER] Scattered ${serverProps.length} planet props`)
 }

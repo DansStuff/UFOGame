@@ -1,5 +1,5 @@
 /**
- * Landmark crash. Flying into a landmark sign's zone (Roswell, Area 51) starts a countdown on
+ * Landmark crash. Flying into a landmark sign's zone (Roswell, Area 51, Kecksburg, Shag Harbour) starts a countdown on
  * every screen; leaving the zone cancels it. At zero the ship crashes: every screen fades to
  * black, the ship is held still, and it is moved (by turning the planet) to the point
  * opposite the cow. Then the screens fade back in.
@@ -56,7 +56,9 @@ function moveShipOppositeCow(): void {
   if (shipWorld === null) return
   const targetLocal = Vector3.scale(outwardDirection(state.abductableDirection), -1)
   const targetWorld = Vector3.rotate(targetLocal, state.planetRotation)
-  const rotation = Quaternion.normalize(Quaternion.multiply(rotationBetween(targetWorld, shipWorld), state.planetRotation))
+  const rotation = Quaternion.normalize(
+    Quaternion.multiply(rotationBetween(targetWorld, shipWorld), state.planetRotation)
+  )
   applyShipMotion(0, 0, { x: rotation.x, y: rotation.y, z: rotation.z, w: rotation.w }, { x: 0, y: 0, z: 0 })
 }
 
@@ -112,7 +114,8 @@ function CrashServerSystem(): void {
 function nearestLandmark(): PlanetPropKind | '' {
   const ship = findNamed(EntityNames.Ship)
   const planet = findPlanet()
-  const under = ship === null || planet === null ? null : shipPlanetDirection(planet, ship, getGameState().planetRotation)
+  const under =
+    ship === null || planet === null ? null : shipPlanetDirection(planet, ship, getGameState().planetRotation)
   let best: PlanetPropKind | '' = ''
   let bestDot = -2
   for (const { kind, direction } of landmarks()) {

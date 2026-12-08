@@ -1,5 +1,5 @@
 /**
- * Tunable numbers for the landmark crash: flying too close to a landmark sign (Roswell, Area 51)
+ * Tunable numbers for the landmark crash: flying too close to a landmark sign (Roswell, Area 51, Kecksburg, Shag Harbour)
  * starts a countdown, and at zero the ship crashes and is moved to the far side of the planet.
  */
 import { Color3, Color4, Vector3 } from '@dcl/sdk/math'
@@ -12,7 +12,6 @@ export const CRASH_COUNTDOWN_SECONDS = 5
 
 /** Seconds the screen takes to fade to black once the countdown hits zero. */
 export const CRASH_FADE_OUT_SECONDS = 1
-
 
 /**
  * Seconds the screen stays black after the ship is moved, so the new planet rotation has
@@ -34,7 +33,9 @@ export const CRASH_DEBUG_COUNTDOWN_SECONDS = 3
 /** Landmarks the ship crashes near, and the name the countdown shows for each. */
 export const CRASH_LANDMARKS: Partial<Record<PlanetPropKind, string>> = {
   roswellSign: 'ROSWELL',
-  area51Sign: 'AREA 51'
+  area51Sign: 'AREA 51',
+  kecksburgSign: 'KECKSBURG',
+  shagHarbourSign: 'SHAG HARBOUR'
 }
 
 // MARK: Crash countdown (client)

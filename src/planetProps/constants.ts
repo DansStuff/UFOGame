@@ -5,13 +5,13 @@
 import { Color4 } from '@dcl/sdk/math'
 import { TABLOID_BATCH_SECONDS } from '../tabloids/constants'
 
-export type PlanetPropKind = 'cornField' | 'newsstand' | 'roswellSign' | 'area51Sign'
+export type PlanetPropKind =
+  'cornField' | 'newsstand' | 'roswellSign' | 'area51Sign' | 'kecksburgSign' | 'shagHarbourSign'
 
 /**
  * A prop the server places once at a set spot instead of scattering.
- * `fromSpawnDegrees` is the angle from the point under the ship at load (90 is a quarter of
- * the way around the planet). `bearingDegrees` turns it around that point; 180 apart at 90
- * from spawn puts two props on opposite sides of the planet.
+ * `fromSpawnDegrees` is the angle from the ship spawn point (90 is a quarter of the way around
+ * the planet). `bearingDegrees` turns it around that point.
  */
 export type PlanetPropFixedPlacement = {
   fromSpawnDegrees: number
@@ -52,9 +52,19 @@ export const CORN_FIELD_MODEL_SCALE = 2.5
 
 /**
  * Landmark sign size multiplier. At 1.5 each sign's panel sits at the ship's deck height (about 15.4 m), so it is seen
- * from far off: Roswell is about 16 x 8 m and 24 m tall, Area 51 about 24 x 28 m and 23 m tall.
+ * from far off: Roswell is about 16 x 8 m and 24 m tall, Area 51 about 24 x 28 m and 23 m tall, Kecksburg about
+ * 32 x 31 m and 19 m tall, Shag Harbour about 29 x 22 m and 20 m tall.
  */
 export const LANDMARK_MODEL_SCALE = 1.5
+
+/**
+ * The four landmarks sit on the corners of a tetrahedron, so they are spread evenly over the whole planet: each is
+ * 109.5 degrees from the other three (about 185 m along the surface). The ship spawn point is the middle of one edge:
+ * two landmarks this many degrees from it (about 93 m) on opposite bearings, and the other two at 180 minus this on
+ * the bearings between, around the far side. The point opposite the spawn is the middle of the far edge, just as far
+ * from every landmark.
+ */
+export const LANDMARK_NEAR_SPAWN_DEGREES = 54.74
 
 export const PLANET_PROPS: Record<PlanetPropKind, PlanetPropConfig> = {
   cornField: {
@@ -86,7 +96,7 @@ export const PLANET_PROPS: Record<PlanetPropKind, PlanetPropConfig> = {
   // Landmarks: staying inside one's zone crashes the ship (src/crash/).
   roswellSign: {
     count: 1,
-    fixed: { fromSpawnDegrees: 90, bearingDegrees: 0, faceSpawn: true },
+    fixed: { fromSpawnDegrees: LANDMARK_NEAR_SPAWN_DEGREES, bearingDegrees: 0, faceSpawn: true },
     clearDegrees: 12,
     zoneRadiusDegrees: 15,
     cooldownSeconds: 0,
@@ -100,8 +110,8 @@ export const PLANET_PROPS: Record<PlanetPropKind, PlanetPropConfig> = {
   },
   area51Sign: {
     count: 1,
-    // Opposite side of the planet from the Roswell sign.
-    fixed: { fromSpawnDegrees: 90, bearingDegrees: 180, faceSpawn: true },
+    // The other near corner, across the spawn point from the Roswell sign.
+    fixed: { fromSpawnDegrees: LANDMARK_NEAR_SPAWN_DEGREES, bearingDegrees: 180, faceSpawn: true },
     clearDegrees: 12,
     zoneRadiusDegrees: 15,
     cooldownSeconds: 0,
@@ -113,6 +123,39 @@ export const PLANET_PROPS: Record<PlanetPropKind, PlanetPropConfig> = {
     size: { x: 16, y: 15.3, z: 19.5 },
     color: Color4.create(0.62, 0.6, 0.56, 1),
     depletedColor: Color4.create(0.62, 0.6, 0.56, 1)
+  },
+  kecksburgSign: {
+    count: 1,
+    // A far corner, around the planet from the spawn point.
+    fixed: { fromSpawnDegrees: 180 - LANDMARK_NEAR_SPAWN_DEGREES, bearingDegrees: 90, faceSpawn: true },
+    // Its fallen pines reach about 13 degrees from the center.
+    clearDegrees: 14,
+    zoneRadiusDegrees: 15,
+    cooldownSeconds: 0,
+    // About 21 m wide, 20.6 m deep and 12.6 m tall in the file: a giant bronze acorn buried tip-first in a scorched
+    // crater, pines, a caution-tape cordon, and the raised double-sided neon sign. Source: blender/mcp_models.blend,
+    // KecksburgSign collection; the acorn's texture is textures/kecksburg_acorn.png (blender/scripts/kecksburg_acorn.py).
+    model: 'assets/scene/Models/PlanetProps/kecksburgSign.glb',
+    modelScale: LANDMARK_MODEL_SCALE,
+    size: { x: 21, y: 12.6, z: 20.6 },
+    color: Color4.create(0.69, 0.5, 0.23, 1),
+    depletedColor: Color4.create(0.69, 0.5, 0.23, 1)
+  },
+  shagHarbourSign: {
+    count: 1,
+    // The other far corner, across the far side from Kecksburg.
+    fixed: { fromSpawnDegrees: 180 - LANDMARK_NEAR_SPAWN_DEGREES, bearingDegrees: 270, faceSpawn: true },
+    clearDegrees: 12,
+    zoneRadiusDegrees: 15,
+    cooldownSeconds: 0,
+    // About 19.2 m wide, 15 m deep and 13.2 m tall in the file: a lighthouse, a cove with a half-sunk glowing saucer,
+    // a dock, boat and fish shack, and the raised double-sided neon sign. Source: blender/mcp_models.blend,
+    // ShagHarbourSign collection.
+    model: 'assets/scene/Models/PlanetProps/shagHarbourSign.glb',
+    modelScale: LANDMARK_MODEL_SCALE,
+    size: { x: 19.2, y: 13.2, z: 15 },
+    color: Color4.create(0.05, 0.2, 0.65, 1),
+    depletedColor: Color4.create(0.05, 0.2, 0.65, 1)
   }
 }
 
