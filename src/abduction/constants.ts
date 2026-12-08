@@ -13,7 +13,8 @@ export const PLANET_SURFACE_RADIUS_METERS = 97
 
 /**
  * Random picks for a new cow's spot before falling back to the point opposite the ship spawn.
- * A pick is rejected inside a landmark sign's zone (`zoneRadiusDegrees` in planetProps/constants.ts) or near the ship spawn.
+ * A pick is rejected inside a landmark's danger zone (`zoneRadiusDegrees` in planetProps/constants.ts) plus
+ * ABDUCTABLE_LIFT_MAX_ANGLE_DEGREES, or near the ship spawn.
  */
 export const ABDUCTABLE_PLACEMENT_ATTEMPTS = 30
 

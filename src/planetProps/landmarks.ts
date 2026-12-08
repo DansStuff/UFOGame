@@ -32,7 +32,12 @@ export function landmarks(): Landmark[] {
   return out
 }
 
-/** Each landmark's whole zone (`zoneRadiusDegrees`). A new cow never spawns in one. */
-export function landmarkZones(): ClearArea[] {
-  return landmarks().map(({ kind, direction }) => clearArea(direction, PLANET_PROPS[kind].zoneRadiusDegrees))
+/**
+ * Each landmark's danger zone (`zoneRadiusDegrees`) widened by `marginDegrees`. A new cow never spawns in one, with
+ * the lift angle as the margin, so the ship can always pick it up from outside the zone.
+ */
+export function landmarkZones(marginDegrees = 0): ClearArea[] {
+  return landmarks().map(({ kind, direction }) =>
+    clearArea(direction, PLANET_PROPS[kind].zoneRadiusDegrees + marginDegrees)
+  )
 }

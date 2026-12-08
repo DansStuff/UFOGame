@@ -66,6 +66,25 @@ export const LANDMARK_MODEL_SCALE = 1.5
  */
 export const LANDMARK_NEAR_SPAWN_DEGREES = 54.74
 
+/**
+ * Danger zone around each landmark, in degrees from its center (about 48 m along the surface): with the ship over it
+ * the crash countdown runs (src/crash/). A dotted ring on the ground marks the edge. At 30 the zones nearest the spawn
+ * end about 25 degrees short of it.
+ */
+export const LANDMARK_DANGER_DEGREES = 30
+
+/**
+ * The dotted ring at the edge of each landmark's danger zone: a flat ring of radius 1 the client scales to the zone.
+ * Source: blender/scripts/danger_ring.py (DangerRing collection).
+ */
+export const LANDMARK_DANGER_RING_MODEL = 'assets/scene/Models/PlanetProps/dangerRing.glb'
+
+/**
+ * Meters the ring's plane sits above where the zone's edge meets the planet. The flat ring crosses the curved surface
+ * at an angle, so its inner edge would dip under the ground without this.
+ */
+export const LANDMARK_DANGER_RING_LIFT_METERS = 1
+
 export const PLANET_PROPS: Record<PlanetPropKind, PlanetPropConfig> = {
   cornField: {
     count: 15,
@@ -98,7 +117,7 @@ export const PLANET_PROPS: Record<PlanetPropKind, PlanetPropConfig> = {
     count: 1,
     fixed: { fromSpawnDegrees: LANDMARK_NEAR_SPAWN_DEGREES, bearingDegrees: 0, faceSpawn: true },
     clearDegrees: 12,
-    zoneRadiusDegrees: 15,
+    zoneRadiusDegrees: LANDMARK_DANGER_DEGREES,
     cooldownSeconds: 0,
     // About 10.8 m wide, 5 m deep and 16.1 m tall in the file, the panel raised on steel legs and lettered on both
     // faces. Source: blender/mcp_models.blend, RoswellSign collection.
@@ -113,7 +132,7 @@ export const PLANET_PROPS: Record<PlanetPropKind, PlanetPropConfig> = {
     // The other near corner, across the spawn point from the Roswell sign.
     fixed: { fromSpawnDegrees: LANDMARK_NEAR_SPAWN_DEGREES, bearingDegrees: 180, faceSpawn: true },
     clearDegrees: 12,
-    zoneRadiusDegrees: 15,
+    zoneRadiusDegrees: LANDMARK_DANGER_DEGREES,
     cooldownSeconds: 0,
     // About 16 m wide, 19.5 m deep and 15.3 m tall in the file: a checkpoint (guard booth, raised boom) under a raised,
     // double-sided neon sign, a road through the open fence gate to the hangar, and a radar tower whose satellite dish is the highest point. Source: blender/mcp_models.blend,
@@ -130,7 +149,7 @@ export const PLANET_PROPS: Record<PlanetPropKind, PlanetPropConfig> = {
     fixed: { fromSpawnDegrees: 180 - LANDMARK_NEAR_SPAWN_DEGREES, bearingDegrees: 90, faceSpawn: true },
     // Its fallen pines reach about 13 degrees from the center.
     clearDegrees: 14,
-    zoneRadiusDegrees: 15,
+    zoneRadiusDegrees: LANDMARK_DANGER_DEGREES,
     cooldownSeconds: 0,
     // About 21 m wide, 20.6 m deep and 12.6 m tall in the file: a giant bronze acorn buried tip-first in a scorched
     // crater, pines, a caution-tape cordon, and the raised double-sided neon sign. Source: blender/mcp_models.blend,
@@ -146,7 +165,7 @@ export const PLANET_PROPS: Record<PlanetPropKind, PlanetPropConfig> = {
     // The other far corner, across the far side from Kecksburg.
     fixed: { fromSpawnDegrees: 180 - LANDMARK_NEAR_SPAWN_DEGREES, bearingDegrees: 270, faceSpawn: true },
     clearDegrees: 12,
-    zoneRadiusDegrees: 15,
+    zoneRadiusDegrees: LANDMARK_DANGER_DEGREES,
     cooldownSeconds: 0,
     // About 19.2 m wide, 15 m deep and 13.2 m tall in the file: a lighthouse, a cove with a half-sunk glowing saucer,
     // a dock, boat and fish shack, and the raised double-sided neon sign. Source: blender/mcp_models.blend,

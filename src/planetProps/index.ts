@@ -32,6 +32,8 @@ import {
 } from '../sphere/geometry'
 import { addSurfaceZone, onSurfaceZoneEnter } from '../surfaceZones'
 import {
+  LANDMARK_DANGER_RING_LIFT_METERS,
+  LANDMARK_DANGER_RING_MODEL,
   PLANET_PROP_MIN_SEPARATION_DEGREES,
   PLANET_PROP_PLACEMENT_ATTEMPTS,
   PLANET_PROP_SHIP_SPAWN_CLEAR_DEGREES,
@@ -167,6 +169,8 @@ type ShownProp = {
   models: { available: Entity; depleted: Entity } | null
   /** Look currently applied. Null until the first poll. */
   available: boolean | null
+  /** The dotted ring around a landmark's danger zone. Null for other props. */
+  dangerRing: Entity | null
 }
 
 /** Layout from the server, waiting for the planet entity. Null once spawned. */
@@ -186,6 +190,7 @@ function removeSpawned(): void {
       engine.removeEntity(shown.models.available)
       engine.removeEntity(shown.models.depleted)
     }
+    if (shown.dangerRing !== null) engine.removeEntity(shown.dangerRing)
     engine.removeEntity(shown.entity)
   }
   spawned.length = 0
@@ -220,8 +225,35 @@ function propRotation(prop: PlanetProp): Quaternion {
   return rotationWithUpFacing(prop.direction, Vector3.add(prop.direction, prop.facing))
 }
 
+/**
+ * The dotted ring where a landmark's danger zone ends. A zone is a circle on the sphere, so it lies in a plane: the
+ * ring is centered on the landmark's axis, `cos(zone)` of the radius out from the planet center, and scaled to
+ * `sin(zone)` of the radius, lifted a little so the flat ring clears the curved ground.
+ */
+function spawnDangerRing(planet: Entity, prop: PlanetProp): Entity {
+  const zone = (PLANET_PROPS[prop.kind].zoneRadiusDegrees * Math.PI) / 180
+  const radius = PLANET_SURFACE_RADIUS_METERS * Math.sin(zone)
+  const entity = engine.addEntity()
+  Transform.create(entity, {
+    parent: planet,
+    position: Vector3.scale(
+      prop.direction,
+      PLANET_SURFACE_RADIUS_METERS * Math.cos(zone) + LANDMARK_DANGER_RING_LIFT_METERS
+    ),
+    rotation: rotationWithUp(prop.direction),
+    scale: Vector3.create(radius, 1, radius)
+  })
+  GltfContainer.create(entity, {
+    src: LANDMARK_DANGER_RING_MODEL,
+    visibleMeshesCollisionMask: 0,
+    invisibleMeshesCollisionMask: 0
+  })
+  return entity
+}
+
 function spawnProp(planet: Entity, prop: PlanetProp): ShownProp {
   const config = PLANET_PROPS[prop.kind]
+  const dangerRing = config.fixed ? spawnDangerRing(planet, prop) : null
   const entity = engine.addEntity()
   if (config.model) {
     Transform.create(entity, {
@@ -235,10 +267,10 @@ function spawnProp(planet: Entity, prop: PlanetProp): ShownProp {
       const available = addModel(entity, config.model)
       const depleted = addModel(entity, config.depletedModel)
       setVisible(depleted, false)
-      return { entity, prop, models: { available, depleted }, available: null }
+      return { entity, prop, models: { available, depleted }, available: null, dangerRing }
     }
     GltfContainer.create(entity, { src: config.model, visibleMeshesCollisionMask: 0, invisibleMeshesCollisionMask: 0 })
-    return { entity, prop, models: null, available: null }
+    return { entity, prop, models: null, available: null, dangerRing }
   }
   Transform.create(entity, {
     parent: planet,
@@ -248,7 +280,7 @@ function spawnProp(planet: Entity, prop: PlanetProp): ShownProp {
     scale: Vector3.create(config.size.x, config.size.y, config.size.z)
   })
   MeshRenderer.setBox(entity)
-  return { entity, prop, models: null, available: null }
+  return { entity, prop, models: null, available: null, dangerRing }
 }
 
 function PlanetPropSpawnSystem(): void {

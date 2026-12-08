@@ -36,6 +36,8 @@ TARGETS = {
     "PlanetProps/kecksburgSign.glb": {"collection": "KecksburgSign", "skip": ["KB_Ground"], "offset": (-49.95, 1.36, 0)},
     # Lighthouse, a cove with a half-sunk saucer, dock, boat and shack. Laid out around x 80; centered on the footprint.
     "PlanetProps/shagHarbourSign.glb": {"collection": "ShagHarbourSign", "skip": ["SH_Ground"], "offset": (-79.04, 2.44, 0)},
+    # danger_ring.py: unit dotted ring the game scales to each landmark's danger zone
+    "PlanetProps/dangerRing.glb": {"objects": ["DangerRing"]},
     "PlanetProps/cornField.glb": {"objects": ["CornField"], "to_origin": True},
     "PlanetProps/cornField_picked.glb": {"objects": ["CornField_Picked"], "to_origin": True},
     "Planet.gltf": {"objects": ["SoccerBall_GP7_7"], "gltf_separate": True},

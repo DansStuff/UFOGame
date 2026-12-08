@@ -36,14 +36,15 @@ function playersInScene(): number {
 }
 
 /**
- * Drops the current cow and places a new one at a random spot on the surface, never inside a landmark sign's zone or
+ * Drops the current cow and places a new one at a random spot on the surface, never in or near a landmark's danger zone or
  * around the ship spawn point, where the ship starts and lands after a crash. The first cow and every later one are
  * placed the same way.
  */
 export function replaceAbductable(): void {
   const spawn = shipSpawnDirection()
   const direction = pickClearDirection({
-    clear: [...landmarkZones(), clearArea(spawn, ABDUCTABLE_SHIP_SPAWN_CLEAR_DEGREES)],
+    // Past a landmark's danger zone by the lift angle, so the ship never has to enter the zone to lift the cow.
+    clear: [...landmarkZones(ABDUCTABLE_LIFT_MAX_ANGLE_DEGREES), clearArea(spawn, ABDUCTABLE_SHIP_SPAWN_CLEAR_DEGREES)],
     attempts: ABDUCTABLE_PLACEMENT_ATTEMPTS,
     // Opposite the spawn point: the middle of the far tetrahedron edge, 54.7 degrees from every landmark.
     fallback: Vector3.scale(spawn, -1)
