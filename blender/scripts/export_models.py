@@ -25,7 +25,9 @@ TARGETS = {
     "Cosmetics/alien_head.glb": {"objects": ["AlienHead"]},
     "Cargo/lube_barrel.glb": {"objects": ["LubeBarrel"]},
     "Cargo/corn_cob.glb": {"objects": ["CornCob"], "to_origin": True},
-    "PlanetProps/newsstand.glb": {"objects": ["Newsstand"]},
+    # Green kiosk with NEWSSTAND bands on all four sides; signs and magazine covers come from
+    # textures/newsstand_atlas.png (newsstand_atlas.py). Laid out around x 110; the GLB origin is the kiosk floor center.
+    "PlanetProps/newsstand.glb": {"collection": "Newsstand", "offset": (-110, 0, 0)},
     # Landmark signs: the sign is raised to the ship's deck height (about 10.3 file units, 15.4 m at the game's
     # 1.5 scale) and reads from both sides.
     "PlanetProps/roswellSign.glb": {"collection": "RoswellSign", "skip": ["Ground"]},

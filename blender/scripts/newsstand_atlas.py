@@ -1,5 +1,5 @@
 """
-Bakes the newsstand's printed detail (NewsstandV2 collection) into textures/newsstand_atlas.png:
+Bakes the newsstand's printed detail (Newsstand collection) into textures/newsstand_atlas.png:
 the yellow NEWSSTAND sign bands and the magazine covers in its windows and on its shelves.
 Flat quads show it through the Newsstand_Atlas material; everything else is palette colored.
 
