@@ -2,6 +2,7 @@
  * Tunable numbers for cargo: items abducted onto the ship deck.
  * Deck positions are ship-local meters. The deck is flat at local Y 0.
  */
+import { Color4 } from '@dcl/sdk/math'
 import type { SfxName } from '../sfx/constants'
 import { SHIP_TILT_EDGE_RADIUS, SHIP_TILT_SAFE_RADIUS } from '../ship/constants'
 
@@ -37,6 +38,8 @@ export type CargoModel = {
   landSfx: SfxName
   /** Played when a player removes the item from the deck. */
   removeSfx: SfxName
+  /** Color of the particle burst where the item is eaten (`eatBurst.ts`). */
+  eatBurstColor: Color4
 }
 
 export const CARGO_MODELS: Record<CargoKind, CargoModel> = {
@@ -59,14 +62,36 @@ export const CARGO_MODELS: Record<CargoKind, CargoModel> = {
     arrowScale: 1.75,
     abductSfx: 'cornPop',
     landSfx: 'cargoThud',
-    removeSfx: 'cornCrunch'
+    removeSfx: 'cornCrunch',
+    // Kernel yellow.
+    eatBurstColor: Color4.create(1, 0.82, 0.1, 1)
   }
 }
+
+// MARK: Eat burst (client)
+
+/** Particles in the burst when an item is eaten. Several bursts can overlap, so keep the budget of 1,000 in mind. */
+export const CARGO_EAT_BURST_COUNT = 40
+/** The burst starts inside a sphere this big around the item's middle, each particle flying straight out from it. */
+export const CARGO_EAT_BURST_RADIUS_METERS = 1
+/** Launch speed range, m/s. */
+export const CARGO_EAT_BURST_SPEED_MIN = 3
+export const CARGO_EAT_BURST_SPEED_MAX = 7
+/** Multiplier on world gravity: the particles arc up and fall back to the deck. */
+export const CARGO_EAT_BURST_GRAVITY = 1.5
+/** Square edge range, meters. The particles shrink to nothing over their life. */
+export const CARGO_EAT_BURST_SIZE_MIN = 0.15
+export const CARGO_EAT_BURST_SIZE_MAX = 0.35
+/** Seconds each particle lives. The emitter is removed once the last one is gone. */
+export const CARGO_EAT_BURST_LIFETIME_SECONDS = 1.2
 
 /** Cargo lands in the outer part of the deck: this fraction of the ship radius, measured in from the rim. */
 export const CARGO_DECK_OUTER_FRACTION = 0.25
 /** Cargo lands at least this far from the ship center, well outside the safe radius, so it pulls hard on steering. */
-export const CARGO_DECK_MIN_RADIUS = Math.max(SHIP_TILT_EDGE_RADIUS * (1 - CARGO_DECK_OUTER_FRACTION), SHIP_TILT_SAFE_RADIUS + 1)
+export const CARGO_DECK_MIN_RADIUS = Math.max(
+  SHIP_TILT_EDGE_RADIUS * (1 - CARGO_DECK_OUTER_FRACTION),
+  SHIP_TILT_SAFE_RADIUS + 1
+)
 /** Cargo lands at most this far from the ship center, so a scaled cob stays clear of the rim wall. */
 export const CARGO_DECK_MAX_RADIUS = SHIP_TILT_EDGE_RADIUS - 3
 /** Cargo items are kept at least this far apart when placed, measured between origins. */

@@ -7,7 +7,8 @@
  * (`CargoPickupServerSystem`). The list is synced in `CargoState`.
  * Client: mirrors the synced list as models parented to the ship. Items that arrive
  * after this client's first look ride the beam up and are spat onto the deck
- * (`arrival.ts`). Once an item rests on the deck a tutorial arrow points at it.
+ * (`arrival.ts`). Once an item rests on the deck a tutorial arrow points at it. Eating one
+ * bursts particles out of it (`eatBurst.ts`).
  */
 import { engine, Entity, GltfContainer, PlayerIdentityData, Transform } from '@dcl/sdk/ecs'
 import { Quaternion, Vector3 } from '@dcl/sdk/math'
@@ -20,6 +21,7 @@ import { shipTiltQuaternion } from '../ship/motion'
 import { unrotate } from '../sphere/geometry'
 import { createTutorialArrow, removeTutorialArrow } from '../tutorialArrow'
 import { CargoArrivalSystem, cancelArrival, isArriving, resetArrivals, startArrival } from './arrival'
+import { CargoEatBurstSystem, playEatBurst, resetEatBursts } from './eatBurst'
 import {
   CARGO_DECK_MAX_RADIUS,
   CARGO_DECK_MIN_RADIUS,
@@ -191,9 +193,16 @@ function CargoMirrorSystem(): void {
   for (const [id, entity] of Array.from(shown)) {
     if (present.has(id)) continue
     const kind = shownKinds.get(id)
+    const position = Transform.getOrNull(entity)?.position
     hideItem(id, entity)
     // Removal from the synced list means someone ate it.
-    if (kind !== undefined) playSfx(CARGO_MODELS[kind].removeSfx)
+    if (kind === undefined) continue
+    const model = CARGO_MODELS[kind]
+    playSfx(model.removeSfx)
+    if (position !== undefined) {
+      const middle = Vector3.add(position, Vector3.create(0, model.centerY * model.scale, 0))
+      playEatBurst(ship, middle, model.eatBurstColor)
+    }
   }
   for (const item of items) {
     let entity = shown.get(item.id)
@@ -215,6 +224,7 @@ export function setupCargo(): void {
   seededFromSnapshot = false
   resetCargoState()
   resetArrivals()
+  resetEatBursts()
   if (isServer()) {
     createCargoState()
     engine.addSystem(CargoPickupServerSystem)
@@ -222,4 +232,5 @@ export function setupCargo(): void {
   }
   engine.addSystem(CargoMirrorSystem)
   engine.addSystem(CargoArrivalSystem)
+  engine.addSystem(CargoEatBurstSystem)
 }
