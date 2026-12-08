@@ -67,11 +67,11 @@ export const LANDMARK_MODEL_SCALE = 1.5
 export const LANDMARK_NEAR_SPAWN_DEGREES = 54.74
 
 /**
- * Danger zone around each landmark, in degrees from its center (about 25 m along the surface): with the ship over it
- * the crash countdown runs (src/crash/). A dotted ring on the ground marks the edge. At 15 the zones nearest the spawn
- * end about 40 degrees short of it.
+ * Danger zone around each landmark, in degrees from its center (about 37 m along the surface): with the ship over it
+ * the crash countdown runs (src/crash/). A dotted ring on the ground marks the edge. At 22.5 the zones nearest the
+ * spawn end about 32 degrees short of it.
  */
-export const LANDMARK_DANGER_DEGREES = 15
+export const LANDMARK_DANGER_DEGREES = 22.5
 
 /**
  * The dotted ring at the edge of each landmark's danger zone: a flat ring of radius 1 the client scales to the zone.
