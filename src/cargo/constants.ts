@@ -71,7 +71,7 @@ export const CARGO_MODELS: Record<CargoKind, CargoModel> = {
 // MARK: Eat burst (client)
 
 /** Particles in the burst when an item is eaten. Several bursts can overlap, so keep the budget of 1,000 in mind. */
-export const CARGO_EAT_BURST_COUNT = 40
+export const CARGO_EAT_BURST_COUNT = 20
 /** The burst starts inside a sphere this big around the item's middle, each particle flying straight out from it. */
 export const CARGO_EAT_BURST_RADIUS_METERS = 1
 /** Launch speed range, m/s. */
@@ -80,8 +80,8 @@ export const CARGO_EAT_BURST_SPEED_MAX = 7
 /** Multiplier on world gravity: the particles arc up and fall back to the deck. */
 export const CARGO_EAT_BURST_GRAVITY = 1.5
 /** Square edge range, meters. The particles shrink to nothing over their life. */
-export const CARGO_EAT_BURST_SIZE_MIN = 0.15
-export const CARGO_EAT_BURST_SIZE_MAX = 0.35
+export const CARGO_EAT_BURST_SIZE_MIN = 0.3
+export const CARGO_EAT_BURST_SIZE_MAX = 0.7
 /** Seconds each particle lives. The emitter is removed once the last one is gone. */
 export const CARGO_EAT_BURST_LIFETIME_SECONDS = 1.2
 
