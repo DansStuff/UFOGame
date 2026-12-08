@@ -21,7 +21,12 @@ export const CargoState = engine.defineComponent('cargo:State', {
       /** Server clock, ms, when it was abducted. Weight counts once the arrival has played. */
       addedAt: Schemas.Int64
     })
-  )
+  ),
+  /**
+   * Items with an id up to this were cleared off the deck (the ship respawned), not eaten, so
+   * clients drop them without the eat sound and burst. Ids only grow, so later items are unaffected.
+   */
+  clearedThroughId: Schemas.Int
 })
 
 export type CargoItem = {
@@ -41,7 +46,7 @@ function isKind(value: string): value is CargoKind {
 
 /** Server-only. Creates the synced entity. */
 export function createCargoState(): void {
-  stateEntity = createServerSingleton(CargoState, { items: [] }, CARGO_STATE_SYNC_ID)
+  stateEntity = createServerSingleton(CargoState, { items: [], clearedThroughId: 0 }, CARGO_STATE_SYNC_ID)
 }
 
 export function resetCargoState(): void {
@@ -69,6 +74,19 @@ export function getCargoItems(): CargoItem[] {
 /** Server-only. Items that have finished arriving and so weigh on the deck. */
 export function getLandedCargoItems(now: number): CargoItem[] {
   return getCargoItems().filter((item) => now - item.addedAt >= CARGO_ARRIVAL_SECONDS * 1000)
+}
+
+/** Highest id cleared off the deck rather than eaten. 0 on a client until the synced state arrives. */
+export function getClearedThroughId(): number {
+  return stateEntity === null ? 0 : CargoState.get(stateEntity).clearedThroughId
+}
+
+/** Server-only. Empties the deck; clients drop the items silently. */
+export function clearCargoItems(): void {
+  if (stateEntity === null) return
+  const state = CargoState.getMutable(stateEntity)
+  for (const item of state.items) state.clearedThroughId = Math.max(state.clearedThroughId, item.id)
+  state.items = []
 }
 
 /** Server-only. */

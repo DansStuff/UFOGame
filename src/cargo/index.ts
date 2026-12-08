@@ -4,7 +4,7 @@
  *
  * Server: `addCargo` places an item at a random deck spot near the rim. Once its arrival
  * has had time to play it weighs on steering, and any player who walks into it eats it
- * (`CargoPickupServerSystem`). The list is synced in `CargoState`.
+ * (`CargoPickupServerSystem`). A crash respawn clears the deck (`clearCargo`). The list is synced in `CargoState`.
  * Client: mirrors the synced list as models parented to the ship. Items that arrive
  * after this client's first look ride the beam up and are spat onto the deck
  * (`arrival.ts`). Once an item rests on the deck a tutorial arrow points at it. Eating one
@@ -33,8 +33,10 @@ import {
   type CargoKind
 } from './constants'
 import {
+  clearCargoItems,
   createCargoState,
   getCargoItems,
+  getClearedThroughId,
   getLandedCargoItems,
   hasCargoState,
   resetCargoState,
@@ -134,6 +136,13 @@ function CargoPickupServerSystem(): void {
   writeCargoItems(getCargoItems().filter((item) => !eaten.has(item.id)))
 }
 
+/** Server-only. Removes everything on the deck, e.g. when the ship respawns. Nobody eats it. */
+export function clearCargo(): void {
+  const count = getCargoItems().length
+  clearCargoItems()
+  if (count > 0) console.log(`[SERVER] Cargo cleared: ${count} item(s) removed from the deck`)
+}
+
 // MARK: Client
 
 const shown = new Map<number, Entity>()
@@ -190,13 +199,14 @@ function CargoMirrorSystem(): void {
   const items = getCargoItems()
 
   const present = new Set(items.map((item) => item.id))
+  const clearedThroughId = getClearedThroughId()
   for (const [id, entity] of Array.from(shown)) {
     if (present.has(id)) continue
     const kind = shownKinds.get(id)
     const position = Transform.getOrNull(entity)?.position
     hideItem(id, entity)
-    // Removal from the synced list means someone ate it.
-    if (kind === undefined) continue
+    // Removal from the synced list means someone ate it, unless the deck was cleared.
+    if (kind === undefined || id <= clearedThroughId) continue
     const model = CARGO_MODELS[kind]
     playSfx(model.removeSfx)
     if (position !== undefined) {

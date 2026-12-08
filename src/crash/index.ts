@@ -2,7 +2,8 @@
  * Landmark crash. Flying into a landmark sign's zone (Roswell, Area 51, Kecksburg, Shag Harbour) starts a countdown on
  * every screen; leaving the zone cancels it. At zero the ship crashes: every screen fades to
  * black, the ship is held still, and it is moved (by turning the planet) back to its spawn
- * point, the same spot and heading every time (`ship/spawn.ts`). The cow stays where it is. Then
+ * point, the same spot and heading every time (`ship/spawn.ts`), and any cargo on the deck is cleared off.
+ * The cow stays where it is. Then
  * the screens fade back in.
  *
  * The server runs the timeline and writes the phase to the synced `CrashState` (`state.ts`).
@@ -17,6 +18,7 @@ import { findNamed, findPlanet } from '../abduction/sceneLookup'
 import { getGameState } from '../gamestate'
 import type { PlanetPropKind } from '../planetProps/constants'
 import { landmarks } from '../planetProps/landmarks'
+import { clearCargo } from '../cargo'
 import { moveShipToSpawn } from '../ship/spawn'
 import { shipPlanetDirection } from '../surfaceZones/geometry'
 import { onSurfaceZoneEnter, onSurfaceZoneExit } from '../surfaceZones'
@@ -78,9 +80,10 @@ function CrashServerSystem(): void {
 
   if (phase === 'crash') {
     moveShipToSpawn()
+    clearCargo()
     phaseEndsAt = now + CRASH_LANDING_SETTLE_SECONDS * 1000
     writeCrashState({ phase: 'landing' })
-    console.log('[SERVER] Crash: ship moved back to its spawn point')
+    console.log('[SERVER] Crash: ship moved back to its spawn point, deck cleared')
     return
   }
 
