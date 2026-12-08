@@ -13,7 +13,7 @@
  * and polls the synced state to switch each prop between its available and depleted look:
  * the depleted model when the kind has one, a cube recolor for placeholders.
  */
-import { engine, Entity, GltfContainer, Material, MeshRenderer, Transform } from '@dcl/sdk/ecs'
+import { engine, Entity, GltfContainer, GltfNodeModifiers, Material, MeshRenderer, Transform } from '@dcl/sdk/ecs'
 import { Quaternion, Vector3 } from '@dcl/sdk/math'
 import { isServer } from '@dcl/sdk/network'
 import { PLANET_SURFACE_RADIUS_METERS } from '../abduction/constants'
@@ -226,9 +226,10 @@ function propRotation(prop: PlanetProp): Quaternion {
 }
 
 /**
- * The dotted ring where a landmark's danger zone ends. A zone is a circle on the sphere, so it lies in a plane: the
- * ring is centered on the landmark's axis, `cos(zone)` of the radius out from the planet center, and scaled to
- * `sin(zone)` of the radius, lifted a little so the flat ring clears the curved ground.
+ * The dotted ring where a landmark's danger zone ends, lying on the ground. A zone's edge is a circle on the sphere:
+ * `sin(zone)` of the radius from the landmark's axis, `cos(zone)` of it out from the planet center. The ring model
+ * slopes one unit down per unit out, so scaling its height by `radius * tan(zone)` tilts it onto the cone that touches
+ * the sphere along that circle. A small lift keeps it clear of the ground, and it casts no shadow.
  */
 function spawnDangerRing(planet: Entity, prop: PlanetProp): Entity {
   const zone = (PLANET_PROPS[prop.kind].zoneRadiusDegrees * Math.PI) / 180
@@ -241,13 +242,14 @@ function spawnDangerRing(planet: Entity, prop: PlanetProp): Entity {
       PLANET_SURFACE_RADIUS_METERS * Math.cos(zone) + LANDMARK_DANGER_RING_LIFT_METERS
     ),
     rotation: rotationWithUp(prop.direction),
-    scale: Vector3.create(radius, 1, radius)
+    scale: Vector3.create(radius, radius * Math.tan(zone), radius)
   })
   GltfContainer.create(entity, {
     src: LANDMARK_DANGER_RING_MODEL,
     visibleMeshesCollisionMask: 0,
     invisibleMeshesCollisionMask: 0
   })
+  GltfNodeModifiers.create(entity, { modifiers: [{ path: '', castShadows: false }] })
   return entity
 }
 

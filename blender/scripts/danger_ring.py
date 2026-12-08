@@ -1,11 +1,13 @@
 """
-The dotted ring drawn around each landmark's danger zone (src/planetProps/dangerRings.ts), and
+The dotted ring drawn around each landmark's danger zone (spawnDangerRing in src/planetProps/index.ts), and
 its texture textures/danger_ring_dot.png.
 
-A flat annulus of radius 1 in the XY plane (glTF: XZ, Y up), centered on the origin. The game
-scales it in X and Z to the zone's radius on the planet and lifts it along the landmark's
-direction, so the circle lies on the sphere where the zone ends. Width is WIDTH of the radius
-(about 1.5 m on a 48.5 m ring). U runs around the ring with one texture tile per segment,
+A ring of radius 1 around the origin (glTF: in XZ, Y up), sloped like a cone: its middle circle
+is at height 0, and height drops one unit for every unit out (inner edge +WIDTH/2, outer edge
+-WIDTH/2). The game scales it in X and Z to the zone's radius on the planet and in Y by that
+radius times tan(zone angle), and centers it on the landmark's axis, so the band lies on the cone
+that touches the sphere along the zone's edge: it follows the curved ground. Width is WIDTH of
+the radius (about 1.1 m on a 37 m ring). U runs around the ring with one texture tile per segment,
 and the tiles come out about square, so each one shows one round dot. The material is
 alpha-clipped (glTF MASK) and emissive, so the dots glow and the gaps show the ground.
 
@@ -91,8 +93,8 @@ def build():
     inner, outer = [], []
     for i in range(DOTS + 1):
         a = 2 * math.pi * i / DOTS
-        inner.append(bm.verts.new((r0 * math.cos(a), r0 * math.sin(a), 0)))
-        outer.append(bm.verts.new((r1 * math.cos(a), r1 * math.sin(a), 0)))
+        inner.append(bm.verts.new((r0 * math.cos(a), r0 * math.sin(a), 1 - r0)))
+        outer.append(bm.verts.new((r1 * math.cos(a), r1 * math.sin(a), 1 - r1)))
     for i in range(DOTS):
         # Wound to face +Z (up on the planet).
         f = bm.faces.new([inner[i], outer[i], outer[i + 1], inner[i + 1]])

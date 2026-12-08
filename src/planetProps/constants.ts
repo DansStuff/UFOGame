@@ -74,16 +74,13 @@ export const LANDMARK_NEAR_SPAWN_DEGREES = 54.74
 export const LANDMARK_DANGER_DEGREES = 22.5
 
 /**
- * The dotted ring at the edge of each landmark's danger zone: a flat ring of radius 1 the client scales to the zone.
- * Source: blender/scripts/danger_ring.py (DangerRing collection).
+ * The dotted ring at the edge of each landmark's danger zone: a sloped ring of radius 1 the client scales and tilts
+ * onto the ground there. Source: blender/scripts/danger_ring.py (DangerRing collection).
  */
 export const LANDMARK_DANGER_RING_MODEL = 'assets/scene/Models/PlanetProps/dangerRing.glb'
 
-/**
- * Meters the ring's plane sits above where the zone's edge meets the planet. The flat ring crosses the curved surface
- * at an angle, so its inner edge would dip under the ground without this.
- */
-export const LANDMARK_DANGER_RING_LIFT_METERS = 1
+/** Meters the ring sits above a perfectly round planet, so the terrain's small bumps do not cover it. */
+export const LANDMARK_DANGER_RING_LIFT_METERS = 0.3
 
 export const PLANET_PROPS: Record<PlanetPropKind, PlanetPropConfig> = {
   cornField: {
