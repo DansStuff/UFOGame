@@ -13,7 +13,7 @@ import { handleExtraPlayersRequest, handleForceGoldenRequest } from '../admin'
 import { cowProbeSamplesFor, cowTypeAt } from '../abduction/models'
 import { awardSamplesToCrew, recordCowFound, recordProbe } from '../samples'
 import {
-  applyAbductableSampleTaken,
+  applyAbductableProbeTaken,
   applyRoundEnded,
   applyRoundReset,
   applyRoundStarted,
@@ -72,7 +72,7 @@ function applyTransition(from: GamePhase, to: GamePhase, event: GameEvent): void
 
   if (event.type === 'PROBE') {
     notifyProbed(Date.now())
-    const remaining = applyAbductableSampleTaken()
+    const remaining = applyAbductableProbeTaken()
     const probed = getGameState()
     awardSamplesToCrew(cowProbeSamplesFor(probed.abductableModel, probed.abductableGolden))
     if (remaining > 0) return
@@ -88,7 +88,7 @@ export function processEvent(event: GameEvent): boolean {
   // A stale click names a cow that has already been replaced, or one with nothing left to extract.
   if (event.type === 'PROBE') {
     const state = getGameState()
-    if (state.abductableId !== event.abductableId || state.abductableSamples <= 0) {
+    if (state.abductableId !== event.abductableId || state.abductableProbesLeft <= 0) {
       console.log(`[STATE] Ignored ${event.type} in ${currentState}`)
       return false
     }

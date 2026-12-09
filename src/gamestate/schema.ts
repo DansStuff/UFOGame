@@ -30,10 +30,10 @@ export const GameState = engine.defineComponent('game:State', {
    */
   abductableOnShip: Schemas.Boolean,
   /**
-   * Samples left on the current abductable.
-   * Clients copy this onto the Abductable component. A new placement sets it from that target.
+   * Probes left on the current abductable; each takes `cowProbeSamplesFor` samples. Clients copy this onto the
+   * Abductable component. A new placement sets it to `abductableProbes`.
    */
-  abductableSamples: Schemas.Int,
+  abductableProbesLeft: Schemas.Int,
   /**
    * Probes the current abductable started with (it depends on the crew when it spawned), for the samples-left bar.
    * Set with each new id.
@@ -82,7 +82,7 @@ export type GameStateSnapshot = {
   abductableDirection: AbductableDirectionSnapshot
   abductableId: number
   abductableOnShip: boolean
-  abductableSamples: number
+  abductableProbesLeft: number
   abductableProbes: number
   abductableModel: number
   abductableGolden: boolean

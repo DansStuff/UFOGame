@@ -37,7 +37,7 @@ export function defaultGameState(): GameStateSnapshot {
     abductableDirection: { x: 0, y: 0, z: 0 },
     abductableId: 0,
     abductableOnShip: false,
-    abductableSamples: 0,
+    abductableProbesLeft: 0,
     abductableProbes: 0,
     abductableModel: 0,
     abductableGolden: false
@@ -70,7 +70,7 @@ function readSnapshot(): GameStateSnapshot {
     abductableDirection: copyDirection(state.abductableDirection),
     abductableId: state.abductableId,
     abductableOnShip: state.abductableOnShip,
-    abductableSamples: state.abductableSamples,
+    abductableProbesLeft: state.abductableProbesLeft,
     abductableProbes: state.abductableProbes,
     abductableModel: state.abductableModel,
     abductableGolden: state.abductableGolden
@@ -183,21 +183,21 @@ export function applyAbductablePlacement(
   state.abductableDirection.y = direction.y
   state.abductableDirection.z = direction.z
   state.abductableOnShip = false
-  state.abductableSamples = Math.max(0, Math.floor(probes))
-  state.abductableProbes = state.abductableSamples
+  state.abductableProbesLeft = Math.max(0, Math.floor(probes))
+  state.abductableProbes = state.abductableProbesLeft
   state.abductableModel = model
   state.abductableGolden = golden
 }
 
 /**
- * Server-only. Takes one sample from the current abductable (the crew's totals are in `samples/`).
- * Returns how many that abductable has left. Zero means it should be replaced.
+ * Server-only. Takes one probe from the current abductable (the samples it gives the crew are in `samples/`).
+ * Returns how many probes that abductable has left. Zero means it should be replaced.
  */
-export function applyAbductableSampleTaken(): number {
+export function applyAbductableProbeTaken(): number {
   const state = GameState.getMutable(stateEntityOrThrow())
-  if (state.abductableSamples <= 0) return 0
-  state.abductableSamples -= 1
-  return state.abductableSamples
+  if (state.abductableProbesLeft <= 0) return 0
+  state.abductableProbesLeft -= 1
+  return state.abductableProbesLeft
 }
 
 /** Server-only. Updates the planet-space placement without changing the spawn id. */

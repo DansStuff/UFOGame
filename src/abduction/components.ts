@@ -3,12 +3,12 @@ import { type CowType } from './constants'
 import { cowTypeAt } from './models'
 
 /**
- * The cow. `samples` is how many probes it has left (each gives the crew `cowTypeSamplesPerProbe` samples).
+ * The cow. `probesLeft` is how many probes it has left (each gives the crew `cowProbeSamplesFor` samples).
  * `model` is its COW_TYPES index (the mini cow shares the cow's GLB, so the file cannot tell them apart).
  */
 export const Abductable = engine.defineComponent('abductable:Target', {
   id: Schemas.Int,
-  samples: Schemas.Int,
+  probesLeft: Schemas.Int,
   model: Schemas.Int,
   golden: Schemas.Boolean
 })

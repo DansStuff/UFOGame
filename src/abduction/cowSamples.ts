@@ -13,5 +13,5 @@ export function getCowSamplesFraction(): number | null {
   // The cow's probe total depends on the crew when it spawned, so it comes from the server.
   const total = getGameState().abductableProbes
   if (total <= 0) return null
-  return Math.min(Math.max(Abductable.get(cow).samples / total, 0), 1)
+  return Math.min(Math.max(Abductable.get(cow).probesLeft / total, 0), 1)
 }

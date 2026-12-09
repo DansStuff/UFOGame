@@ -28,7 +28,7 @@ function spawnAbductable(
   planet: Entity,
   direction: AbductableDirectionSnapshot,
   id: number,
-  samples: number,
+  probesLeft: number,
   modelIndex: number,
   golden: boolean
 ): void {
@@ -36,7 +36,7 @@ function spawnAbductable(
 
   const outward = outwardDirection(direction)
   const entity = engine.addEntity()
-  Abductable.create(entity, { id, samples, model: modelIndex, golden })
+  Abductable.create(entity, { id, probesLeft, model: modelIndex, golden })
   Transform.create(entity, {
     parent: planet,
     // Local to the planet entity, so the scene position is that entity's position plus this offset.
@@ -81,11 +81,11 @@ function spawnAbductable(
 }
 
 /**
- * True when a replaced cow was riding the ship with its last sample: the server took that sample and
+ * True when a replaced cow was riding the ship with its last probe left: the server took that probe and
  * placed the next cow in the same tick, so this client never sees the count reach zero.
  */
 function wasFullyProbed(cow: Entity, ship: Entity): boolean {
-  return Transform.get(cow).parent === ship && Abductable.get(cow).samples <= 1
+  return Transform.get(cow).parent === ship && Abductable.get(cow).probesLeft <= 1
 }
 
 function removeAbductables(): void {
@@ -123,7 +123,7 @@ export function AbductableSpawnSystem(dt: number): void {
       planet,
       state.abductableDirection,
       state.abductableId,
-      state.abductableSamples,
+      state.abductableProbesLeft,
       state.abductableModel,
       state.abductableGolden
     )
@@ -133,7 +133,7 @@ export function AbductableSpawnSystem(dt: number): void {
 
   const component = Abductable.getMutable(existing)
   component.id = state.abductableId
-  component.samples = state.abductableSamples
+  component.probesLeft = state.abductableProbesLeft
 
   const planet = findPlanet()
   if (planet === null) return
