@@ -85,7 +85,6 @@ import {
   CUTSCENE_POV_SWAY_DEGREES,
   CUTSCENE_PROBE_CART_END,
   CUTSCENE_PROBE_CART_MODEL,
-  CUTSCENE_PROBED_AFTER_ARRIVE_SECONDS,
   CUTSCENE_PROBED_SECONDS,
   CUTSCENE_ROCK_MAX_COUNT,
   CUTSCENE_ROCK_MAX_METERS,
@@ -115,11 +114,9 @@ export const CUTSCENE_TIMES = (() => {
   const aerialEnd = aerialStart + CUTSCENE_AERIAL_SECONDS
   const tableStart = aerialEnd + CUTSCENE_BETWEEN_SHOTS_SECONDS
   const povStart = tableStart + CUTSCENE_TABLE_SECONDS
-  const end = povStart + CUTSCENE_POV_SECONDS
+  const povEnd = povStart + CUTSCENE_POV_SECONDS
   const cowEnter = povStart + CUTSCENE_COW_ENTER_AFTER_SECONDS
   const glanceStart = povStart + CUTSCENE_GLANCE_AFTER_SECONDS
-  const cowArrive = cowEnter + CUTSCENE_COW_WALK_SECONDS
-  const probedStart = cowArrive + CUTSCENE_PROBED_AFTER_ARRIVE_SECONDS
   return {
     setup,
     aerialStart,
@@ -127,12 +124,13 @@ export const CUTSCENE_TIMES = (() => {
     tableStart,
     povStart,
     cowEnter,
-    cowArrive,
-    probedStart,
-    probedEnd: probedStart + CUTSCENE_PROBED_SECONDS,
+    cowArrive: cowEnter + CUTSCENE_COW_WALK_SECONDS,
     glanceStart,
     glanceEnd: glanceStart + CUTSCENE_GLANCE_SECONDS,
-    end
+    povEnd,
+    // The PROBED card holds on the black after the view from the table has faded out.
+    probedStart: povEnd,
+    end: povEnd + CUTSCENE_PROBED_SECONDS
   }
 })()
 
@@ -207,10 +205,10 @@ export function cutsceneBlackness(): number | null {
     )
     return 1 - shown
   }
-  if (t >= T.tableStart && t < T.end) {
+  if (t >= T.tableStart && t < T.povEnd) {
     const shown = Math.min(
       rampIn(t, T.tableStart, CUTSCENE_TABLE_FADE_IN_SECONDS),
-      rampOut(t, T.end, CUTSCENE_POV_FADE_OUT_SECONDS)
+      rampOut(t, T.povEnd, CUTSCENE_POV_FADE_OUT_SECONDS)
     )
     return 1 - shown
   }
@@ -248,7 +246,7 @@ function povCamera(t: number): CameraTransform {
 
 /** Seconds the PROBED card has been on screen, or null while it is not showing. */
 export function cutsceneProbedSeconds(): number | null {
-  if (!isCutscenePlaying() || clock < T.probedStart || clock >= T.probedEnd) return null
+  if (!isCutscenePlaying() || clock < T.probedStart || clock >= T.end) return null
   return clock - T.probedStart
 }
 

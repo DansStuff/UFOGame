@@ -49,17 +49,14 @@ export const CRASH_COUNTDOWN_FONT_SIZE = 140
 export const CRASH_COUNTDOWN_POP_SCALE = 0.4
 export const CRASH_COUNTDOWN_POP_SECONDS = 0.45
 /**
- * The PROBED card: big red serif letters with a dark outline across a dark band through the middle of the screen.
- * The letters land this much bigger (0.3 = 30%) and settle to size over `CUTSCENE_PROBED_POP_SECONDS`.
+ * The PROBED card: big red serif letters with a dark outline in the center of the black screen at the end of the
+ * cutscene. The letters land this much bigger (0.3 = 30%) and settle to size over `CUTSCENE_PROBED_POP_SECONDS`.
  */
 export const CUTSCENE_PROBED_TEXT = 'PROBED'
 export const CUTSCENE_PROBED_FONT_SIZE = 150
 export const CUTSCENE_PROBED_COLOR = Color4.create(0.78, 0.07, 0.06, 1)
 export const CUTSCENE_PROBED_OUTLINE = Color4.create(0.05, 0, 0, 1)
 export const CUTSCENE_PROBED_OUTLINE_PIXELS = 4
-export const CUTSCENE_PROBED_BAND_COLOR = Color4.create(0, 0, 0, 0.55)
-/** Band height, as a multiple of the font size. */
-export const CUTSCENE_PROBED_BAND_HEIGHT = 1.5
 export const CUTSCENE_PROBED_POP_SCALE = 0.3
 export const CUTSCENE_PROBED_POP_SECONDS = 0.12
 
@@ -87,10 +84,10 @@ export const CRASH_COUNTDOWN_TOP_PERCENT = 12
 //   8.3  cut to the player's view of the surgical lamps
 //   8.8    the scientist cow starts walking in from the corridor,  (arrives at 12.3)
 //          pushing the probe cart
-//  12.6    PROBED card and boom                                    (until 13.1)
 //   9.8    the view glances down from the lamps toward the cow     (until 10.8)
 //  13.3  fade to black                                             (until 14.1)
-//  14.1  black: players are moved back to the ship. The server has moved it by then.
+//  14.1  black: the PROBED card and its boom                       (until 14.6)
+//  14.6  players are moved back to the ship. The server has moved it by then.
 // The server keeps the ship still for CRASH_FADE_OUT_SECONDS + CRASH_CUTSCENE_SECONDS.
 
 /** Black after the fade-out, while players are moved to the bunker, before the aerial shot fades in. */
@@ -113,8 +110,7 @@ export const CUTSCENE_COW_WALK_SECONDS = 3.5
 /** Seconds into the view from the table when the view starts glancing down at the cow, and how long the glance takes. */
 export const CUTSCENE_GLANCE_AFTER_SECONDS = 1.5
 export const CUTSCENE_GLANCE_SECONDS = 1
-/** Seconds after the cow arrives with the probe that the PROBED card slams on screen with its boom, and how long it stays. */
-export const CUTSCENE_PROBED_AFTER_ARRIVE_SECONDS = 0.3
+/** Seconds the screen holds fully black after the view from the table fades out, the PROBED card and its boom on it. */
 export const CUTSCENE_PROBED_SECONDS = 0.5
 
 /** Seconds from the end of the fade-out to the end of the cutscene. The server holds the ship this long after the fade. */
@@ -123,7 +119,8 @@ export const CRASH_CUTSCENE_SECONDS =
   CUTSCENE_AERIAL_SECONDS +
   CUTSCENE_BETWEEN_SHOTS_SECONDS +
   CUTSCENE_TABLE_SECONDS +
-  CUTSCENE_POV_SECONDS
+  CUTSCENE_POV_SECONDS +
+  CUTSCENE_PROBED_SECONDS
 
 // MARK: Crash cutscene: the wreck and the aerial shot
 
