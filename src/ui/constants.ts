@@ -373,8 +373,11 @@ export const COW_SAMPLES_BAR_HEIGHT = 28
 export const COW_SAMPLES_BAR_BOTTOM_PERCENT = 9
 /** Hot magenta, like the probe circles' inner fill. */
 export const COW_SAMPLES_BAR_COLOR = Color4.create(0.9, 0.15, 0.55, 1)
-/** Title above the bar, outlined like the probe rewards so it reads over the 3D view. */
-export const COW_SAMPLES_TITLE = 'Samples remaining'
+/**
+ * Title above the bar: the cow's name (`CowType.name`), outlined like the probe rewards so it reads over the 3D view.
+ * A golden cow's name gets this prefix and turns POPUP_COLOR_GOLD.
+ */
+export const COW_SAMPLES_GOLDEN_PREFIX = 'Golden '
 export const COW_SAMPLES_TITLE_FONT_SIZE = 28
 export const COW_SAMPLES_TITLE_HEIGHT = 40
 export const COW_SAMPLES_TITLE_COLOR = Color4.create(1, 1, 1, 1)
