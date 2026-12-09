@@ -81,6 +81,22 @@ export const HUD_CREW_PADDING_X = 18
 export const HUD_CREW_FONT_SIZE = 24
 export const HUD_CREW_ICON_SIZE = 30
 
+/**
+ * The payout "+N" under the Redeem Samples button whenever this player's sample total goes up, from anyone's probe or
+ * the daily bonus. Increases within HUD_PAYOUT_MERGE_SECONDS of the last one add to the number shown and restart it,
+ * so a busy crew shows one climbing number. Pops in, holds, then fades over its last HUD_PAYOUT_FADE_FRACTION.
+ */
+export const HUD_PAYOUT_SECONDS = 1.4
+export const HUD_PAYOUT_MERGE_SECONDS = 0.6
+export const HUD_PAYOUT_FADE_FRACTION = 0.4
+export const HUD_PAYOUT_POP_FRACTION = 0.15
+export const HUD_PAYOUT_FONT_SIZE = 40
+export const HUD_PAYOUT_OUTLINE_PIXELS = 2
+/** Box the text is centered in, and its gap below the button, in virtual pixels. */
+export const HUD_PAYOUT_WIDTH = 220
+export const HUD_PAYOUT_HEIGHT = 60
+export const HUD_PAYOUT_GAP = 4
+
 // MARK: Redeem
 
 /**

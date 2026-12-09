@@ -8,7 +8,7 @@ import { engine, InputAction, TouchScreenControls } from '@dcl/sdk/ecs'
 import { isServer } from '@dcl/sdk/network'
 import { onIntroFinished } from '../camera/intro'
 import { isCutscenePlaying } from '../crash/cutsceneState'
-import { hudButtonsLayer } from './layers/hudButtons.layer'
+import { hudButtonsLayer, tickPayout } from './layers/hudButtons.layer'
 import { popupBackdropLayer } from './layers/popupBackdrop.layer'
 import { redeemLayer } from './layers/redeem.layer'
 import { settingsLayer } from './layers/settings.layer'
@@ -48,6 +48,7 @@ export function registerUiBehaviors(): void {
   engine.addSystem(function UiBehaviorSystem(dt: number) {
     tutorialLayer.tick(dt)
     popupBackdropLayer.tick(dt)
+    tickPayout()
     syncPopupCovers()
   })
 }
