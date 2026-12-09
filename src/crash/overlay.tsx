@@ -99,7 +99,7 @@ function Countdown(props: { secondsLeft: number; landmark: string }) {
       <UiEntity uiTransform={{ width: '100%', height: CRASH_WARNING_FONT_SIZE * 1.6, pointerFilter: 'none' }}>
         <OutlinedText
           id="crashWarning"
-          value={`TOO CLOSE TO ${name}! CRASH IN`}
+          value={`TOO CLOSE TO ${name}`}
           fontSize={CRASH_WARNING_FONT_SIZE}
           color={color}
           outline={CRASH_COUNTDOWN_OUTLINE}
@@ -114,6 +114,16 @@ function Countdown(props: { secondsLeft: number; landmark: string }) {
           color={color}
           outline={CRASH_COUNTDOWN_OUTLINE}
           outlinePixels={CRASH_COUNTDOWN_OUTLINE_PIXELS}
+        />
+      </UiEntity>
+      <UiEntity uiTransform={{ width: '100%', height: CRASH_WARNING_FONT_SIZE * 1.6, pointerFilter: 'none' }}>
+        <OutlinedText
+          id="crashTurnBack"
+          value="TURN BACK!"
+          fontSize={CRASH_WARNING_FONT_SIZE}
+          color={color}
+          outline={CRASH_COUNTDOWN_OUTLINE}
+          outlinePixels={CRASH_COUNTDOWN_OUTLINE_PIXELS / 2}
         />
       </UiEntity>
     </UiEntity>
