@@ -4,12 +4,13 @@
  */
 
 /**
- * Samples needed for each wearable reward tier, lowest first. A player earns about 10 samples per cow solo and about
- * 25 with a crew of 5 (tools/cow_rarity_sim), at about 8 cows per 10-minute session (design/gdd.md):
- * 50 is about 5 cows, in the first session; 300 is a few short daily sessions solo (about 30 cows), fewer with friends;
- * 1500 is for grinders (about 150 cows, ~3 weeks of daily play solo) or a steady group (about 60 cows at 5 players).
+ * Samples needed for each wearable reward tier, lowest first. A player earns about 12.8 samples per cow solo, about
+ * half that again for each extra player up to the 5-player luck cap (39.5 at 5), then about 0.3x solo per player
+ * (tools/cow_rarity_sim), at about 8 cows per 10-minute session (design/gdd.md):
+ * 60 is about 5 cows, in the first session; 400 is a few short daily sessions solo (about 31 cows), fewer with
+ * friends; 2000 is for grinders (about 156 cows, ~3 weeks of daily play solo) or a steady group (about 51 cows at 5).
  */
-export const SAMPLE_REWARD_TIERS = [50, 300, 1500]
+export const SAMPLE_REWARD_TIERS = [60, 400, 2000]
 
 /** Player Storage key holding a player's sample total (a JSON number). */
 export const SAMPLES_STORAGE_KEY = 'samples'
