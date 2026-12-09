@@ -12,24 +12,17 @@
  */
 export const SAMPLE_REWARD_TIERS = [60, 400, 2000]
 
-/** Player Storage key holding a player's sample total (a JSON number). */
-export const SAMPLES_STORAGE_KEY = 'samples'
-/** Player Storage key holding a player's successful probe count (a JSON number). */
-export const PROBES_STORAGE_KEY = 'probes'
 /**
- * Player Storage key holding the cows a player has found: a JSON object from COW_TYPES `id` to
- * `{ golden: boolean }`, true once they have found that kind golden. A kind not in it is not found yet.
+ * Player Storage key holding a player's whole save, one JSON object:
+ * - `samples`, `probes`: sample total and this player's own successful probes.
+ * - `cows`: the kinds found, COW_TYPES `id` -> `{ golden: boolean }`, true once found golden. A kind not in it is not
+ *   found yet.
+ * - `daily`: `{ day, streak }`, the UTC day number (days since 1970-01-01) of the last daily bonus claim and the
+ *   streak day it was; `day` is -1 before the first claim.
+ * - `tutorialSeen`: true once the player has finished the tutorial.
+ * A field that is missing or malformed reads as its starting value.
  */
-export const COWS_STORAGE_KEY = 'cows'
-
-/**
- * Player Storage key holding a player's daily bonus record: a JSON object `{ day, streak }`, the UTC day number
- * (days since 1970-01-01) of their last claim and the streak day it was. Absent until their first claim.
- */
-export const DAILY_STORAGE_KEY = 'daily'
-
-/** Player Storage key holding `true` once a player has finished the tutorial. Absent until then. */
-export const TUTORIAL_STORAGE_KEY = 'tutorial'
+export const SAVE_STORAGE_KEY = 'save'
 
 // MARK: Daily bonus
 
@@ -47,9 +40,9 @@ export const SAMPLES_ROSTER_POLL_SECONDS = 1
 /** How often the server saves changed totals. Storage writes are capped, so never per sample. */
 export const SAMPLES_FLUSH_SECONDS = 30
 /**
- * Most player saves loading at once. Each load is 4 Storage reads, and the server allows only 40 host calls in flight
+ * Most player saves loading at once. Each load is 1 Storage read, and the server allows only 40 host calls in flight
  * (Storage included); a crowd joining together would go past it, and the reads over it fail and wait for a retry.
- * 5 keeps loads to 20 calls, leaving room for saves and everything else.
+ * 5 keeps loads to 5 calls, leaving room for saves and everything else.
  */
 export const SAMPLES_MAX_CONCURRENT_LOADS = 5
 /** Wait before retrying a player whose save failed to load. */
