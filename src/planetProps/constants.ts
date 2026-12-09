@@ -84,7 +84,7 @@ export const LANDMARK_DANGER_RING_LIFT_METERS = 0.3
 
 export const PLANET_PROPS: Record<PlanetPropKind, PlanetPropConfig> = {
   cornField: {
-    count: 15,
+    count: 19,
     zoneRadiusDegrees: 4,
     // A field grows a new cob this long after giving one up.
     cooldownSeconds: 5,
