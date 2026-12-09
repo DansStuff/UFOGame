@@ -23,6 +23,7 @@ import { rotationWithUp } from '../sphere/geometry'
 import { placeOnPlanet, placeOnShip, resetClientCarry } from './placement'
 import { findNamed, findPlanet } from './sceneLookup'
 import { isCowDeparting, startDeparture } from './departure'
+import { isShipGrounded } from '../crash/state'
 
 function spawnAbductable(
   planet: Entity,
@@ -83,8 +84,10 @@ function spawnAbductable(
 /**
  * True when a replaced cow was riding the ship with its last probe left: the server took that probe and
  * placed the next cow in the same tick, so this client never sees the count reach zero.
+ * A cow replaced while the ship is grounded was lost in a crash, not probed, whatever it had left.
  */
 function wasFullyProbed(cow: Entity, ship: Entity): boolean {
+  if (isShipGrounded()) return false
   return Transform.get(cow).parent === ship && Abductable.get(cow).probesLeft <= 1
 }
 

@@ -3,7 +3,8 @@
  * every screen; leaving the zone cancels it. At zero the ship crashes: every screen fades to
  * black, the ship is held still, and it is moved (by turning the planet) back to its spawn
  * point, the same spot and heading every time (`ship/spawn.ts`), and any cargo on the deck is cleared off.
- * The cow stays where it is. Then
+ * A cow riding the ship is lost: a new one spawns the way it always does (`replaceAbductable`). A cow on the
+ * planet stays where it is. Then
  * the screens fade back in.
  *
  * The server runs the timeline and writes the phase to the synced `CrashState` (`state.ts`).
@@ -18,6 +19,7 @@ import { findNamed, findPlanet } from '../abduction/sceneLookup'
 import { getGameState } from '../gamestate'
 import type { PlanetPropKind } from '../planetProps/constants'
 import { landmarks } from '../planetProps/landmarks'
+import { replaceAbductable } from '../abduction/lift'
 import { clearCargo } from '../cargo'
 import { moveShipToSpawn } from '../ship/spawn'
 import { shipPlanetDirection } from '../surfaceZones/geometry'
@@ -83,9 +85,14 @@ function CrashServerSystem(): void {
   if (phase === 'crash') {
     moveShipToSpawn()
     clearCargo()
+    const cowLost = getGameState().abductableOnShip
+    // After the move, so the new cow is placed clear of the spawn point the ship now sits on.
+    if (cowLost) replaceAbductable()
     phaseEndsAt = now + CRASH_LANDING_SETTLE_SECONDS * 1000
     writeCrashState({ phase: 'landing' })
-    console.log('[SERVER] Crash: ship moved back to its spawn point, deck cleared')
+    console.log(
+      `[SERVER] Crash: ship moved back to its spawn point, deck cleared${cowLost ? ', carried cow lost and replaced' : ''}`
+    )
     return
   }
 
