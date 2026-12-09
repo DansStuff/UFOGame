@@ -525,7 +525,10 @@ function updateCow(t: number): void {
   if (walking === cowWalking) return
   cowWalking = walking
   if (walking) Animator.playSingleAnimation(cow, 'Walk', true)
-  else Animator.stopAllAnimations(cow, false)
+  else {
+    Animator.stopAllAnimations(cow, false)
+    playSfx('cutsceneMoo')
+  }
 }
 
 function finish(): void {

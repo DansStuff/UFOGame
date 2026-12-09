@@ -18,6 +18,7 @@ export type SfxName =
   | 'crashBeep'
   | 'crash'
   | 'probed'
+  | 'cutsceneMoo'
 
 export type SfxClip = {
   src: string
@@ -50,7 +51,9 @@ export const SFX_CLIPS: Record<SfxName, SfxClip> = {
   crashBeep: { src: 'assets/scene/Sounds/crash_beep.ogg', volume: 0.5, pitchSpread: 0 },
   crash: { src: 'assets/scene/Sounds/crash.ogg', volume: 1, pitchSpread: 0 },
   // The PROBED card in the crash cutscene: one huge overdriven bass boom. Synthesized by tools/synth_probed.py.
-  probed: { src: 'assets/scene/Sounds/probed.ogg', volume: 0.9, pitchSpread: 0 }
+  probed: { src: 'assets/scene/Sounds/probed.ogg', volume: 0.9, pitchSpread: 0 },
+  // The scientist cow reaches the foot of the table in the crash cutscene. The abductable cow's unpitched moo.
+  cutsceneMoo: { src: 'assets/scene/Sounds/cow_moo_3.mp3', volume: 1, pitchSpread: 0 }
 }
 
 /** Speakers per clip, used round-robin so quick repeats overlap instead of cutting each other off. */
