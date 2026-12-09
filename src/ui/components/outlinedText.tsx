@@ -26,6 +26,7 @@ export function OutlinedText(props: {
   color: Color4
   outline: Color4
   outlinePixels: number
+  font?: 'serif' | 'sans-serif' | 'monospace'
 }) {
   const layer = (key: string, dx: number, dy: number, color: Color4) => (
     <UiEntity
@@ -37,7 +38,7 @@ export function OutlinedText(props: {
         height: '100%',
         pointerFilter: 'none'
       }}
-      uiText={{ value: props.value, fontSize: props.fontSize, color, textAlign: 'middle-center' }}
+      uiText={{ value: props.value, fontSize: props.fontSize, color, textAlign: 'middle-center', font: props.font }}
     />
   )
   return (

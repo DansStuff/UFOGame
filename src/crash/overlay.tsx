@@ -23,9 +23,18 @@ import {
   CRASH_FADE_OUT_SECONDS,
   CRASH_LANDMARKS,
   CRASH_RENDERER_Z_INDEX,
-  CRASH_WARNING_FONT_SIZE
+  CRASH_WARNING_FONT_SIZE,
+  CUTSCENE_PROBED_BAND_COLOR,
+  CUTSCENE_PROBED_BAND_HEIGHT,
+  CUTSCENE_PROBED_COLOR,
+  CUTSCENE_PROBED_FONT_SIZE,
+  CUTSCENE_PROBED_OUTLINE,
+  CUTSCENE_PROBED_OUTLINE_PIXELS,
+  CUTSCENE_PROBED_POP_SCALE,
+  CUTSCENE_PROBED_POP_SECONDS,
+  CUTSCENE_PROBED_TEXT
 } from './constants'
-import { cutsceneBlackness } from './cutscene'
+import { cutsceneBlackness, cutsceneProbedSeconds } from './cutscene'
 import { getCrashState, isShipGrounded, type CrashPhase } from './state'
 import type { PlanetPropKind } from '../planetProps/constants'
 
@@ -104,8 +113,42 @@ function Countdown(props: { secondsLeft: number; landmark: string }) {
   )
 }
 
+/** The PROBED card: a dark band across the middle of the screen, the word slamming down onto it. */
+function Probed(props: { seconds: number }) {
+  const pop = 1 + CUTSCENE_PROBED_POP_SCALE * (1 - easeOutCubic(props.seconds / CUTSCENE_PROBED_POP_SECONDS))
+  const bandHeight = CUTSCENE_PROBED_FONT_SIZE * CUTSCENE_PROBED_BAND_HEIGHT
+  return (
+    <UiEntity
+      uiTransform={{
+        positionType: 'absolute',
+        position: { left: 0, top: 0 },
+        width: '100%',
+        height: '100%',
+        justifyContent: 'center',
+        pointerFilter: 'none'
+      }}
+    >
+      <UiEntity
+        uiTransform={{ width: '100%', height: bandHeight, pointerFilter: 'none' }}
+        uiBackground={{ color: CUTSCENE_PROBED_BAND_COLOR }}
+      >
+        <OutlinedText
+          id="crashProbed"
+          value={CUTSCENE_PROBED_TEXT}
+          fontSize={Math.round(CUTSCENE_PROBED_FONT_SIZE * pop)}
+          color={CUTSCENE_PROBED_COLOR}
+          outline={CUTSCENE_PROBED_OUTLINE}
+          outlinePixels={CUTSCENE_PROBED_OUTLINE_PIXELS}
+          font="serif"
+        />
+      </UiEntity>
+    </UiEntity>
+  )
+}
+
 function CrashOverlay() {
   const state = getCrashState()
+  const probedSeconds = cutsceneProbedSeconds()
   return (
     <UiEntity
       uiTransform={{
@@ -132,6 +175,7 @@ function CrashOverlay() {
           uiBackground={{ color: Color4.create(0, 0, 0, blackness) }}
         />
       ) : null}
+      {probedSeconds !== null ? <Probed seconds={probedSeconds} /> : null}
     </UiEntity>
   )
 }

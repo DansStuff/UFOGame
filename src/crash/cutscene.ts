@@ -40,6 +40,7 @@ import { setCameraOverride } from '../camera'
 import { CameraTransform, DEG_TO_RAD, lerp, lookAtTransform, orbitTransform, smoothstep } from '../camera/rig'
 import { ALIEN_HEAD_MODEL_SRC, ALIEN_HEAD_OFFSET, ALIEN_HEAD_SCALE } from '../cosmetics/constants'
 import { ACTIVITY_RECALL_HEIGHT_METERS } from '../player/constants'
+import { playSfx } from '../sfx'
 import { shownPropDirection } from '../planetProps'
 import { SHIP_CENTER_X, SHIP_CENTER_Z, SIMULATION_MAX_DELTA_SECONDS } from '../ship/constants'
 import { rotationWithUp, rotationWithUpFacing } from '../sphere/geometry'
@@ -84,6 +85,8 @@ import {
   CUTSCENE_POV_SWAY_DEGREES,
   CUTSCENE_PROBE_CART_END,
   CUTSCENE_PROBE_CART_MODEL,
+  CUTSCENE_PROBED_AFTER_ARRIVE_SECONDS,
+  CUTSCENE_PROBED_SECONDS,
   CUTSCENE_ROCK_MAX_COUNT,
   CUTSCENE_ROCK_MAX_METERS,
   CUTSCENE_ROCK_MIN_METERS,
@@ -115,6 +118,8 @@ export const CUTSCENE_TIMES = (() => {
   const end = povStart + CUTSCENE_POV_SECONDS
   const cowEnter = povStart + CUTSCENE_COW_ENTER_AFTER_SECONDS
   const glanceStart = povStart + CUTSCENE_GLANCE_AFTER_SECONDS
+  const cowArrive = cowEnter + CUTSCENE_COW_WALK_SECONDS
+  const probedStart = cowArrive + CUTSCENE_PROBED_AFTER_ARRIVE_SECONDS
   return {
     setup,
     aerialStart,
@@ -122,7 +127,9 @@ export const CUTSCENE_TIMES = (() => {
     tableStart,
     povStart,
     cowEnter,
-    cowArrive: cowEnter + CUTSCENE_COW_WALK_SECONDS,
+    cowArrive,
+    probedStart,
+    probedEnd: probedStart + CUTSCENE_PROBED_SECONDS,
     glanceStart,
     glanceEnd: glanceStart + CUTSCENE_GLANCE_SECONDS,
     end
@@ -140,6 +147,7 @@ let clock = 0
 let lastPhase: CrashPhase = 'none'
 let setupDone = false
 let cowWalking = false
+let probedPlayed = false
 let rescueCooldown = 0
 /** Where the player stood when the cutscene took them, scene-relative. */
 let returnSpot: Vector3 | null = null
@@ -236,6 +244,12 @@ function povCamera(t: number): CameraTransform {
   const eye = bunkerPoint(CUTSCENE_POV_EYE)
   const look = Vector3.create(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch))
   return lookAtTransform(eye, Vector3.add(eye, look))
+}
+
+/** Seconds the PROBED card has been on screen, or null while it is not showing. */
+export function cutsceneProbedSeconds(): number | null {
+  if (!isCutscenePlaying() || clock < T.probedStart || clock >= T.probedEnd) return null
+  return clock - T.probedStart
 }
 
 /** The cutscene's camera now, or null to leave the view to the game (before the fade-out ends, and after the end). */
@@ -461,6 +475,7 @@ function rescueFromBunker(dt: number): void {
 function start(): void {
   clock = 0
   setupDone = false
+  probedPlayed = false
   setCutscenePlaying(true)
 }
 
@@ -522,6 +537,10 @@ function CrashCutsceneSystem(rawDt: number): void {
   if (!setupDone && clock >= T.setup) setUp()
   updateCow(clock)
   movePatientOutOfShot(clock)
+  if (!probedPlayed && clock >= T.probedStart) {
+    probedPlayed = true
+    playSfx('probed')
+  }
   if (clock >= T.end) finish()
 }
 
@@ -538,6 +557,7 @@ export function setupCrashCutscene(): void {
   lastPhase = 'none'
   setupDone = false
   cowWalking = false
+  probedPlayed = false
   rescueCooldown = 0
   returnSpot = null
   shipScale = null

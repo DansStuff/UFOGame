@@ -17,6 +17,7 @@ export type SfxName =
   | 'shipSlowDown'
   | 'crashBeep'
   | 'crash'
+  | 'probed'
 
 export type SfxClip = {
   src: string
@@ -47,7 +48,9 @@ export const SFX_CLIPS: Record<SfxName, SfxClip> = {
   // Each second of the landmark crash countdown, and the crash at zero: the saucer dives for
   // CRASH_FADE_OUT_SECONDS, then hits as the screen goes black (src/crash/). Synthesized by tools/synth_crash.py.
   crashBeep: { src: 'assets/scene/Sounds/crash_beep.ogg', volume: 0.5, pitchSpread: 0 },
-  crash: { src: 'assets/scene/Sounds/crash.ogg', volume: 1, pitchSpread: 0 }
+  crash: { src: 'assets/scene/Sounds/crash.ogg', volume: 1, pitchSpread: 0 },
+  // The PROBED card in the crash cutscene: one huge overdriven bass boom. Synthesized by tools/synth_probed.py.
+  probed: { src: 'assets/scene/Sounds/probed.ogg', volume: 0.9, pitchSpread: 0 }
 }
 
 /** Speakers per clip, used round-robin so quick repeats overlap instead of cutting each other off. */
