@@ -142,7 +142,6 @@
       </div>
       <div class="field-group">
         <div class="field"><label for="probesBase">Probes base</label><input type="text" id="probesBase" inputmode="decimal"></div>
-        <div class="field"><label for="probesExponent">Probes exponent</label><input type="text" id="probesExponent" inputmode="decimal"></div>
         <div class="field"><label for="probesPerPlayer">Probes per player</label><input type="text" id="probesPerPlayer" inputmode="decimal"></div>
         <div class="field"><label for="perProbeBase">Samples/probe base</label><input type="text" id="perProbeBase" inputmode="decimal"></div>
         <div class="field"><label for="perProbeExponent">Samples/probe exponent</label><input type="text" id="perProbeExponent" inputmode="decimal"></div>
@@ -183,7 +182,7 @@
     <h2>How it works</h2>
     <p>Each row's <b>weight</b> is relative: at luck 1 a cow is that kind <code>weight / (sum of spawning weights)</code> of the time. A row whose Spawns box is off (a placeholder) never rolls, but its card still shows its "1 in N" as if it did.</p>
     <p><b>Rarity multiplier (luck) L</b> comes from the crew: 1 for a solo player, plus the luck per extra player for each other player, up to the max. It works like rolling L times and keeping the rarest cow, for any real L. A rare cow's chance goes up about L times, the commonest cow's goes down, nothing goes past 100%, and the rarer kinds always stay rarer. A golden cow takes the same luck: <code>1 - (1 - chance)^L</code>, so every player up to the cap raises it.</p>
-    <p>A cow r times rarer than the commonest takes <code>probes base x r^exponent</code> probes, rounded, plus the probes per player for each player in the scene when it spawns. Each probe gives every player <code>samples/probe base x r^exponent</code> samples, rounded and at least 1, times the golden samples multiplier on a golden cow.</p>
+    <p>Every cow takes the probes base plus the probes per player for each player in the scene when it spawns, whatever its kind. Each probe of a cow r times rarer than the commonest gives every player <code>samples/probe base x r^exponent</code> samples, rounded and at least 1, times the golden samples multiplier on a golden cow.</p>
     <p>"Cows to find all kinds" is the expected number of cows until every spawning kind has come up once (the coupon collector problem with unequal chances). "Every kind golden" is the same for the golden version of each kind. Hours multiply those counts by minutes per cow.</p>
   </section>
 </main>
@@ -282,10 +281,9 @@
   ];
   var COW_SAMPLE_SCALING = {
     probesBase: 5,
-    probesExponent: 0.25,
     probesPerPlayer: 1,
     perProbeBase: 1,
-    perProbeExponent: 0.4
+    perProbeExponent: 0.75
   };
   var COW_LUCK_PER_EXTRA_PLAYER = 0.5;
   var COW_LUCK_MAX = 3;
@@ -355,10 +353,8 @@
     if (row === void 0 || row.weight <= 0 || commonest <= 0) return 1;
     return Math.max(1, commonest / row.weight);
   }
-  function cowProbeCount(rows2, index, scaling, players) {
-    const rarity = cowRelativeRarity(rows2, index);
-    const base = Math.round(scaling.probesBase * Math.pow(rarity, scaling.probesExponent));
-    return Math.max(1, base + Math.round(scaling.probesPerPlayer * Math.max(1, players)));
+  function cowProbeCount(scaling, players) {
+    return Math.max(1, Math.round(scaling.probesBase + scaling.probesPerPlayer * Math.max(1, players)));
   }
   function cowSamplesPerProbe(rows2, index, scaling) {
     const rarity = cowRelativeRarity(rows2, index);
@@ -387,7 +383,6 @@
     goldenChance: { value: () => String(COW_GOLDEN_CHANCE), min: 0, max: 1 },
     goldenSamples: { value: () => String(COW_GOLDEN_SAMPLES_MULTIPLIER), min: 0, max: 1e6 },
     probesBase: { value: () => String(COW_SAMPLE_SCALING.probesBase), min: 0, max: 1e6 },
-    probesExponent: { value: () => String(COW_SAMPLE_SCALING.probesExponent), min: -10, max: 10 },
     probesPerPlayer: { value: () => String(COW_SAMPLE_SCALING.probesPerPlayer), min: 0, max: 1e6 },
     perProbeBase: { value: () => String(COW_SAMPLE_SCALING.perProbeBase), min: 0, max: 1e6 },
     perProbeExponent: { value: () => String(COW_SAMPLE_SCALING.perProbeExponent), min: -10, max: 10 },
@@ -426,7 +421,6 @@
       goldenSamples: values.goldenSamples,
       scaling: {
         probesBase: values.probesBase,
-        probesExponent: values.probesExponent,
         probesPerPlayer: values.probesPerPlayer,
         perProbeBase: values.perProbeBase,
         perProbeExponent: values.perProbeExponent
@@ -693,7 +687,7 @@
     }
     const result = last;
     const chances = cowChances(rows, settings.luck);
-    const probes = rows.map((_, i) => cowProbeCount(rows, i, settings.scaling, settings.players));
+    const probes = rows.map(() => cowProbeCount(settings.scaling, settings.players));
     const perProbe = rows.map((_, i) => cowProbeSamples(rows, i, settings.scaling, false, settings.goldenSamples));
     const goldenPerProbe = rows.map((_, i) => cowProbeSamples(rows, i, settings.scaling, true, settings.goldenSamples));
     const samplesPerCow = probes.map((p, i) => p * perProbe[i]);
@@ -733,7 +727,6 @@
       ...rows.map((row) => `//   ${row.id}: weight: ${row.weight},${row.placeholder ? " (placeholder)" : ""}`),
       "export const COW_SAMPLE_SCALING: CowSampleScaling = {",
       `  probesBase: ${settings.scaling.probesBase},`,
-      `  probesExponent: ${settings.scaling.probesExponent},`,
       `  probesPerPlayer: ${settings.scaling.probesPerPlayer},`,
       `  perProbeBase: ${settings.scaling.perProbeBase},`,
       `  perProbeExponent: ${settings.scaling.perProbeExponent}`,
@@ -752,7 +745,7 @@
       }
     );
   }
-  $("build-info").textContent = `Rolls with the scene's own code: COW_TYPES, constants and rarity.ts as of ${"commit 253c40f, built 2026-12-09 10:50 UTC"}. Edit any field to try other values; nothing here changes the project.`;
+  $("build-info").textContent = `Rolls with the scene's own code: COW_TYPES, constants and rarity.ts as of ${"commit c804690, built 2026-12-09 10:59 UTC"}. Edit any field to try other values; nothing here changes the project.`;
   resetFields();
   for (const id of Object.keys(settingFields)) $(id).addEventListener("input", () => update());
   $("roll").addEventListener("click", () => update(true));

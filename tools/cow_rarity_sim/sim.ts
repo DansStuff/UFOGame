@@ -69,7 +69,6 @@ const settingFields: Record<string, { value: () => string; min: number; max: num
   goldenChance: { value: () => String(COW_GOLDEN_CHANCE), min: 0, max: 1 },
   goldenSamples: { value: () => String(COW_GOLDEN_SAMPLES_MULTIPLIER), min: 0, max: 1e6 },
   probesBase: { value: () => String(COW_SAMPLE_SCALING.probesBase), min: 0, max: 1e6 },
-  probesExponent: { value: () => String(COW_SAMPLE_SCALING.probesExponent), min: -10, max: 10 },
   probesPerPlayer: { value: () => String(COW_SAMPLE_SCALING.probesPerPlayer), min: 0, max: 1e6 },
   perProbeBase: { value: () => String(COW_SAMPLE_SCALING.perProbeBase), min: 0, max: 1e6 },
   perProbeExponent: { value: () => String(COW_SAMPLE_SCALING.perProbeExponent), min: -10, max: 10 },
@@ -111,7 +110,6 @@ function readSettings(): Settings | null {
     goldenSamples: values.goldenSamples,
     scaling: {
       probesBase: values.probesBase,
-      probesExponent: values.probesExponent,
       probesPerPlayer: values.probesPerPlayer,
       perProbeBase: values.perProbeBase,
       perProbeExponent: values.perProbeExponent
@@ -448,7 +446,7 @@ function update(reroll = false): void {
   }
   const result = last
   const chances = cowChances(rows, settings.luck)
-  const probes = rows.map((_, i) => cowProbeCount(rows, i, settings.scaling, settings.players))
+  const probes = rows.map(() => cowProbeCount(settings.scaling, settings.players))
   const perProbe = rows.map((_, i) => cowProbeSamples(rows, i, settings.scaling, false, settings.goldenSamples))
   const goldenPerProbe = rows.map((_, i) => cowProbeSamples(rows, i, settings.scaling, true, settings.goldenSamples))
   const samplesPerCow = probes.map((p, i) => p * perProbe[i])
@@ -493,7 +491,6 @@ function copyAsTypeScript(): void {
     ...rows.map((row) => `//   ${row.id}: weight: ${row.weight},${row.placeholder ? ' (placeholder)' : ''}`),
     'export const COW_SAMPLE_SCALING: CowSampleScaling = {',
     `  probesBase: ${settings.scaling.probesBase},`,
-    `  probesExponent: ${settings.scaling.probesExponent},`,
     `  probesPerPlayer: ${settings.scaling.probesPerPlayer},`,
     `  perProbeBase: ${settings.scaling.perProbeBase},`,
     `  perProbeExponent: ${settings.scaling.perProbeExponent}`,
