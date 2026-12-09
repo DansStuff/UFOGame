@@ -13,7 +13,7 @@ Builds the crash cutscene models in mcp_models.blend (src/crash/cutscene.ts play
                  the door is in the +Z wall and a corridor runs on past it; a sealed holding cell for the
                  players' real avatars sits under the room's floor, out of every shot.
   BunkerProbe    collection: Bunker_ProbeCart, an alien probe on a narrow wheeled stand that the scientist cow
-                 wheels in beside it, a push bar resting on its shoulder. Exported on its own by export_models.py
+                 wheels in beside its head. Exported on its own by export_models.py
                  with its origin at the foot of its pole; shown in the .blend where the cow leaves it.
 
 The numbers the scene code needs (table top height, strap spots, lamp spots, cell center) are listed in
@@ -53,10 +53,10 @@ LAYOUT = {
     "strap_height": 0.3,
     # (x, y, z) of each surgical lamp's glowing face.
     "lamps": ((0.4, 2.6, -0.05), (-0.6, 2.75, 0.9)),
-    # (x, z) of the probe cart's pole where the cow leaves it, beside the foot of the table. Its push bar's pad
-    # then rests on the cow's shoulder, with the cow at CUTSCENE_COW_END. Decentraland negates a model's glTF X, so
-    # the game places it at x +0.75 (CUTSCENE_PROBE_CART_END).
-    "probe_cart": (-0.75, 1.3),
+    # (x, z) of the probe cart's pole where the cow leaves it, beside the foot of the table and the cow's head
+    # (CUTSCENE_COW_END). Decentraland negates a model's glTF X, so the game places it at x -0.75
+    # (CUTSCENE_PROBE_CART_END), on the left of the view from the table.
+    "probe_cart": (0.75, 1.3),
     # Plastic strip curtain in the doorway: the rail's underside, and the strips' plane (mid-wall).
     "strips_top": 3.14,
     "strips_z": 6.65,
@@ -604,13 +604,8 @@ def _probe_cart(coll):
     parts.append(box(coll, "_readout", (0, 1.3, -0.07), (0.2, 0.14, 0.04), "A51_SteelDark"))
     parts.append(box(coll, "_readoutGlow", (0, 1.3, -0.091), (0.17, 0.11, 0.004), "A51_NeonGreen"))
     # Cable from the readout looping down to the collar.
-    parts.append(tube(coll, "_cable", [(0.03, 1.24, -0.07), (0.1, 1.1, -0.1), (0.13, 0.9, -0.08),
-                                       (0.09, 0.72, -0.03), (0.03, 0.64, 0)], 0.01, "A51_TextBlack", segments=8))
-
-    # Push bar off the back (+Z) of the pole, out to a pad that rests on the cow's shoulder.
-    parts.append(tube(coll, "_pushBar", [(0, 1.1, 0), (0.05, 1.13, 0.35), (0.16, 1.2, 0.72), (0.24, 1.25, 0.94)],
-                      0.016, "Lube_Cap", segments=12))
-    parts.append(cylinder(coll, "_pad", (0.25, 1.25, 1.04), 0.04, 0.22, "A51_SteelDark", axis="z", segments=16))
+    parts.append(tube(coll, "_cable", [(-0.03, 1.24, -0.07), (-0.1, 1.1, -0.1), (-0.13, 0.9, -0.08),
+                                       (-0.09, 0.72, -0.03), (-0.03, 0.64, 0)], 0.01, "A51_TextBlack", segments=8))
 
     # The head: a little upturned saucer with a glowing dome, rim lights and a red beacon.
     parts.append(cylinder(coll, "_neck", (0, 1.63, 0), 0.04, 0.06, "A51_SteelDark", segments=24))
@@ -624,13 +619,13 @@ def _probe_cart(coll):
     parts.append(cylinder(coll, "_antenna", (0, 1.95, 0), 0.012, 0.06, "Lube_Cap", segments=12))
     parts.append(sphere(coll, "_beacon", (0, 1.99, 0), 0.024, "A51_NeonRed", segments=12, rings=6))
 
-    # Jointed arm out of the head toward the table, ending in the probe: a tapering chrome needle with
-    # glowing rings, its green tip aimed down at the patient.
-    elbow = (0.12, 1.76, -0.3)
-    parts.append(tube(coll, "_arm", [(0.03, 1.75, -0.08), elbow], 0.022, "Lube_Cap", segments=16))
+    # Jointed arm out of the head toward the table (-X, the cart standing at +X), ending in the probe: a tapering
+    # chrome needle with glowing rings, its green tip aimed down at the patient.
+    elbow = (-0.12, 1.76, -0.3)
+    parts.append(tube(coll, "_arm", [(-0.03, 1.75, -0.08), elbow], 0.022, "Lube_Cap", segments=16))
     parts.append(sphere(coll, "_elbow", elbow, 0.036, "A51_SteelDark", segments=16, rings=8))
-    parts.append(tube(coll, "_arm", [elbow, (0.2, 1.6, -0.46)], 0.02, "Lube_Cap", segments=16))
-    base, tip = Vector((0.19, 1.61, -0.45)), Vector((0.36, 1.38, -0.73))
+    parts.append(tube(coll, "_arm", [elbow, (-0.2, 1.6, -0.46)], 0.02, "Lube_Cap", segments=16))
+    base, tip = Vector((-0.19, 1.61, -0.45)), Vector((-0.36, 1.38, -0.73))
     along = lambda f: tuple(base + (tip - base) * f)
     parts.append(tube(coll, "_probeHousing", [along(0), along(0.2)], 0.045, "A51_SteelDark", segments=24))
     taper = [0.03, 0.022, 0.014, 0.008, 0.004]

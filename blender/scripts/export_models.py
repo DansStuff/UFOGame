@@ -47,7 +47,7 @@ TARGETS = {
     "Bunker/bunker.glb": {"collection": "Bunker"},
     # The probe cart the scientist cow wheels in; shown in the .blend beside the table (LAYOUT probe_cart), origin
     # at the foot of its pole
-    "Bunker/probe_cart.glb": {"collection": "BunkerProbe", "offset": (0.75, 1.3, 0)},
+    "Bunker/probe_cart.glb": {"collection": "BunkerProbe", "offset": (-0.75, 1.3, 0)},
     # The planet's scatter rock on its own (4.4 cm across, centered); the crash cutscene scales it up as rubble around the wreck
     "PlanetProps/rock.glb": {"objects": ["Planet_Rock"]},
 }
