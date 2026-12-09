@@ -6,7 +6,6 @@
  * The server only decides whether the cow is in the beam and where it lands: each client
  * moves it up to the ship and back down to the surface on its own (`placement.ts`).
  */
-import { engine, PlayerIdentityData } from '@dcl/sdk/ecs'
 import { Vector3 } from '@dcl/sdk/math'
 import { EntityNames } from '../../assets/scene/entity-names'
 import {
@@ -21,19 +20,11 @@ import { findNamed, findPlanet } from './sceneLookup'
 import { cowLuck, cowTypeProbes, pickCowTypeIndex, rollGolden } from './models'
 import { landmarkZones } from '../planetProps/landmarks'
 import { shipSpawnDirection } from '../ship/spawn'
+import { crewPlayerCount } from '../player/crew'
 import { clearArea, cosOfDegrees, isWithinCos, pickClearDirection } from '../sphere/geometry'
 import { shipPlanetDirection } from '../surfaceZones/geometry'
 
 const LIFT_MAX_COS = cosOfDegrees(ABDUCTABLE_LIFT_MAX_ANGLE_DEGREES)
-
-/** Players in the scene as the server sees them, by address (one player can briefly have two entities). */
-function playersInScene(): number {
-  const addresses = new Set<string>()
-  for (const [, identity] of engine.getEntitiesWith(PlayerIdentityData)) {
-    if (identity.address) addresses.add(identity.address.toLowerCase())
-  }
-  return addresses.size
-}
 
 /**
  * Drops the current cow and places a new one at a random spot on the surface, never in or near a landmark's danger zone or
@@ -49,9 +40,11 @@ export function replaceAbductable(): void {
     // Opposite the spawn point: the middle of the far tetrahedron edge, 54.7 degrees from every landmark.
     fallback: Vector3.scale(spawn, -1)
   })
-  const luck = cowLuck()
+  // The crew when the cow spawns sets its luck and probes; players joining later do not change this cow.
+  const players = crewPlayerCount()
+  const luck = cowLuck(players)
   const model = pickCowTypeIndex(luck)
-  applyAbductablePlacement(direction, cowTypeProbes(model), model, rollGolden(playersInScene(), luck))
+  applyAbductablePlacement(direction, cowTypeProbes(model, players), model, rollGolden(luck))
 }
 
 export function AbductableAngleSystem(): void {

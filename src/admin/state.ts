@@ -9,14 +9,16 @@ const ADMIN_STATE_SYNC_ID = 6
 
 export const AdminState = engine.defineComponent('admin:State', {
   /** Every new cow passes the golden roll, however many players are in the scene. */
-  forceGolden: Schemas.Boolean
+  forceGolden: Schemas.Boolean,
+  /** Pretend players added to the crew count (`crewPlayerCount` in player/crew.ts), for testing the rarity boost. */
+  extraPlayers: Schemas.Int
 })
 
 let stateEntity: Entity | null = null
 
 /** Server-only. */
 export function createAdminState(): void {
-  stateEntity = createServerSingleton(AdminState, { forceGolden: false }, ADMIN_STATE_SYNC_ID)
+  stateEntity = createServerSingleton(AdminState, { forceGolden: false, extraPlayers: 0 }, ADMIN_STATE_SYNC_ID)
 }
 
 export function resetAdminState(): void {
@@ -34,4 +36,17 @@ export function readForceGolden(): boolean {
 export function writeForceGolden(enabled: boolean): void {
   if (stateEntity === null) return
   AdminState.getMutable(stateEntity).forceGolden = enabled
+}
+
+/** The synced pretend player count; 0 until it has arrived. */
+export function readExtraPlayers(): number {
+  stateEntity = findSyncedSingleton(AdminState, stateEntity)
+  if (stateEntity === null) return 0
+  return AdminState.get(stateEntity).extraPlayers
+}
+
+/** Server-only. */
+export function writeExtraPlayers(count: number): void {
+  if (stateEntity === null) return
+  AdminState.getMutable(stateEntity).extraPlayers = count
 }

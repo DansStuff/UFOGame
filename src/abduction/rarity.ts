@@ -11,7 +11,7 @@
  * chances of every commoner row without and with it. For a rare cow that is about L times its base chance; chances
  * never pass 1 however high L goes, the rarer rows always stay rarer, and the common cow shrinks smoothly. L is a real
  * number: 1 is the base table, 2.5 is "two and a half rolls", and below 1 is bad luck. Golden takes the same luck:
- * 1 - (1 - base)^L, the chance that any of L golden rolls passes.
+ * 1 - (1 - base)^L, the chance that any of L golden rolls passes. The luck itself comes from the crew (`crewLuck`).
  */
 import type { CowSampleScaling, CowType } from './constants'
 
@@ -21,6 +21,15 @@ export type CowRarity = Pick<CowType, 'weight' | 'placeholder'>
 /** Whether a row can be picked: not a placeholder, and a positive weight. */
 export function cowSpawns(row: CowRarity): boolean {
   return row.placeholder !== true && row.weight > 0
+}
+
+/**
+ * The crew's luck: 1 for one player, plus `perExtraPlayer` for each player after the first, never above `max`
+ * (and never below 1).
+ */
+export function crewLuck(players: number, perExtraPlayer: number, max: number): number {
+  const luck = 1 + perExtraPlayer * Math.max(0, players - 1)
+  return Math.max(1, Math.min(max, luck))
 }
 
 /** A usable luck value: a positive finite number, else 1. */
@@ -83,12 +92,8 @@ export function cowOneIn(rows: readonly CowRarity[], index: number): number {
   return total / row.weight
 }
 
-/**
- * Chance a new cow is golden: never with fewer than `minPlayers` in the scene, else `base` at luck 1 and
- * 1 - (1 - base)^luck otherwise.
- */
-export function goldenChance(base: number, luck: number, playerCount: number, minPlayers: number): number {
-  if (playerCount < minPlayers) return 0
+/** Chance a new cow is golden: `base` at luck 1, 1 - (1 - base)^luck otherwise, so more luck always raises it. */
+export function goldenChance(base: number, luck: number): number {
   const chance = Math.min(1, Math.max(0, base))
   return 1 - Math.pow(1 - chance, normalizeLuck(luck))
 }
@@ -105,10 +110,20 @@ export function cowRelativeRarity(rows: readonly CowRarity[], index: number): nu
   return Math.max(1, commonest / row.weight)
 }
 
-/** Probes a row's cow takes before its last sample is gone: `probesBase` x rarity^`probesExponent`, at least 1. */
-export function cowProbeCount(rows: readonly CowRarity[], index: number, scaling: CowSampleScaling): number {
+/**
+ * Probes a row's cow takes before its last sample is gone, with `players` in the scene when it spawns:
+ * `probesBase` x rarity^`probesExponent`, rounded, plus `probesPerPlayer` for each player (at least one counted),
+ * and at least 1 in all.
+ */
+export function cowProbeCount(
+  rows: readonly CowRarity[],
+  index: number,
+  scaling: CowSampleScaling,
+  players: number
+): number {
   const rarity = cowRelativeRarity(rows, index)
-  return Math.max(1, Math.round(scaling.probesBase * Math.pow(rarity, scaling.probesExponent)))
+  const base = Math.round(scaling.probesBase * Math.pow(rarity, scaling.probesExponent))
+  return Math.max(1, base + Math.round(scaling.probesPerPlayer * Math.max(1, players)))
 }
 
 /** Samples each probe of a row's cow gives every player: `perProbeBase` x rarity^`perProbeExponent`, at least 1. */

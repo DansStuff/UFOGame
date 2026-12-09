@@ -38,6 +38,7 @@ export function defaultGameState(): GameStateSnapshot {
     abductableId: 0,
     abductableOnShip: false,
     abductableSamples: 0,
+    abductableProbes: 0,
     abductableModel: 0,
     abductableGolden: false
   }
@@ -70,6 +71,7 @@ function readSnapshot(): GameStateSnapshot {
     abductableId: state.abductableId,
     abductableOnShip: state.abductableOnShip,
     abductableSamples: state.abductableSamples,
+    abductableProbes: state.abductableProbes,
     abductableModel: state.abductableModel,
     abductableGolden: state.abductableGolden
   }
@@ -171,7 +173,7 @@ export function applyShipMotion(
  */
 export function applyAbductablePlacement(
   direction: AbductableDirectionSnapshot,
-  samples: number,
+  probes: number,
   model: number,
   golden: boolean
 ): void {
@@ -181,7 +183,8 @@ export function applyAbductablePlacement(
   state.abductableDirection.y = direction.y
   state.abductableDirection.z = direction.z
   state.abductableOnShip = false
-  state.abductableSamples = Math.max(0, Math.floor(samples))
+  state.abductableSamples = Math.max(0, Math.floor(probes))
+  state.abductableProbes = state.abductableSamples
   state.abductableModel = model
   state.abductableGolden = golden
 }

@@ -73,6 +73,14 @@ export const HUD_BUTTON_GAP = 12
 /** Inset of DUCK's TopRight zone from the screen's top and right edges, in virtual pixels (its preset). */
 export const HUD_ZONE_INSET = 8
 
+/**
+ * The crew label left of the top-right buttons: players in the crew and the rarity multiplier they give. As tall as
+ * the buttons; virtual pixels otherwise.
+ */
+export const HUD_CREW_PADDING_X = 18
+export const HUD_CREW_FONT_SIZE = 24
+export const HUD_CREW_ICON_SIZE = 30
+
 // MARK: Redeem
 
 /**
@@ -138,6 +146,9 @@ export const ADMIN_TITLE_FONT_SIZE = 22
 export const ADMIN_ROW_FONT_SIZE = 18
 export const ADMIN_ROW_HEIGHT = 52
 export const ADMIN_TOGGLE_HEIGHT = 32
+/** The minus and plus buttons of a count row, and their icons. */
+export const ADMIN_STEP_BUTTON_SIZE = 34
+export const ADMIN_STEP_ICON_SIZE = 18
 
 // MARK: Probe targets
 

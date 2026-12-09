@@ -102,18 +102,19 @@ function portraits(id: string): Pick<CowType, 'portrait' | 'portraitGolden'> {
  * know. The Cows tab lists them by rarity, not by this order.
  *
  * Weights follow design/gdd.md: four commons (the first four), three uncommons and one rare, which at luck 1 should
- * take a solo player around 60 cows (5-10 sessions). They add up to 100, so each weight reads as a percentage, but
- * nothing needs them to.
+ * take a solo player around 60 cows (5-10 sessions). The spawning rows add up to 120 and each divides it, so every
+ * card's "1 in N" is a whole number (1 in 3, 5, 6, 8, 12, 20, 24; the placeholder 1 in 61). Keep that when retuning:
+ * tools/cow_rarity_sim shows the exact values. Making the placeholder spawn changes the total, so retune them all then.
  */
 export const COW_TYPES: CowType[] = [
-  { ...COW, ...portraits('cow'), id: 'cow', name: 'Cow', weight: 33, src: 'assets/scene/Models/Abductable/cow.glb' },
+  { ...COW, ...portraits('cow'), id: 'cow', name: 'Cow', weight: 40, src: 'assets/scene/Models/Abductable/cow.glb' },
   // Blender collection Cow_Bow: the cow plus CowBow, a red bow skinned to the Head bone.
   {
     ...COW,
     ...portraits('bow'),
     id: 'bow',
     name: 'Cute Cow',
-    weight: 20,
+    weight: 24,
     src: 'assets/scene/Models/Abductable/cow_bow.glb'
   },
   // cow.glb at a quarter of the size. Its arrow keeps the cow's gap above its back.
@@ -122,7 +123,7 @@ export const COW_TYPES: CowType[] = [
     ...portraits('mini'),
     id: 'mini',
     name: 'Mini Cow',
-    weight: 16,
+    weight: 20,
     src: 'assets/scene/Models/Abductable/cow.glb',
     scale: COW.scale * MINI_COW_SIZE,
     originHeight: COW.originHeight * MINI_COW_SIZE,
@@ -134,7 +135,7 @@ export const COW_TYPES: CowType[] = [
     ...portraits('gentle'),
     id: 'gentle',
     name: 'Gentlecow',
-    weight: 13,
+    weight: 15,
     src: 'assets/scene/Models/Abductable/cow_gentle.glb'
   },
   // Blender collection Cow_Scientist: the crash cutscene's cow, in clean-room hood, mask and goggles.
@@ -143,7 +144,7 @@ export const COW_TYPES: CowType[] = [
     ...portraits('scientist'),
     id: 'scientist',
     name: 'Science Cow',
-    weight: 8,
+    weight: 10,
     src: 'assets/scene/Models/Abductable/cow_scientist.glb'
   },
   // Blender collection Cow_Cowboy (cow_variants.py): pinched brown hat and a red bandana.
@@ -152,7 +153,7 @@ export const COW_TYPES: CowType[] = [
     ...portraits('cowboy'),
     id: 'cowboy',
     name: 'Cowboy Cow',
-    weight: 5,
+    weight: 6,
     src: 'assets/scene/Models/Abductable/cow_cowboy.glb'
   },
   // Blender collection Cow_Tinfoil (cow_variants.py): a crumpled tinfoil hat.
@@ -161,7 +162,7 @@ export const COW_TYPES: CowType[] = [
     ...portraits('tinfoil'),
     id: 'tinfoil',
     name: 'Tinfoil Cow',
-    weight: 3.5,
+    weight: 5,
     src: 'assets/scene/Models/Abductable/cow_tinfoil.glb'
   },
   // The eighth cow, not designed yet. Give it its real id, name, model and portraits before it ships.
@@ -170,7 +171,7 @@ export const COW_TYPES: CowType[] = [
     ...portraits('cow'),
     id: 'placeholder',
     name: 'Placeholder Cow',
-    weight: 1.5,
+    weight: 2,
     src: 'assets/scene/Models/Abductable/cow.glb',
     placeholder: true
   }
@@ -180,10 +181,12 @@ export const COW_TYPES: CowType[] = [
 
 /** How a cow's probes and samples per probe grow with its rarity (`cowProbeCount`, `cowSamplesPerProbe`). */
 export type CowSampleScaling = {
-  /** Probes the commonest cow takes before its last sample is gone. */
+  /** Probes the commonest cow takes before its last sample is gone, before the per-player probes. */
   probesBase: number
   /** A cow r times rarer than the commonest takes `probesBase` x r^this probes, rounded. 0 gives every cow the same. */
   probesExponent: number
+  /** Probes added for each player in the scene when the cow spawns (at least one player counted). */
+  probesPerPlayer: number
   /** Samples each probe of the commonest cow gives every player in the scene. */
   perProbeBase: number
   /** A cow r times rarer than the commonest gives `perProbeBase` x r^this per probe, rounded. */
@@ -191,13 +194,14 @@ export type CowSampleScaling = {
 }
 
 /**
- * A cow's samples grow slower than its rarity (total about r^0.65), so a rare cow is a jackpot without making samples
- * mostly a matter of luck: a cow 20 times rarer takes about twice the probes and gives 3 samples per probe. With the
- * weights above the commons hold 10-13 samples, the uncommons 28-36 and the rare 66.
+ * A cow's samples grow slower than its rarity, so a rare cow is a jackpot without making samples mostly a matter of
+ * luck: a cow 20 times rarer has about twice the base probes and gives 3 samples per probe. A bigger crew gets more
+ * probes, one per player, so everyone has circles to hit.
  */
 export const COW_SAMPLE_SCALING: CowSampleScaling = {
-  probesBase: 10,
+  probesBase: 5,
   probesExponent: 0.25,
+  probesPerPlayer: 1,
   perProbeBase: 1,
   perProbeExponent: 0.4
 }
@@ -205,21 +209,21 @@ export const COW_SAMPLE_SCALING: CowSampleScaling = {
 // MARK: Luck
 
 /**
- * The luck multiplier on every new cow's kind and golden rolls (rarity.ts): 1 is the base table, 2 is like rolling
- * twice and keeping the rarer cow. `cowLuck` (models.ts) returns it; raise it there for the conditions that should
- * boost it, like the crew rarity boost in design/gdd.md.
+ * The crew rarity boost (design/gdd.md): the luck multiplier on every new cow's kind and golden rolls (rarity.ts),
+ * 1 for a solo player plus COW_LUCK_PER_EXTRA_PLAYER for each other player, up to COW_LUCK_MAX (3x at 5 players).
+ * Luck 2 is like rolling twice and keeping the rarer cow. `cowLuck` (models.ts) works it out from the crew.
  */
-export const COW_LUCK_BASE = 1
+export const COW_LUCK_PER_EXTRA_PLAYER = 0.5
+export const COW_LUCK_MAX = 3
 
 // MARK: Golden cows
 
 /**
- * After its kind is picked, a new cow is golden on a second roll: COW_GOLDEN_CHANCE at luck 1, 1 - (1 - chance)^luck
- * otherwise, while at least COW_GOLDEN_MIN_PLAYERS players are in the scene, and never with fewer. A golden cow is the
- * same model wearing COW_GOLDEN_MATERIAL, and finding one sets the golden flag on that kind in each player's record.
+ * After its kind is picked, a new cow is golden on a second roll: COW_GOLDEN_CHANCE at luck 1 (a solo player),
+ * 1 - (1 - chance)^luck with a crew, so every extra player up to the luck cap raises it. A golden cow is the same model
+ * wearing COW_GOLDEN_MATERIAL, and finding one sets the golden flag on that kind in each player's record.
  */
 export const COW_GOLDEN_CHANCE = 0.25
-export const COW_GOLDEN_MIN_PLAYERS = 2
 
 /**
  * A golden cow's whole-model material (GltfNodeModifiers). The texture is the palette with every swatch on a gold

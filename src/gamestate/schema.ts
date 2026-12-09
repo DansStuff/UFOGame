@@ -35,6 +35,11 @@ export const GameState = engine.defineComponent('game:State', {
    */
   abductableSamples: Schemas.Int,
   /**
+   * Probes the current abductable started with (it depends on the crew when it spawned), for the samples-left bar.
+   * Set with each new id.
+   */
+  abductableProbes: Schemas.Int,
+  /**
    * Index into COW_TYPES of the current abductable, set with each new id. Next to the id so a client never
    * sees a new id with the previous model.
    */
@@ -78,6 +83,7 @@ export type GameStateSnapshot = {
   abductableId: number
   abductableOnShip: boolean
   abductableSamples: number
+  abductableProbes: number
   abductableModel: number
   abductableGolden: boolean
 }

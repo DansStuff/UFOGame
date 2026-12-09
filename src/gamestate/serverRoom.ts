@@ -14,6 +14,8 @@ export type ServerInboxHandlers = {
   onDebugCrash: (playerAddress: string) => void
   /** `playerAddress` is the transport-reported sender, so it can be trusted for the admin check. */
   onAdminForceGolden: (playerAddress: string, enabled: boolean) => void
+  /** Like `onAdminForceGolden`: `playerAddress` is the transport-reported sender. */
+  onAdminExtraPlayers: (playerAddress: string, count: number) => void
 }
 
 export function notifyRoundStart(startedAt: number, to?: string): void {
@@ -118,5 +120,10 @@ export function setupServerInbox(handlers: ServerInboxHandlers): void {
   room.onMessage('requestAdminForceGolden', (data, context) => {
     if (!context) return
     handlers.onAdminForceGolden(context.from, data.enabled === true)
+  })
+
+  room.onMessage('requestAdminExtraPlayers', (data, context) => {
+    if (!context) return
+    handlers.onAdminExtraPlayers(context.from, Number(data.count) || 0)
   })
 }

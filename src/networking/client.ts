@@ -61,6 +61,12 @@ export function requestAdminForceGolden(enabled: boolean): void {
   room.send('requestAdminForceGolden', { requestedAt: Date.now(), enabled })
 }
 
+/** Admin: asks the server to pretend `count` extra players are in the crew. The server ignores anyone not in ADMIN_ADDRESSES. */
+export function requestAdminExtraPlayers(count: number): void {
+  if (isServer() || !room.isReady()) return
+  room.send('requestAdminExtraPlayers', { requestedAt: Date.now(), count })
+}
+
 /**
  * Tells the server this client had input during the last heartbeat window.
  * Returns false when the room cannot take the message yet, so the caller can retry.

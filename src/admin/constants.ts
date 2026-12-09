@@ -8,3 +8,6 @@
  * against it before acting.
  */
 export const ADMIN_ADDRESSES: string[] = ['0x327f74101f930c76653fd11ac7c8ba3c8694678f']
+
+/** Most pretend players an admin can add to the crew count. */
+export const ADMIN_MAX_EXTRA_PLAYERS = 10

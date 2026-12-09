@@ -6,8 +6,15 @@
  */
 import { isServer } from '@dcl/sdk/network'
 import { getPlayer } from '@dcl/sdk/src/players'
-import { ADMIN_ADDRESSES } from './constants'
-import { createAdminState, readForceGolden, resetAdminState, writeForceGolden } from './state'
+import { ADMIN_ADDRESSES, ADMIN_MAX_EXTRA_PLAYERS } from './constants'
+import {
+  createAdminState,
+  readExtraPlayers,
+  readForceGolden,
+  resetAdminState,
+  writeExtraPlayers,
+  writeForceGolden
+} from './state'
 
 export function isAdminAddress(address: string): boolean {
   return ADMIN_ADDRESSES.includes(address.toLowerCase())
@@ -32,6 +39,22 @@ export function handleForceGoldenRequest(from: string, enabled: boolean): void {
   }
   writeForceGolden(enabled)
   console.log(`[SERVER] Force golden cows ${enabled ? 'on' : 'off'} by admin ${from}`)
+}
+
+/** Pretend players an admin has added to the crew count. */
+export function getExtraPlayers(): number {
+  return readExtraPlayers()
+}
+
+/** Server-only. A request to set the pretend player count, from `from` as the transport reports it. */
+export function handleExtraPlayersRequest(from: string, count: number): void {
+  if (!isAdminAddress(from)) {
+    console.log(`[SERVER] Rejected extra players request from non-admin ${from}`)
+    return
+  }
+  const clamped = Math.max(0, Math.min(ADMIN_MAX_EXTRA_PLAYERS, Math.round(count)))
+  writeExtraPlayers(clamped)
+  console.log(`[SERVER] Extra players set to ${clamped} by admin ${from}`)
 }
 
 export function setupAdmin(): void {
