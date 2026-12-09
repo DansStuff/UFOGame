@@ -5,6 +5,7 @@
  */
 import {
   COW_GOLDEN_CHANCE,
+  COW_GOLDEN_SAMPLES_MULTIPLIER,
   COW_LUCK_MAX,
   COW_LUCK_PER_EXTRA_PLAYER,
   COW_SAMPLE_SCALING,
@@ -15,7 +16,7 @@ import {
   cowChances,
   cowOneIn,
   cowProbeCount,
-  cowSamplesPerProbe,
+  cowProbeSamples,
   cowSpawns,
   crewLuck,
   goldenChance,
@@ -35,6 +36,7 @@ type Settings = {
   /** From the three above, through the project's `crewLuck`. */
   luck: number
   goldenChance: number
+  goldenSamples: number
   scaling: CowSampleScaling
   minutesPerCow: number
 }
@@ -65,6 +67,7 @@ const settingFields: Record<string, { value: () => string; min: number; max: num
   luckPerPlayer: { value: () => String(COW_LUCK_PER_EXTRA_PLAYER), min: 0, max: 1e6 },
   luckMax: { value: () => String(COW_LUCK_MAX), min: 1, max: 1e6 },
   goldenChance: { value: () => String(COW_GOLDEN_CHANCE), min: 0, max: 1 },
+  goldenSamples: { value: () => String(COW_GOLDEN_SAMPLES_MULTIPLIER), min: 0, max: 1e6 },
   probesBase: { value: () => String(COW_SAMPLE_SCALING.probesBase), min: 0, max: 1e6 },
   probesExponent: { value: () => String(COW_SAMPLE_SCALING.probesExponent), min: -10, max: 10 },
   probesPerPlayer: { value: () => String(COW_SAMPLE_SCALING.probesPerPlayer), min: 0, max: 1e6 },
@@ -105,6 +108,7 @@ function readSettings(): Settings | null {
     luckMax: values.luckMax,
     luck: crewLuck(values.players, values.luckPerPlayer, values.luckMax),
     goldenChance: values.goldenChance,
+    goldenSamples: values.goldenSamples,
     scaling: {
       probesBase: values.probesBase,
       probesExponent: values.probesExponent,
@@ -204,7 +208,7 @@ function buildCowTable(): void {
   table.innerHTML = `
     <thead><tr>
       <th>Cow</th><th>Weight</th><th>Spawns</th><th>Card<br>(luck 1)</th><th>Chance<br>at luck</th>
-      <th>Probes</th><th>Samples<br>per probe</th><th>Samples<br>per cow</th>
+      <th>Probes</th><th>Samples<br>per probe</th><th>Samples<br>per cow</th><th>Golden<br>per probe</th><th>Golden<br>per cow</th>
       <th>Rolled</th><th>Rolled %</th><th>Golden<br>rolled</th>
     </tr></thead>
     <tbody>${rows
@@ -214,12 +218,12 @@ function buildCowTable(): void {
           <td><input type="text" inputmode="decimal" data-weight="${i}" value="${row.weight}" aria-label="${escapeHtml(row.name)} weight"></td>
           <td><input type="checkbox" data-spawns="${i}" ${row.placeholder ? '' : 'checked'} aria-label="${escapeHtml(row.name)} spawns"></td>
           <td data-col="oneIn"></td><td data-col="chance"></td><td data-col="probes"></td><td data-col="perProbe"></td>
-          <td data-col="samples"></td><td data-col="rolled"></td><td data-col="rolledPct"></td><td data-col="golden"></td>
+          <td data-col="samples"></td><td data-col="goldenPerProbe"></td><td data-col="goldenSamples"></td><td data-col="rolled"></td><td data-col="rolledPct"></td><td data-col="golden"></td>
         </tr>`
       )
       .join('')}</tbody>
     <tfoot><tr><td>Total</td><td data-col="weightTotal"></td><td></td><td></td><td></td><td></td><td></td>
-      <td data-col="samplesAvg"></td><td data-col="rolledTotal"></td><td></td><td data-col="goldenTotal"></td></tr></tfoot>`
+      <td data-col="samplesAvg"></td><td></td><td></td><td data-col="rolledTotal"></td><td></td><td data-col="goldenTotal"></td></tr></tfoot>`
   for (const input of table.querySelectorAll<HTMLInputElement>('input[data-weight]')) {
     input.addEventListener('input', () => update())
   }
@@ -388,18 +392,32 @@ function tile(label: string, value: string, note: string): string {
   return `<div class="tile"><div class="label">${label}</div><div class="value">${value}</div><div class="note">${note}</div></div>`
 }
 
-function drawTiles(settings: Settings, result: Result, chances: number[], samplesPerCow: number[]): void {
-  const rolledSamples = result.counts.reduce((sum, n, i) => sum + n * samplesPerCow[i], 0)
-  const expectedPerCow = chances.reduce((sum, c, i) => sum + c * samplesPerCow[i], 0)
+/** Expected samples per cow for each player, golden cows' share included. */
+function expectedSamplesPerCow(chances: number[], samplesPerCow: number[], goldenPerCow: number[], goldChance: number): number {
+  return chances.reduce((sum, c, i) => sum + c * ((1 - goldChance) * samplesPerCow[i] + goldChance * goldenPerCow[i]), 0)
+}
+
+function drawTiles(
+  settings: Settings,
+  result: Result,
+  chances: number[],
+  samplesPerCow: number[],
+  goldenPerCow: number[]
+): void {
+  const rolledSamples = result.counts.reduce(
+    (sum, n, i) => sum + (n - result.golden[i]) * samplesPerCow[i] + result.golden[i] * goldenPerCow[i],
+    0
+  )
   const goldenRolled = result.golden.reduce((a, b) => a + b, 0)
   const goldChance = goldenChance(settings.goldenChance, settings.luck)
+  const expectedPerCow = expectedSamplesPerCow(chances, samplesPerCow, goldenPerCow, goldChance)
   const allKinds = expectedToCollectAll(chances)
   const allGolden = expectedToCollectAll(chances.map((c) => c * goldChance))
   const rarest = chances.reduce((best, c, i) => (c > 0 && (best < 0 || c < chances[best]) ? i : best), -1)
   $('tiles').innerHTML = [
     tile('Samples from these rolls', formatInt(rolledSamples), `each player, ${formatNumber(rolledSamples / Math.max(1, settings.rolls), 2)} per cow`),
     tile('Rarity multiplier', `x${formatNumber(settings.luck, 2)}`, `${playersText(settings.players)}, max x${formatNumber(settings.luckMax, 2)}`),
-    tile('Expected samples per cow', formatNumber(expectedPerCow, 2), `each player, ${playersText(settings.players)}`),
+    tile('Expected samples per cow', formatNumber(expectedPerCow, 2), `each player, ${playersText(settings.players)}, golden included`),
     tile('Golden cows rolled', formatInt(goldenRolled), `chance ${formatPercent(goldChance)} per cow`),
     tile(
       'Cows to find the rarest',
@@ -431,8 +449,11 @@ function update(reroll = false): void {
   const result = last
   const chances = cowChances(rows, settings.luck)
   const probes = rows.map((_, i) => cowProbeCount(rows, i, settings.scaling, settings.players))
-  const perProbe = rows.map((_, i) => cowSamplesPerProbe(rows, i, settings.scaling))
+  const perProbe = rows.map((_, i) => cowProbeSamples(rows, i, settings.scaling, false, settings.goldenSamples))
+  const goldenPerProbe = rows.map((_, i) => cowProbeSamples(rows, i, settings.scaling, true, settings.goldenSamples))
   const samplesPerCow = probes.map((p, i) => p * perProbe[i])
+  const goldenPerCow = probes.map((p, i) => p * goldenPerProbe[i])
+  const goldChance = goldenChance(settings.goldenChance, settings.luck)
 
   rows.forEach((row, i) => {
     const tr = document.querySelector(`tr[data-row="${i}"]`) as HTMLElement
@@ -442,6 +463,8 @@ function update(reroll = false): void {
     cell(i, 'probes').textContent = formatInt(probes[i])
     cell(i, 'perProbe').textContent = formatInt(perProbe[i])
     cell(i, 'samples').textContent = formatInt(samplesPerCow[i])
+    cell(i, 'goldenPerProbe').textContent = formatInt(goldenPerProbe[i])
+    cell(i, 'goldenSamples').textContent = formatInt(goldenPerCow[i])
     cell(i, 'rolled').textContent = formatInt(result.counts[i])
     cell(i, 'rolledPct').textContent = formatPercent(result.counts[i] / Math.max(1, settings.rolls))
     cell(i, 'golden').textContent = formatInt(result.golden[i])
@@ -450,16 +473,13 @@ function update(reroll = false): void {
     rows.reduce((sum, r) => sum + (cowSpawns(r) ? r.weight : 0), 0),
     3
   )
-  footCell('samplesAvg').textContent = `avg ${formatNumber(
-    chances.reduce((sum, c, i) => sum + c * samplesPerCow[i], 0),
-    1
-  )}`
+  footCell('samplesAvg').textContent = `avg ${formatNumber(expectedSamplesPerCow(chances, samplesPerCow, goldenPerCow, goldChance), 1)}`
   footCell('rolledTotal').textContent = formatInt(result.counts.reduce((a, b) => a + b, 0))
   footCell('goldenTotal').textContent = formatInt(result.golden.reduce((a, b) => a + b, 0))
 
   drawChart(settings, result, chances)
   drawLuckTable(settings)
-  drawTiles(settings, result, chances, samplesPerCow)
+  drawTiles(settings, result, chances, samplesPerCow, goldenPerCow)
 }
 
 // MARK: Copy
@@ -480,7 +500,8 @@ function copyAsTypeScript(): void {
     '}',
     `export const COW_LUCK_PER_EXTRA_PLAYER = ${settings.luckPerPlayer}`,
     `export const COW_LUCK_MAX = ${settings.luckMax}`,
-    `export const COW_GOLDEN_CHANCE = ${settings.goldenChance}`
+    `export const COW_GOLDEN_CHANCE = ${settings.goldenChance}`,
+    `export const COW_GOLDEN_SAMPLES_MULTIPLIER = ${settings.goldenSamples}`
   ]
   const text = lines.join('\n')
   navigator.clipboard.writeText(text).then(
