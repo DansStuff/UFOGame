@@ -179,7 +179,7 @@ export const COWS_SILHOUETTE_COLOR = Color4.create(0.03, 0.025, 0.08, 1)
 // MARK: Admin panel
 
 /** The admin panel on the right edge, shown only to ADMIN_ADDRESSES wallets (src/admin/). Virtual pixels. */
-export const ADMIN_PANEL_WIDTH = 300
+export const ADMIN_PANEL_WIDTH = 360
 export const ADMIN_PANEL_PADDING = 14
 export const ADMIN_TITLE_FONT_SIZE = 22
 export const ADMIN_ROW_FONT_SIZE = 18
