@@ -201,10 +201,11 @@ export const CUTSCENE_COW_WALK_CLIP_SPEED = 1.5
  * The alien probe on a wheeled stand that the cow pushes in beside its head, the stand's push bar resting on its
  * shoulder. It keeps the same offset from the cow all the way, and ends with its pole here, by the foot of the table,
  * its probe aimed at the patient. Its spot is `probe_cart` in crash_cutscene.py's LAYOUT, where the push bar was
- * fitted to the cow at `CUTSCENE_COW_END`; change them together.
+ * fitted to the cow at `CUTSCENE_COW_END`; change them together. Decentraland negates a model's glTF X, so LAYOUT's
+ * x -0.75 is +0.75 here: on the other side, the cart's arm and push bar point away from the table and the cow.
  */
 export const CUTSCENE_PROBE_CART_MODEL = 'assets/scene/Models/Bunker/probe_cart.glb'
-export const CUTSCENE_PROBE_CART_END = Vector3.create(-0.75, 0, 1.3)
+export const CUTSCENE_PROBE_CART_END = Vector3.create(0.75, 0, 1.3)
 
 /** Lights on only during the cutscene: a spot from the nearer surgical lamp onto the table, and a dim fill. */
 export const CUTSCENE_LAMP_LIGHT_POSITION = Vector3.create(0.4, 2.55, -0.05)
