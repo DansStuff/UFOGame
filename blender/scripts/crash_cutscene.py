@@ -411,20 +411,32 @@ def _table(coll):
 
 
 def _lamp(coll, x, y, z, arm_x):
-    """Surgical lamp: a dish with a glowing face at (x, y, z), hung from the ceiling by an elbowed arm."""
+    """Surgical lamp: a dish with a glowing face at (x, y, z), hung from the ceiling by an elbowed arm.
+
+    The camera sees these up close, so they get more sides than the other props.
+    """
     h = LAYOUT["room_height"]
     elbow = y + 0.95
+    # The dish and cap share a rim ring: weld them into one shell.
+    shade = join("_shade", [
+        cylinder(coll, "_dish", (x, y + 0.08, z), 0.44, 0.14, "Sign_Trim", segments=40),
+        cylinder(coll, "_cap", (x, y + 0.25, z), 0.44, 0.2, "Sign_Trim", radius_top=0.1, segments=40),
+    ])
+    bm = bmesh.new()
+    bm.from_mesh(shade.data)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
+    bm.to_mesh(shade.data)
+    bm.free()
     return [
-        cylinder(coll, "_glow", (x, y, z), 0.36, 0.02, "Lab_LampGlow", segments=20),
-        cylinder(coll, "_dish", (x, y + 0.08, z), 0.44, 0.14, "Sign_Trim", segments=20),
-        cylinder(coll, "_cap", (x, y + 0.25, z), 0.44, 0.2, "Sign_Trim", radius_top=0.1, segments=20),
-        cylinder(coll, "_handle", (x, y - 0.06, z), 0.04, 0.12, "A51_Steel", segments=8),
-        cylinder(coll, "_rod", (x, (y + 0.35 + elbow) / 2, z), 0.04, elbow - y - 0.35, "A51_Steel", segments=8),
-        cylinder(coll, "_rod", ((x + arm_x) / 2, elbow, z), 0.045, abs(arm_x - x), "A51_Steel", axis="x", segments=8),
-        cylinder(coll, "_rod", (arm_x, (elbow + h) / 2, z), 0.05, h - elbow, "A51_Steel", segments=8),
+        cylinder(coll, "_glow", (x, y, z), 0.36, 0.02, "Lab_LampGlow", segments=40),
+        shade,
+        cylinder(coll, "_handle", (x, y - 0.06, z), 0.04, 0.12, "A51_Steel", segments=16),
+        cylinder(coll, "_rod", (x, (y + 0.35 + elbow) / 2, z), 0.04, elbow - y - 0.35, "A51_Steel", segments=16),
+        cylinder(coll, "_rod", ((x + arm_x) / 2, elbow, z), 0.045, abs(arm_x - x), "A51_Steel", axis="x", segments=16),
+        cylinder(coll, "_rod", (arm_x, (elbow + h) / 2, z), 0.05, h - elbow, "A51_Steel", segments=16),
         box(coll, "_knuckle", (x, elbow, z), (0.12, 0.12, 0.12), "A51_SteelDark"),
         box(coll, "_knuckle", (arm_x, elbow, z), (0.12, 0.12, 0.12), "A51_SteelDark"),
-        cylinder(coll, "_mount", (arm_x, h - 0.05, z), 0.16, 0.1, "A51_SteelDark", segments=12),
+        cylinder(coll, "_mount", (arm_x, h - 0.05, z), 0.16, 0.1, "A51_SteelDark", segments=24),
     ]
 
 
