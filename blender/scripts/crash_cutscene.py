@@ -11,7 +11,8 @@ Builds the crash cutscene models in mcp_models.blend (src/crash/cutscene.ts play
                  Its origin is the room's floor center. In scene axes (Blender X, Z, -Y): the operating table
                  stands at the origin with its long axis on Z, the patient's head toward -Z and feet toward +Z;
                  the door is in the +Z wall and a corridor runs on past it; a sealed holding cell for the
-                 players' real avatars sits under the room's floor, out of every shot.
+                 players' real avatars sits under the room's floor, out of every shot. Beside the door, three
+                 unlabelled drums stand in a see-through puddle, with a yellow wet floor sign that says Slippery.
   BunkerProbe    collection: Bunker_ProbeCart, an alien probe on a narrow wheeled stand that the scientist cow
                  wheels in beside its head. Exported on its own by export_models.py
                  with its origin at the foot of its pole; shown in the .blend where the cow leaves it.
@@ -62,6 +63,13 @@ LAYOUT = {
     # Plastic strip curtain in the doorway: the rail's underside, and the strips' plane (mid-wall).
     "strips_top": 3.14,
     "strips_z": 6.65,
+    # (x, z) of the three drums by the door, and their scale (the cargo barrel is 1); the puddle spreads around them.
+    "barrels": ((4.234, 5.924), (5.366, 5.783), (4.8, 4.793)),
+    "barrel_scale": 1.414,
+    # (x, z) of the wet floor sign's foot, at the puddle's edge on the table's side; one face turns toward
+    # CUTSCENE_TABLE_CAMERA (its X negated, as the game's axes are).
+    "wet_sign": (3.4, 5.4),
+    "wet_sign_faces": (-2.7, -2.6),
 }
 
 WALL = 0.3
@@ -576,8 +584,107 @@ def _props(coll):
     return join("Bunker_Props", parts)
 
 
+def _unlabelled_barrel(barrel):
+    """A copy of the lube barrel's mesh without its LUBE lettering (the faces painted Lube_Text): the blank label
+    band stays. The cargo barrel keeps its own mesh, lettering and all."""
+    name = "Bunker_Barrel"
+    old = bpy.data.meshes.get(name)
+    if old and not old.users:
+        bpy.data.meshes.remove(old)
+    me = barrel.data.copy()
+    me.name = name
+    u0, v0 = palette.swatch_uv("Lube_Text")
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    uv = bm.loops.layers.uv.active
+
+    def is_text(face):
+        u = sum(l[uv].uv.x for l in face.loops) / len(face.loops)
+        v = sum(l[uv].uv.y for l in face.loops) / len(face.loops)
+        return abs(u - u0) < 0.5 / palette.COLS and abs(v - v0) < 0.5 / palette.ROWS
+
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if is_text(f)], context="FACES")
+    bm.to_mesh(me)
+    bm.free()
+    return me
+
+
+def _puddle(coll):
+    """A see-through puddle around the drums: one wobbly flat shape a few millimeters off the floor, kept off the
+    walls' dado. Palette_Transparent with the shiny Lube_Cap swatch, so it reads as wet."""
+    L = LAYOUT
+    xs = [x for x, _ in L["barrels"]]
+    zs = [z for _, z in L["barrels"]]
+    cx, cz = sum(xs) / len(xs), sum(zs) / len(zs)
+    x_max, z_max = L["room_x"][1] - 0.08, L["room_z"][1] - 0.08
+    bm = bmesh.new()
+    ring = []
+    for k in range(48):
+        a = 2 * math.pi * k / 48
+        r = 1.55 + 0.22 * math.sin(3 * a + 0.7) + 0.12 * math.sin(5 * a + 2.1) + 0.06 * math.sin(9 * a)
+        ring.append(bm.verts.new(bl(min(cx + r * math.cos(a), x_max), 0.004, min(cz + r * math.sin(a), z_max))))
+    face = bm.faces.new(ring)
+    face.normal_update()
+    if face.normal.z < 0:
+        face.normal_flip()
+    obj = _new_object("Bunker_Puddle", bm, coll, "Lube_Cap")
+    obj.data.materials.clear()
+    obj.data.materials.append(bpy.data.materials["Palette_Transparent"])
+    return obj
+
+
+def _wet_sign(coll):
+    """A yellow A-frame wet floor sign by the puddle. Its two panels lean together into a hinge; each carries a
+    face that says Slippery (Bunker_WetSign, its own textured material), one turned toward the table shot."""
+    L = LAYOUT
+    sx, sz = L["wet_sign"]
+    width, length, thick, lean = 0.5, 0.95, 0.02, math.radians(13)
+    height, spread = length * math.cos(lean), length * math.sin(lean)
+    deg = math.degrees(lean)
+    parts = [
+        box(coll, "_panel", (0, height / 2, -spread / 2), (width, length, thick), "A51_StripeYellow", rotation=(deg, 0, 0)),
+        box(coll, "_panel", (0, height / 2, spread / 2), (width, length, thick), "A51_StripeYellow", rotation=(-deg, 0, 0)),
+        cylinder(coll, "_hinge", (0, height - 0.01, 0), 0.03, width + 0.04, "A51_StripeYellow", axis="x", segments=10),
+    ]
+    body = join("Bunker_WetSignBody", parts)
+
+    # Faces, 2 mm off each panel's outer side, inset so the yellow shows round them; their 1:2 matches the texture.
+    face_w, face_h = 0.44, 0.88
+    bm = bmesh.new()
+    uv = bm.loops.layers.uv.new("UVMap")
+    for side in (-1, 1):
+        up = Vector((0, math.cos(lean), -side * math.sin(lean)))
+        out = Vector((0, math.sin(lean), side * math.cos(lean)))
+        center = Vector((0, height / 2, side * spread / 2)) + out * (thick / 2 + 0.002)
+        # Seen from outside, scene +X is on the left from the -Z side and on the right from the +Z side.
+        left = Vector((1, 0, 0)) if side < 0 else Vector((-1, 0, 0))
+        corners = [center + left * face_w / 2 - up * face_h / 2, center - left * face_w / 2 - up * face_h / 2,
+                   center - left * face_w / 2 + up * face_h / 2, center + left * face_w / 2 + up * face_h / 2]
+        f = bm.faces.new([bm.verts.new(bl(*c)) for c in corners])
+        for loop, coord in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
+            loop[uv].uv = coord
+        f.normal_update()
+        if f.normal.dot(bl(*out)) < 0:
+            f.normal_flip()
+    me = bpy.data.meshes.new("Bunker_WetSign")
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(_sign_material("Bunker_WetSign", bake_wet_sign()))
+    faces = bpy.data.objects.new("Bunker_WetSign", me)
+    coll.objects.link(faces)
+
+    # Turn the -Z face toward the table shot, then stand the sign at its spot.
+    tx, tz = L["wet_sign_faces"]
+    to_cam = bl(tx - sx, 0, tz - sz)
+    turn = Matrix.Translation(bl(sx, 0, sz)) @ Matrix.Rotation(math.atan2(-to_cam.x, to_cam.y), 4, "Z")
+    for o in (body, faces):
+        o.data.transform(turn)
+    return faces
+
+
 def _reused(coll):
-    """Linked copies of existing models: a corn cob floating in a specimen tank and lube barrels by the door."""
+    """Linked copies of existing models: a corn cob floating in a specimen tank, and the lube barrel without its
+    lettering as three drums by the door."""
     x0 = LAYOUT["room_x"][0]
     out = []
     cob = bpy.data.objects.get("CornCob")
@@ -591,12 +698,12 @@ def _reused(coll):
         out.append(o)
     barrel = bpy.data.objects.get("LubeBarrel")
     if barrel:
-        z1 = LAYOUT["room_z"][1]
-        for i, (x, z) in enumerate([(4.4, z1 - 0.7), (5.2, z1 - 0.8), (4.8, z1 - 1.5)]):
-            o = bpy.data.objects.new(f"Bunker_Barrel{i}", barrel.data)
+        me = _unlabelled_barrel(barrel)
+        for i, (x, z) in enumerate(LAYOUT["barrels"]):
+            o = bpy.data.objects.new(f"Bunker_Barrel{i}", me)
             o.location = bl(x, 0, z)
             o.rotation_euler = (0, 0, i * 0.9)
-            o.scale = barrel.scale.copy()
+            o.scale = (LAYOUT["barrel_scale"],) * 3
             coll.objects.link(o)
             out.append(o)
     return out
@@ -670,54 +777,55 @@ def build_probe_cart():
 
 
 DOOR_SIGN_TEXTURE = "//textures/bunker_door_sign.png"
-DOOR_SIGN_SCENE = "_BunkerSignBake"
-# Linear colors of the palette swatches A51_SignWhite and A51_SignRed.
+WET_SIGN_TEXTURE = "//textures/bunker_wet_sign.png"
+BAKE_SCENE = "_BunkerSignBake"
+# Linear colors of the palette swatches A51_SignWhite, A51_SignRed, A51_StripeYellow and A51_TextBlack.
 SIGN_WHITE = (0.93, 0.93, 0.9)
 SIGN_RED = (0.75, 0.06, 0.05)
+SIGN_YELLOW = (0.95, 0.7, 0.05)
+SIGN_BLACK = (0.03, 0.03, 0.03)
 
 
-def bake_door_sign():
-    """Renders the TOP SECRET sign face to DOOR_SIGN_TEXTURE (1024 x 256): red stencil letters and a double red
-    border on white. Laid out flat in a temporary scene, 1 unit = 100 px, and rendered flat with Workbench like
-    a51_sign_text.py; the scene is deleted afterwards so it never reaches a glTF export."""
-    w, h = 10.24, 2.56
-    old = bpy.data.scenes.get(DOOR_SIGN_SCENE)
+def _bake_flat(path, w, h, resolution, draw):
+    """Renders a flat sign face to `path`: `draw(rect, text)` lays it out in a temporary scene, w x h units with the
+    origin at the bottom left, and it is rendered flat with Workbench like a51_sign_text.py. rect(x0, y0, x1, y1, rgb,
+    z) adds a rectangle; text(body, size, rgb, max_width, center, spacing, offset) adds centered text, scaled down to
+    max_width if wider. The scene is deleted afterwards so it never reaches a glTF export."""
+    old = bpy.data.scenes.get(BAKE_SCENE)
     if old:
         bpy.data.scenes.remove(old)
-    scn = bpy.data.scenes.new(DOOR_SIGN_SCENE)
+    scn = bpy.data.scenes.new(BAKE_SCENE)
+    mats = {}
+    texts = []
+
     def mat(rgb):
-        m = bpy.data.materials.new("_sign_bake")
-        m.diffuse_color = (*rgb, 1)
-        return m
+        if rgb not in mats:
+            m = bpy.data.materials.new("_sign_bake")
+            m.diffuse_color = (*rgb, 1)
+            mats[rgb] = m
+        return mats[rgb]
 
-    white, red = mat(SIGN_WHITE), mat(SIGN_RED)
-
-    def rect(x0, y0, x1, y1, m, z):
+    def rect(x0, y0, x1, y1, rgb, z):
         me = bpy.data.meshes.new("_sign_bake")
         me.from_pydata([(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)], [], [(0, 1, 2, 3)])
-        me.materials.append(m)
+        me.materials.append(mat(rgb))
         scn.collection.objects.link(bpy.data.objects.new("_sign_bake", me))
 
-    def frame(inset, width, z):
-        rect(inset, inset, w - inset, inset + width, red, z)
-        rect(inset, h - inset - width, w - inset, h - inset, red, z)
-        rect(inset, inset, inset + width, h - inset, red, z)
-        rect(w - inset - width, inset, w - inset, h - inset, red, z)
+    def text(body, size, rgb, max_width, center, spacing=1.0, offset=0.0):
+        cu = bpy.data.curves.new("_sign_bake", "FONT")
+        cu.body, cu.size, cu.offset = body, size, offset
+        cu.space_character = spacing
+        cu.align_x = cu.align_y = "CENTER"
+        cu.materials.append(mat(rgb))
+        obj = bpy.data.objects.new("_sign_bake", cu)
+        obj.location = (*center, 0.02)
+        scn.collection.objects.link(obj)
+        texts.append((obj, max_width))
 
-    rect(0, 0, w, h, white, 0)
-    frame(0.1, 0.16, 0.01)
-    frame(0.36, 0.05, 0.01)
-    cu = bpy.data.curves.new("_sign_bake", "FONT")
-    cu.body, cu.size, cu.offset = "TOP SECRET", 1.45, 0.04
-    cu.space_character = 1.15
-    cu.align_x = cu.align_y = "CENTER"
-    cu.materials.append(red)
-    text = bpy.data.objects.new("_sign_bake", cu)
-    text.location = (w / 2, h / 2, 0.02)
-    scn.collection.objects.link(text)
+    draw(rect, text)
 
     cam_data = bpy.data.cameras.new("_sign_bake")
-    cam_data.type, cam_data.ortho_scale = "ORTHO", w
+    cam_data.type, cam_data.ortho_scale = "ORTHO", max(w, h)
     cam = bpy.data.objects.new("_sign_bake", cam_data)
     cam.location = (w / 2, h / 2, 10)
     scn.collection.objects.link(cam)
@@ -728,18 +836,19 @@ def bake_door_sign():
     sh.show_shadows = sh.show_cavity = sh.show_object_outline = False
     scn.display.render_aa = "32"
     scn.view_settings.view_transform, scn.view_settings.look = "Standard", "None"
-    scn.render.resolution_x, scn.render.resolution_y = 1024, 256
+    scn.render.resolution_x, scn.render.resolution_y = resolution
     scn.render.resolution_percentage = 100
     scn.render.dither_intensity = 0
     scn.render.image_settings.file_format, scn.render.image_settings.color_mode = "PNG", "RGB"
-    scn.render.filepath = bpy.path.abspath(DOOR_SIGN_TEXTURE)
+    scn.render.filepath = bpy.path.abspath(path)
     try:
         with bpy.context.temp_override(scene=scn):
             dg = scn.view_layers[0].depsgraph
             dg.update()
-            width = text.evaluated_get(dg).dimensions.x
-            if width > 8.6:
-                text.scale = (8.6 / width,) * 3
+            for obj, max_width in texts:
+                width = obj.evaluated_get(dg).dimensions.x
+                if width > max_width:
+                    obj.scale = (max_width / width,) * 3
             bpy.ops.render.render(write_still=True, scene=scn.name)
     finally:
         for o in list(scn.collection.all_objects):
@@ -749,16 +858,51 @@ def bake_door_sign():
         for coll in (bpy.data.meshes, bpy.data.curves, bpy.data.cameras, bpy.data.materials):
             for d in [d for d in coll if d.name.startswith("_sign_bake") and not d.users]:
                 coll.remove(d)
-    img = bpy.data.images.get("bunker_door_sign.png")
+    name = bpy.path.basename(path)
+    img = bpy.data.images.get(name)
     if img:
         img.reload()
     else:
-        img = bpy.data.images.load(DOOR_SIGN_TEXTURE)
+        img = bpy.data.images.load(path)
     return img
 
 
-def _sign_material(img):
-    m = bpy.data.materials.get("Bunker_DoorSign") or bpy.data.materials.new("Bunker_DoorSign")
+def _frame(rect, w, h, inset, width, rgb, z):
+    rect(inset, inset, w - inset, inset + width, rgb, z)
+    rect(inset, h - inset - width, w - inset, h - inset, rgb, z)
+    rect(inset, inset, inset + width, h - inset, rgb, z)
+    rect(w - inset - width, inset, w - inset, h - inset, rgb, z)
+
+
+def bake_door_sign():
+    """Renders the TOP SECRET sign face to DOOR_SIGN_TEXTURE (1024 x 256, 1 unit = 100 px): red stencil letters and
+    a double red border on white."""
+    w, h = 10.24, 2.56
+
+    def draw(rect, text):
+        rect(0, 0, w, h, SIGN_WHITE, 0)
+        _frame(rect, w, h, 0.1, 0.16, SIGN_RED, 0.01)
+        _frame(rect, w, h, 0.36, 0.05, SIGN_RED, 0.01)
+        text("TOP SECRET", 1.45, SIGN_RED, 8.6, (w / 2, h / 2), spacing=1.15, offset=0.04)
+
+    return _bake_flat(DOOR_SIGN_TEXTURE, w, h, (1024, 256), draw)
+
+
+def bake_wet_sign():
+    """Renders the wet floor sign's face to WET_SIGN_TEXTURE (512 x 1024, 1 unit = 100 px): Slippery in black on
+    the sign's yellow, inside a black border."""
+    w, h = 5.12, 10.24
+
+    def draw(rect, text):
+        rect(0, 0, w, h, SIGN_YELLOW, 0)
+        _frame(rect, w, h, 0.22, 0.2, SIGN_BLACK, 0.01)
+        text("Slippery", 1.5, SIGN_BLACK, 4.2, (w / 2, h * 0.6))
+
+    return _bake_flat(WET_SIGN_TEXTURE, w, h, (512, 1024), draw)
+
+
+def _sign_material(name, img):
+    m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
     m.use_nodes = True
     nt = m.node_tree
     nt.nodes.clear()
@@ -808,7 +952,7 @@ def _door(coll):
     me = bpy.data.meshes.new("Bunker_DoorSign")
     bm.to_mesh(me)
     bm.free()
-    me.materials.append(_sign_material(bake_door_sign()))
+    me.materials.append(_sign_material("Bunker_DoorSign", bake_door_sign()))
     sign = bpy.data.objects.new("Bunker_DoorSign", me)
     coll.objects.link(sign)
 
@@ -893,6 +1037,8 @@ def build_bunker():
     _props(coll)
     _door(coll)
     _reused(coll)
+    _puddle(coll)
+    _wet_sign(coll)
     overlaps = coplanar_overlaps([o for o in coll.objects if o.type == "MESH" and o.data.users == 1])
     for hit in overlaps:
         print("Bunker overlap:", hit)
