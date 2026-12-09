@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cow rarity simulator</title>
+<style>
+  :root {
+    color-scheme: light;
+    --surface-0: #f6f6f4;
+    --surface-1: #ffffff;
+    --text-primary: #191919;
+    --text-secondary: #666666;
+    --grid: #e7e7e7;
+    --border: rgba(11, 11, 11, 0.10);
+    --input-bg: #ffffff;
+    --invalid: #c62828;
+    --series-normal: #257de0;
+    --series-golden: #f2a600;
+    --accent: #257de0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --surface-0: #111111;
+      --surface-1: #191919;
+      --text-primary: #efefef;
+      --text-secondary: #9c9c9c;
+      --grid: #303030;
+      --border: rgba(255, 255, 255, 0.10);
+      --input-bg: #222222;
+      --invalid: #ff6b6b;
+      --series-normal: #338ced;
+      --series-golden: #d28e05;
+      --accent: #519ced;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--surface-0);
+    color: var(--text-primary);
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 1180px; margin: 0 auto; padding: 24px 20px 48px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 15px; margin: 0 0 12px; }
+  .sub { color: var(--text-secondary); margin: 0 0 20px; }
+  .card {
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+  }
+  .controls { display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: flex-end; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 12px; color: var(--text-secondary); }
+  .field-group { display: flex; flex-wrap: wrap; gap: 14px 18px; padding-left: 18px; border-left: 1px solid var(--grid); }
+  input[type="text"] {
+    width: 96px;
+    padding: 6px 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--input-bg);
+    color: var(--text-primary);
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+  }
+  input[type="text"]:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+  input[aria-invalid="true"] { border-color: var(--invalid); outline-color: var(--invalid); }
+  button {
+    padding: 7px 14px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--input-bg);
+    color: var(--text-primary);
+    font: inherit;
+    cursor: pointer;
+  }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .buttons { display: flex; gap: 8px; margin-left: auto; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+  th { font-size: 12px; font-weight: 600; color: var(--text-secondary); vertical-align: bottom; }
+  th:first-child, td:first-child { text-align: left; }
+  td input[type="text"] { width: 72px; text-align: right; }
+  tr.off td { color: var(--text-secondary); }
+  .scroll { overflow-x: auto; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+  .tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .tile .label { font-size: 12px; color: var(--text-secondary); }
+  .tile .value { font-size: 22px; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .tile .note { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+  .legend { display: flex; gap: 16px; font-size: 12px; color: var(--text-secondary); margin: 0 0 6px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .tick-key { width: 2px; height: 14px; background: var(--text-primary); display: inline-block; }
+  #chart { position: relative; }
+  #chart svg { display: block; width: 100%; height: auto; }
+  #chart text { fill: var(--text-primary); font-size: 12px; }
+  #chart text.muted { fill: var(--text-secondary); }
+  #tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    padding: 8px 10px;
+    font-size: 12px;
+    display: none;
+    min-width: 170px;
+    z-index: 2;
+  }
+  #tooltip b { display: block; margin-bottom: 4px; font-size: 13px; }
+  #tooltip .row { display: flex; justify-content: space-between; gap: 14px; }
+  #tooltip .row span:first-child { color: var(--text-secondary); }
+  .notes { color: var(--text-secondary); font-size: 13px; }
+  .notes code { font-size: 12px; }
+  .status { font-size: 12px; color: var(--text-secondary); min-height: 1em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Cow rarity simulator</h1>
+  <p class="sub" id="build-info"></p>
+
+  <section class="card">
+    <div class="controls">
+      <div class="field"><label for="rolls">Rolls</label><input type="text" id="rolls" inputmode="numeric"></div>
+      <div class="field"><label for="luck">Luck multiplier</label><input type="text" id="luck" inputmode="decimal"></div>
+      <div class="field"><label for="players">Players in scene</label><input type="text" id="players" inputmode="numeric"></div>
+      <div class="field-group">
+        <div class="field"><label for="goldenChance">Golden chance (luck 1)</label><input type="text" id="goldenChance" inputmode="decimal"></div>
+        <div class="field"><label for="goldenMinPlayers">Golden min players</label><input type="text" id="goldenMinPlayers" inputmode="numeric"></div>
+      </div>
+      <div class="field-group">
+        <div class="field"><label for="probesBase">Probes base</label><input type="text" id="probesBase" inputmode="decimal"></div>
+        <div class="field"><label for="probesExponent">Probes exponent</label><input type="text" id="probesExponent" inputmode="decimal"></div>
+        <div class="field"><label for="perProbeBase">Samples/probe base</label><input type="text" id="perProbeBase" inputmode="decimal"></div>
+        <div class="field"><label for="perProbeExponent">Samples/probe exponent</label><input type="text" id="perProbeExponent" inputmode="decimal"></div>
+      </div>
+      <div class="field"><label for="minutesPerCow">Minutes per cow</label><input type="text" id="minutesPerCow" inputmode="decimal"></div>
+      <div class="buttons">
+        <button type="button" id="reset">Reset to project</button>
+        <button type="button" id="copy">Copy as TypeScript</button>
+        <button type="button" class="primary" id="roll">Roll again</button>
+      </div>
+    </div>
+    <div class="status" id="status"></div>
+  </section>
+
+  <section class="tiles" id="tiles" style="margin-bottom:16px"></section>
+
+  <section class="card">
+    <h2 id="chart-title">Cows rolled</h2>
+    <div class="legend">
+      <span><i class="swatch" style="background:var(--series-normal)"></i>Normal</span>
+      <span><i class="swatch" style="background:var(--series-golden)"></i>Golden</span>
+      <span><i class="tick-key"></i>Expected at this luck</span>
+    </div>
+    <div id="chart"><div id="tooltip"></div></div>
+  </section>
+
+  <section class="card">
+    <h2>Cow table</h2>
+    <div class="scroll"><table id="cows"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>How luck moves each chance</h2>
+    <div class="scroll"><table id="luck-table"></table></div>
+  </section>
+
+  <section class="card notes">
+    <h2>How it works</h2>
+    <p>Each row's <b>weight</b> is relative: at luck 1 a cow is that kind <code>weight / (sum of spawning weights)</code> of the time. A row whose Spawns box is off (a placeholder) never rolls, but its card still shows its "1 in N" as if it did.</p>
+    <p><b>Luck L</b> works like rolling L times and keeping the rarest cow, for any real L (1 is the base table, below 1 is bad luck). A rare cow's chance goes up about L times, the commonest cow's goes down, nothing goes past 100%, and the rarer kinds always stay rarer. A golden cow takes the same luck: <code>1 - (1 - chance)^L</code>, and needs at least the golden min players in the scene.</p>
+    <p>A cow r times rarer than the commonest takes <code>probes base x r^exponent</code> probes, and each probe gives every player <code>samples/probe base x r^exponent</code> samples, both rounded and at least 1.</p>
+    <p>"Cows to find all kinds" is the expected number of cows until every spawning kind has come up once (the coupon collector problem with unequal chances). "Every kind golden" is the same for the golden version of each kind. Hours multiply those counts by minutes per cow.</p>
+  </section>
+</main>
+<script>
+"use strict";
+(() => {
+  // src/abduction/constants.ts
+  var COW = {
+    scale: 0.45,
+    arrowLocalY: 0.87,
+    // The GLB's origin is its bounding-box center, 2.506 above the hooves' old origin, times scale 0.45.
+    originHeight: 1.128,
+    wiggleClips: ["Wiggle_Shake", "Wiggle_Front", "Wiggle_Back", "Wiggle_Jolt"],
+    // One recording, pitched -2, -1, 0, +1 and +2 semitones (source: references/sounds/moo/).
+    probeClips: [
+      "assets/scene/Sounds/cow_moo_1.mp3",
+      "assets/scene/Sounds/cow_moo_2.mp3",
+      "assets/scene/Sounds/cow_moo_3.mp3",
+      "assets/scene/Sounds/cow_moo_4.mp3",
+      "assets/scene/Sounds/cow_moo_5.mp3"
+    ]
+  };
+  var MINI_COW_SIZE = 0.25;
+  function portraits(id) {
+    return { portrait: `assets/images/cows/${id}.png`, portraitGolden: `assets/images/cows/${id}_gold.png` };
+  }
+  var COW_TYPES = [
+    { ...COW, ...portraits("cow"), id: "cow", name: "Cow", weight: 33, src: "assets/scene/Models/Abductable/cow.glb" },
+    // Blender collection Cow_Bow: the cow plus CowBow, a red bow skinned to the Head bone.
+    {
+      ...COW,
+      ...portraits("bow"),
+      id: "bow",
+      name: "Cute Cow",
+      weight: 20,
+      src: "assets/scene/Models/Abductable/cow_bow.glb"
+    },
+    // cow.glb at a quarter of the size. Its arrow keeps the cow's gap above its back.
+    {
+      ...COW,
+      ...portraits("mini"),
+      id: "mini",
+      name: "Mini Cow",
+      weight: 16,
+      src: "assets/scene/Models/Abductable/cow.glb",
+      scale: COW.scale * MINI_COW_SIZE,
+      originHeight: COW.originHeight * MINI_COW_SIZE,
+      arrowLocalY: COW.arrowLocalY - COW.originHeight * (1 - MINI_COW_SIZE)
+    },
+    // Blender collection Cow_Gentle (blender/scripts/cow_variants.py): top hat and monocle.
+    {
+      ...COW,
+      ...portraits("gentle"),
+      id: "gentle",
+      name: "Gentlecow",
+      weight: 13,
+      src: "assets/scene/Models/Abductable/cow_gentle.glb"
+    },
+    // Blender collection Cow_Scientist: the crash cutscene's cow, in clean-room hood, mask and goggles.
+    {
+      ...COW,
+      ...portraits("scientist"),
+      id: "scientist",
+      name: "Science Cow",
+      weight: 8,
+      src: "assets/scene/Models/Abductable/cow_scientist.glb"
+    },
+    // Blender collection Cow_Cowboy (cow_variants.py): pinched brown hat and a red bandana.
+    {
+      ...COW,
+      ...portraits("cowboy"),
+      id: "cowboy",
+      name: "Cowboy Cow",
+      weight: 5,
+      src: "assets/scene/Models/Abductable/cow_cowboy.glb"
+    },
+    // Blender collection Cow_Tinfoil (cow_variants.py): a crumpled tinfoil hat.
+    {
+      ...COW,
+      ...portraits("tinfoil"),
+      id: "tinfoil",
+      name: "Tinfoil Cow",
+      weight: 3.5,
+      src: "assets/scene/Models/Abductable/cow_tinfoil.glb"
+    },
+    // The eighth cow, not designed yet. Give it its real id, name, model and portraits before it ships.
+    {
+      ...COW,
+      ...portraits("cow"),
+      id: "placeholder",
+      name: "Placeholder Cow",
+      weight: 1.5,
+      src: "assets/scene/Models/Abductable/cow.glb",
+      placeholder: true
+    }
+  ];
+  var COW_SAMPLE_SCALING = {
+    probesBase: 10,
+    probesExponent: 0.25,
+    perProbeBase: 1,
+    perProbeExponent: 0.4
+  };
+  var COW_LUCK_BASE = 1;
+  var COW_GOLDEN_CHANCE = 0.25;
+  var COW_GOLDEN_MIN_PLAYERS = 2;
+
+  // src/abduction/rarity.ts
+  function cowSpawns(row) {
+    return row.placeholder !== true && row.weight > 0;
+  }
+  function normalizeLuck(luck) {
+    return Number.isFinite(luck) && luck > 0 ? luck : 1;
+  }
+  function rarityOrder(rows2) {
+    const order = [];
+    for (let i = 0; i < rows2.length; i++) if (cowSpawns(rows2[i])) order.push(i);
+    return order.sort((a, b) => rows2[b].weight - rows2[a].weight || a - b);
+  }
+  function spawningWeight(rows2) {
+    let total = 0;
+    for (const row of rows2) if (cowSpawns(row)) total += row.weight;
+    return total;
+  }
+  function cowChances(rows2, luck) {
+    const power = normalizeLuck(luck);
+    const total = spawningWeight(rows2);
+    const chances = rows2.map(() => 0);
+    if (total <= 0) return chances;
+    let below = 0;
+    for (const index of rarityOrder(rows2)) {
+      const upTo = Math.min(1, below + rows2[index].weight / total);
+      chances[index] = Math.pow(upTo, power) - Math.pow(below, power);
+      below = upTo;
+    }
+    return chances;
+  }
+  function pickCowIndex(rows2, luck, random = Math.random) {
+    const order = rarityOrder(rows2);
+    const total = spawningWeight(rows2);
+    if (order.length === 0 || total <= 0) return 0;
+    const roll2 = Math.pow(random(), 1 / normalizeLuck(luck));
+    let below = 0;
+    for (const index of order) {
+      below += rows2[index].weight / total;
+      if (roll2 < below) return index;
+    }
+    return order[order.length - 1];
+  }
+  function cowOneIn(rows2, index) {
+    const row = rows2[index];
+    if (row === void 0 || row.weight <= 0) return Infinity;
+    const total = spawningWeight(rows2) + (cowSpawns(row) ? 0 : row.weight);
+    return total / row.weight;
+  }
+  function goldenChance(base, luck, playerCount, minPlayers) {
+    if (playerCount < minPlayers) return 0;
+    const chance = Math.min(1, Math.max(0, base));
+    return 1 - Math.pow(1 - chance, normalizeLuck(luck));
+  }
+  function cowRelativeRarity(rows2, index) {
+    const row = rows2[index];
+    let commonest = 0;
+    for (const other of rows2) if (cowSpawns(other)) commonest = Math.max(commonest, other.weight);
+    if (row === void 0 || row.weight <= 0 || commonest <= 0) return 1;
+    return Math.max(1, commonest / row.weight);
+  }
+  function cowProbeCount(rows2, index, scaling) {
+    const rarity = cowRelativeRarity(rows2, index);
+    return Math.max(1, Math.round(scaling.probesBase * Math.pow(rarity, scaling.probesExponent)));
+  }
+  function cowSamplesPerProbe(rows2, index, scaling) {
+    const rarity = cowRelativeRarity(rows2, index);
+    return Math.max(1, Math.round(scaling.perProbeBase * Math.pow(rarity, scaling.perProbeExponent)));
+  }
+
+  // tools/cow_rarity_sim/sim.ts
+  var DEFAULT_ROLLS = 100;
+  var DEFAULT_MINUTES_PER_COW = 1.5;
+  var LUCK_COLUMNS = [0.5, 1, 1.5, 2, 3, 5, 10];
+  var MAX_ROLLS = 5e6;
+  var $ = (id) => document.getElementById(id);
+  var projectRows = () => COW_TYPES.map((cow) => ({ id: cow.id, name: cow.name, weight: cow.weight, placeholder: cow.placeholder === true }));
+  var rows = projectRows();
+  var last = null;
+  var lastKey = "";
+  var settingFields = {
+    rolls: { value: () => String(DEFAULT_ROLLS), min: 1, max: MAX_ROLLS, integer: true },
+    luck: { value: () => String(COW_LUCK_BASE), min: 1e-3, max: 1e6 },
+    players: { value: () => String(COW_GOLDEN_MIN_PLAYERS), min: 0, max: 1e3, integer: true },
+    goldenChance: { value: () => String(COW_GOLDEN_CHANCE), min: 0, max: 1 },
+    goldenMinPlayers: { value: () => String(COW_GOLDEN_MIN_PLAYERS), min: 0, max: 1e3, integer: true },
+    probesBase: { value: () => String(COW_SAMPLE_SCALING.probesBase), min: 0, max: 1e6 },
+    probesExponent: { value: () => String(COW_SAMPLE_SCALING.probesExponent), min: -10, max: 10 },
+    perProbeBase: { value: () => String(COW_SAMPLE_SCALING.perProbeBase), min: 0, max: 1e6 },
+    perProbeExponent: { value: () => String(COW_SAMPLE_SCALING.perProbeExponent), min: -10, max: 10 },
+    minutesPerCow: { value: () => String(DEFAULT_MINUTES_PER_COW), min: 0, max: 1e6 }
+  };
+  function readNumber(input, min, max, integer = false) {
+    const text = input.value.trim().replace(/,/g, "");
+    const value = Number(text);
+    const ok = text !== "" && Number.isFinite(value) && value >= min && value <= max && (!integer || Number.isInteger(value));
+    input.setAttribute("aria-invalid", ok ? "false" : "true");
+    return ok ? value : null;
+  }
+  function readSettings() {
+    const values = {};
+    let ok = true;
+    for (const [id, spec] of Object.entries(settingFields)) {
+      const value = readNumber($(id), spec.min, spec.max, spec.integer);
+      if (value === null) ok = false;
+      else values[id] = value;
+    }
+    for (let i = 0; i < rows.length; i++) {
+      const input = document.querySelector(`input[data-weight="${i}"]`);
+      if (input === null) continue;
+      const weight = readNumber(input, 0, 1e12);
+      if (weight === null) ok = false;
+      else rows[i].weight = weight;
+    }
+    if (!ok) return null;
+    return {
+      rolls: values.rolls,
+      luck: values.luck,
+      players: values.players,
+      goldenChance: values.goldenChance,
+      goldenMinPlayers: values.goldenMinPlayers,
+      scaling: {
+        probesBase: values.probesBase,
+        probesExponent: values.probesExponent,
+        perProbeBase: values.perProbeBase,
+        perProbeExponent: values.perProbeExponent
+      },
+      minutesPerCow: values.minutesPerCow
+    };
+  }
+  function resetFields() {
+    rows = projectRows();
+    for (const [id, spec] of Object.entries(settingFields)) $(id).value = spec.value();
+    buildCowTable();
+  }
+  function roll(settings) {
+    const counts = rows.map(() => 0);
+    const golden = rows.map(() => 0);
+    const goldChance = goldenChance(settings.goldenChance, settings.luck, settings.players, settings.goldenMinPlayers);
+    if (!rows.some(cowSpawns)) return { counts, golden };
+    for (let i = 0; i < settings.rolls; i++) {
+      const index = pickCowIndex(rows, settings.luck);
+      counts[index]++;
+      if (Math.random() < goldChance) golden[index]++;
+    }
+    return { counts, golden };
+  }
+  function expectedToCollectAll(chances) {
+    const p = chances.filter((c) => c > 0);
+    if (p.length === 0) return Infinity;
+    const end = 40 / Math.min(...p);
+    const steps = 2e4;
+    const h = end / steps;
+    const f = (t) => {
+      let all = 1;
+      for (const c of p) all *= 1 - Math.exp(-c * t);
+      return 1 - all;
+    };
+    let sum = f(0) + f(end);
+    for (let i = 1; i < steps; i++) sum += f(i * h) * (i % 2 === 1 ? 4 : 2);
+    return sum * h / 3;
+  }
+  function formatInt(value) {
+    return Math.round(value).toLocaleString("en-US");
+  }
+  function formatNumber(value, digits = 1) {
+    if (!Number.isFinite(value)) return "-";
+    return value.toLocaleString("en-US", { maximumFractionDigits: digits, minimumFractionDigits: 0 });
+  }
+  function formatPercent(value) {
+    if (value <= 0) return "0%";
+    if (value < 1e-3) return `${(value * 100).toPrecision(2)}%`;
+    return `${(value * 100).toFixed(value < 0.01 ? 2 : 1)}%`;
+  }
+  function formatOneIn(oneIn) {
+    if (!Number.isFinite(oneIn)) return "never";
+    if (oneIn < 10) return `1 in ${formatNumber(oneIn, 1)}`;
+    return `1 in ${formatInt(oneIn)}`;
+  }
+  function formatChanceAsOneIn(chance) {
+    return chance > 0 ? formatOneIn(1 / chance) : "never";
+  }
+  function formatHours(cows, minutesPerCow) {
+    if (!Number.isFinite(cows)) return "never";
+    const hours = cows * minutesPerCow / 60;
+    return hours < 1 ? `${formatInt(hours * 60)} min` : `${formatNumber(hours, 1)} h`;
+  }
+  function escapeHtml(text) {
+    return text.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  }
+  function buildCowTable() {
+    const table = $("cows");
+    table.innerHTML = `
+    <thead><tr>
+      <th>Cow</th><th>Weight</th><th>Spawns</th><th>Card<br>(luck 1)</th><th>Chance<br>at luck</th>
+      <th>Probes</th><th>Samples<br>per probe</th><th>Samples<br>per cow</th>
+      <th>Rolled</th><th>Rolled %</th><th>Golden<br>rolled</th>
+    </tr></thead>
+    <tbody>${rows.map(
+      (row, i) => `<tr data-row="${i}">
+          <td>${escapeHtml(row.name)}</td>
+          <td><input type="text" inputmode="decimal" data-weight="${i}" value="${row.weight}" aria-label="${escapeHtml(row.name)} weight"></td>
+          <td><input type="checkbox" data-spawns="${i}" ${row.placeholder ? "" : "checked"} aria-label="${escapeHtml(row.name)} spawns"></td>
+          <td data-col="oneIn"></td><td data-col="chance"></td><td data-col="probes"></td><td data-col="perProbe"></td>
+          <td data-col="samples"></td><td data-col="rolled"></td><td data-col="rolledPct"></td><td data-col="golden"></td>
+        </tr>`
+    ).join("")}</tbody>
+    <tfoot><tr><td>Total</td><td data-col="weightTotal"></td><td></td><td></td><td></td><td></td><td></td>
+      <td data-col="samplesAvg"></td><td data-col="rolledTotal"></td><td></td><td data-col="goldenTotal"></td></tr></tfoot>`;
+    for (const input of table.querySelectorAll("input[data-weight]")) {
+      input.addEventListener("input", () => update());
+    }
+    for (const box of table.querySelectorAll("input[data-spawns]")) {
+      box.addEventListener("change", () => {
+        rows[Number(box.dataset.spawns)].placeholder = !box.checked;
+        update(true);
+      });
+    }
+  }
+  function cell(row, col) {
+    return document.querySelector(`tr[data-row="${row}"] td[data-col="${col}"]`);
+  }
+  function footCell(col) {
+    return document.querySelector(`tfoot td[data-col="${col}"]`);
+  }
+  var SVG_NS = "http://www.w3.org/2000/svg";
+  function svg(tag, attrs) {
+    const el = document.createElementNS(SVG_NS, tag);
+    for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, String(value));
+    return el;
+  }
+  function barPath(x, y, w, h, round) {
+    const r = round ? Math.min(4, w, h / 2) : 0;
+    return `M${x},${y} H${x + w - r} Q${x + w},${y} ${x + w},${y + r} V${y + h - r} Q${x + w},${y + h} ${x + w - r},${y + h} H${x} Z`;
+  }
+  function niceStep(max, ticks) {
+    const raw = max / ticks;
+    const magnitude = Math.pow(10, Math.floor(Math.log10(raw)));
+    for (const m of [1, 2, 2.5, 5, 10]) if (m * magnitude >= raw) return m * magnitude;
+    return 10 * magnitude;
+  }
+  function compact(value) {
+    if (value >= 1e6) return `${formatNumber(value / 1e6, 1)}M`;
+    if (value >= 1e4) return `${formatNumber(value / 1e3, 0)}K`;
+    return formatInt(value);
+  }
+  function drawChart(settings, result, chances) {
+    const host = $("chart");
+    host.querySelector("svg")?.remove();
+    const tooltip = $("tooltip");
+    const shown = rows.map((_, i) => i);
+    const width = 900;
+    const labelWidth = 130;
+    const valueRoom = 70;
+    const rowHeight = 34;
+    const barHeight = 20;
+    const top = 8;
+    const axisHeight = 24;
+    const plotWidth = width - labelWidth - valueRoom;
+    const height = top + shown.length * rowHeight + axisHeight;
+    const expected = chances.map((c) => c * settings.rolls);
+    const maxValue = Math.max(1, ...result.counts, ...expected);
+    const step = niceStep(maxValue, 5);
+    const axisMax = Math.ceil(maxValue / step) * step;
+    const x = (v) => labelWidth + v / axisMax * plotWidth;
+    const root = svg("svg", { viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": "Cows rolled per kind" });
+    for (let v = 0; v <= axisMax + step / 2; v += step) {
+      root.appendChild(svg("line", { x1: x(v), x2: x(v), y1: top, y2: height - axisHeight, stroke: "var(--grid)", "stroke-width": 1 }));
+      const label = svg("text", { x: x(v), y: height - 6, "text-anchor": "middle", class: "muted" });
+      label.textContent = compact(v);
+      root.appendChild(label);
+    }
+    shown.forEach((index, slot) => {
+      const row = rows[index];
+      const y = top + slot * rowHeight;
+      const barY = y + (rowHeight - barHeight) / 2;
+      const normal = result.counts[index] - result.golden[index];
+      const golden = result.golden[index];
+      const name = svg("text", { x: 0, y: y + rowHeight / 2 + 4, class: cowSpawns(row) ? "" : "muted" });
+      name.textContent = row.name;
+      root.appendChild(name);
+      const normalW = x(normal) - labelWidth;
+      const goldenW = x(golden) - labelWidth;
+      const gap = normalW > 0 && goldenW > 0 ? 2 : 0;
+      if (normalW > 0) {
+        root.appendChild(svg("path", { d: barPath(labelWidth, barY, normalW, barHeight, goldenW <= 0), fill: "var(--series-normal)" }));
+      }
+      if (goldenW > 0) {
+        root.appendChild(
+          svg("path", { d: barPath(labelWidth + normalW + gap, barY, goldenW, barHeight, true), fill: "var(--series-golden)" })
+        );
+      }
+      const endX = labelWidth + normalW + gap + goldenW;
+      if (chances[index] > 0) {
+        const ex = x(expected[index]);
+        root.appendChild(svg("line", { x1: ex, x2: ex, y1: barY - 4, y2: barY + barHeight + 4, stroke: "var(--text-primary)", "stroke-width": 2 }));
+      }
+      const valueText = formatInt(result.counts[index]);
+      const valueWidth = valueText.length * 7.5;
+      let valueX = endX + 6;
+      const tickX = chances[index] > 0 ? x(expected[index]) : -Infinity;
+      if (tickX >= valueX - 4 && tickX <= valueX + valueWidth + 4) valueX = tickX + 6;
+      const value = svg("text", { x: valueX, y: y + rowHeight / 2 + 4 });
+      value.textContent = valueText;
+      root.appendChild(value);
+      const hit = svg("rect", { x: 0, y, width, height: rowHeight, fill: "transparent" });
+      hit.addEventListener("mousemove", (event) => {
+        const box = host.getBoundingClientRect();
+        tooltip.innerHTML = `<b>${escapeHtml(row.name)}</b>
+        <div class="row"><span>Rolled</span><span>${formatInt(result.counts[index])}</span></div>
+        <div class="row"><span>Normal</span><span>${formatInt(normal)}</span></div>
+        <div class="row"><span>Golden</span><span>${formatInt(golden)}</span></div>
+        <div class="row"><span>Expected</span><span>${formatNumber(expected[index], 1)}</span></div>
+        <div class="row"><span>Chance</span><span>${formatChanceAsOneIn(chances[index])}</span></div>`;
+        tooltip.style.display = "block";
+        const left = Math.min(event.clientX - box.left + 14, box.width - tooltip.offsetWidth - 4);
+        tooltip.style.left = `${left}px`;
+        tooltip.style.top = `${event.clientY - box.top + 14}px`;
+      });
+      hit.addEventListener("mouseleave", () => tooltip.style.display = "none");
+      root.appendChild(hit);
+    });
+    host.appendChild(root);
+    $("chart-title").textContent = `Cows rolled: ${formatInt(settings.rolls)} rolls at luck ${formatNumber(settings.luck, 3)}`;
+  }
+  function drawLuckTable(settings) {
+    const lucks = [.../* @__PURE__ */ new Set([...LUCK_COLUMNS, settings.luck])].sort((a, b) => a - b);
+    const head = lucks.map((l) => `<th>${l === settings.luck ? "<u>" : ""}Luck ${formatNumber(l, 3)}${l === settings.luck ? "</u>" : ""}</th>`).join("");
+    const perLuck = lucks.map((l) => cowChances(rows, l));
+    const body = rows.map(
+      (row, i) => cowSpawns(row) ? `<tr><td>${escapeHtml(row.name)}</td>${perLuck.map((c) => `<td>${formatChanceAsOneIn(c[i])}</td>`).join("")}</tr>` : ""
+    ).join("");
+    const golden = `<tr><td>Golden (${formatInt(settings.players)} players)</td>${lucks.map((l) => `<td>${formatPercent(goldenChance(settings.goldenChance, l, settings.players, settings.goldenMinPlayers))}</td>`).join("")}</tr>`;
+    $("luck-table").innerHTML = `<thead><tr><th>Chance</th>${head}</tr></thead><tbody>${body}${golden}</tbody>`;
+  }
+  function tile(label, value, note) {
+    return `<div class="tile"><div class="label">${label}</div><div class="value">${value}</div><div class="note">${note}</div></div>`;
+  }
+  function drawTiles(settings, result, chances, samplesPerCow) {
+    const rolledSamples = result.counts.reduce((sum, n, i) => sum + n * samplesPerCow[i], 0);
+    const expectedPerCow = chances.reduce((sum, c, i) => sum + c * samplesPerCow[i], 0);
+    const goldenRolled = result.golden.reduce((a, b) => a + b, 0);
+    const goldChance = goldenChance(settings.goldenChance, settings.luck, settings.players, settings.goldenMinPlayers);
+    const allKinds = expectedToCollectAll(chances);
+    const allGolden = expectedToCollectAll(chances.map((c) => c * goldChance));
+    const rarest = chances.reduce((best, c, i) => c > 0 && (best < 0 || c < chances[best]) ? i : best, -1);
+    $("tiles").innerHTML = [
+      tile("Samples from these rolls", formatInt(rolledSamples), `each player, ${formatNumber(rolledSamples / Math.max(1, settings.rolls), 2)} per cow`),
+      tile("Expected samples per cow", formatNumber(expectedPerCow, 2), `at luck ${formatNumber(settings.luck, 3)}`),
+      tile("Golden cows rolled", formatInt(goldenRolled), `chance ${formatPercent(goldChance)} per cow`),
+      tile(
+        "Cows to find the rarest",
+        rarest < 0 ? "-" : formatNumber(1 / chances[rarest], 1),
+        rarest < 0 ? "no cow spawns" : `${escapeHtml(rows[rarest].name)}, about ${formatHours(1 / chances[rarest], settings.minutesPerCow)}`
+      ),
+      tile("Cows to find all kinds", formatNumber(allKinds, 0), `about ${formatHours(allKinds, settings.minutesPerCow)}`),
+      tile("Cows to find every kind golden", formatNumber(allGolden, 0), `about ${formatHours(allGolden, settings.minutesPerCow)}`)
+    ].join("");
+  }
+  function update(reroll = false) {
+    const settings = readSettings();
+    const status = $("status");
+    if (settings === null) {
+      status.textContent = "Fix the fields marked in red.";
+      return;
+    }
+    status.textContent = rows.some(cowSpawns) ? "" : "No row spawns: turn on Spawns and give it a weight above 0.";
+    const key = JSON.stringify([rows, settings.rolls, settings.luck, settings.players, settings.goldenChance, settings.goldenMinPlayers]);
+    if (reroll || last === null || key !== lastKey) {
+      last = roll(settings);
+      lastKey = key;
+    }
+    const result = last;
+    const chances = cowChances(rows, settings.luck);
+    const probes = rows.map((_, i) => cowProbeCount(rows, i, settings.scaling));
+    const perProbe = rows.map((_, i) => cowSamplesPerProbe(rows, i, settings.scaling));
+    const samplesPerCow = probes.map((p, i) => p * perProbe[i]);
+    rows.forEach((row, i) => {
+      const tr = document.querySelector(`tr[data-row="${i}"]`);
+      tr.classList.toggle("off", !cowSpawns(row));
+      cell(i, "oneIn").textContent = formatOneIn(cowOneIn(rows, i));
+      cell(i, "chance").textContent = cowSpawns(row) ? formatChanceAsOneIn(chances[i]) : "never";
+      cell(i, "probes").textContent = formatInt(probes[i]);
+      cell(i, "perProbe").textContent = formatInt(perProbe[i]);
+      cell(i, "samples").textContent = formatInt(samplesPerCow[i]);
+      cell(i, "rolled").textContent = formatInt(result.counts[i]);
+      cell(i, "rolledPct").textContent = formatPercent(result.counts[i] / Math.max(1, settings.rolls));
+      cell(i, "golden").textContent = formatInt(result.golden[i]);
+    });
+    footCell("weightTotal").textContent = formatNumber(
+      rows.reduce((sum, r) => sum + (cowSpawns(r) ? r.weight : 0), 0),
+      3
+    );
+    footCell("samplesAvg").textContent = `avg ${formatNumber(
+      chances.reduce((sum, c, i) => sum + c * samplesPerCow[i], 0),
+      1
+    )}`;
+    footCell("rolledTotal").textContent = formatInt(result.counts.reduce((a, b) => a + b, 0));
+    footCell("goldenTotal").textContent = formatInt(result.golden.reduce((a, b) => a + b, 0));
+    drawChart(settings, result, chances);
+    drawLuckTable(settings);
+    drawTiles(settings, result, chances, samplesPerCow);
+  }
+  function copyAsTypeScript() {
+    const settings = readSettings();
+    if (settings === null) return;
+    const lines = [
+      "// src/abduction/constants.ts",
+      "// COW_TYPES weights:",
+      ...rows.map((row) => `//   ${row.id}: weight: ${row.weight},${row.placeholder ? " (placeholder)" : ""}`),
+      "export const COW_SAMPLE_SCALING: CowSampleScaling = {",
+      `  probesBase: ${settings.scaling.probesBase},`,
+      `  probesExponent: ${settings.scaling.probesExponent},`,
+      `  perProbeBase: ${settings.scaling.perProbeBase},`,
+      `  perProbeExponent: ${settings.scaling.perProbeExponent}`,
+      "}",
+      `export const COW_LUCK_BASE = ${settings.luck}`,
+      `export const COW_GOLDEN_CHANCE = ${settings.goldenChance}`,
+      `export const COW_GOLDEN_MIN_PLAYERS = ${settings.goldenMinPlayers}`
+    ];
+    const text = lines.join("\n");
+    navigator.clipboard.writeText(text).then(
+      () => $("status").textContent = "Copied. Paste the weights into their COW_TYPES rows.",
+      () => {
+        $("status").textContent = "Clipboard blocked; the values are in the console.";
+        console.log(text);
+      }
+    );
+  }
+  $("build-info").textContent = `Rolls with the scene's own code: COW_TYPES, constants and rarity.ts as of ${"commit c5192d1, built 2026-12-09 09:56 UTC"}. Edit any field to try other values; nothing here changes the project.`;
+  resetFields();
+  for (const id of Object.keys(settingFields)) $(id).addEventListener("input", () => update());
+  $("roll").addEventListener("click", () => update(true));
+  $("reset").addEventListener("click", () => {
+    resetFields();
+    update(true);
+  });
+  $("copy").addEventListener("click", copyAsTypeScript);
+  for (const input of document.querySelectorAll('input[type="text"]')) {
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") update(true);
+    });
+  }
+  update(true);
+})();
+
+</script>
+</body>
+</html>

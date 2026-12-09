@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cow rarity simulator</title>
+<style>
+  :root {
+    color-scheme: light;
+    --surface-0: #f6f6f4;
+    --surface-1: #ffffff;
+    --text-primary: #191919;
+    --text-secondary: #666666;
+    --grid: #e7e7e7;
+    --border: rgba(11, 11, 11, 0.10);
+    --input-bg: #ffffff;
+    --invalid: #c62828;
+    --series-normal: #257de0;
+    --series-golden: #f2a600;
+    --accent: #257de0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --surface-0: #111111;
+      --surface-1: #191919;
+      --text-primary: #efefef;
+      --text-secondary: #9c9c9c;
+      --grid: #303030;
+      --border: rgba(255, 255, 255, 0.10);
+      --input-bg: #222222;
+      --invalid: #ff6b6b;
+      --series-normal: #338ced;
+      --series-golden: #d28e05;
+      --accent: #519ced;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--surface-0);
+    color: var(--text-primary);
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 1180px; margin: 0 auto; padding: 24px 20px 48px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 15px; margin: 0 0 12px; }
+  .sub { color: var(--text-secondary); margin: 0 0 20px; }
+  .card {
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+  }
+  .controls { display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: flex-end; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 12px; color: var(--text-secondary); }
+  .field-group { display: flex; flex-wrap: wrap; gap: 14px 18px; padding-left: 18px; border-left: 1px solid var(--grid); }
+  input[type="text"] {
+    width: 96px;
+    padding: 6px 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--input-bg);
+    color: var(--text-primary);
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+  }
+  input[type="text"]:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+  input[aria-invalid="true"] { border-color: var(--invalid); outline-color: var(--invalid); }
+  button {
+    padding: 7px 14px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--input-bg);
+    color: var(--text-primary);
+    font: inherit;
+    cursor: pointer;
+  }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .buttons { display: flex; gap: 8px; margin-left: auto; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+  th { font-size: 12px; font-weight: 600; color: var(--text-secondary); vertical-align: bottom; }
+  th:first-child, td:first-child { text-align: left; }
+  td input[type="text"] { width: 72px; text-align: right; }
+  tr.off td { color: var(--text-secondary); }
+  .scroll { overflow-x: auto; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+  .tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .tile .label { font-size: 12px; color: var(--text-secondary); }
+  .tile .value { font-size: 22px; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .tile .note { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+  .legend { display: flex; gap: 16px; font-size: 12px; color: var(--text-secondary); margin: 0 0 6px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .tick-key { width: 2px; height: 14px; background: var(--text-primary); display: inline-block; }
+  #chart { position: relative; }
+  #chart svg { display: block; width: 100%; height: auto; }
+  #chart text { fill: var(--text-primary); font-size: 12px; }
+  #chart text.muted { fill: var(--text-secondary); }
+  #tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    padding: 8px 10px;
+    font-size: 12px;
+    display: none;
+    min-width: 170px;
+    z-index: 2;
+  }
+  #tooltip b { display: block; margin-bottom: 4px; font-size: 13px; }
+  #tooltip .row { display: flex; justify-content: space-between; gap: 14px; }
+  #tooltip .row span:first-child { color: var(--text-secondary); }
+  .notes { color: var(--text-secondary); font-size: 13px; }
+  .notes code { font-size: 12px; }
+  .status { font-size: 12px; color: var(--text-secondary); min-height: 1em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Cow rarity simulator</h1>
+  <p class="sub" id="build-info"></p>
+
+  <section class="card">
+    <div class="controls">
+      <div class="field"><label for="rolls">Rolls</label><input type="text" id="rolls" inputmode="numeric"></div>
+      <div class="field"><label for="luck">Luck multiplier</label><input type="text" id="luck" inputmode="decimal"></div>
+      <div class="field"><label for="players">Players in scene</label><input type="text" id="players" inputmode="numeric"></div>
+      <div class="field-group">
+        <div class="field"><label for="goldenChance">Golden chance (luck 1)</label><input type="text" id="goldenChance" inputmode="decimal"></div>
+        <div class="field"><label for="goldenMinPlayers">Golden min players</label><input type="text" id="goldenMinPlayers" inputmode="numeric"></div>
+      </div>
+      <div class="field-group">
+        <div class="field"><label for="probesBase">Probes base</label><input type="text" id="probesBase" inputmode="decimal"></div>
+        <div class="field"><label for="probesExponent">Probes exponent</label><input type="text" id="probesExponent" inputmode="decimal"></div>
+        <div class="field"><label for="perProbeBase">Samples/probe base</label><input type="text" id="perProbeBase" inputmode="decimal"></div>
+        <div class="field"><label for="perProbeExponent">Samples/probe exponent</label><input type="text" id="perProbeExponent" inputmode="decimal"></div>
+      </div>
+      <div class="field"><label for="minutesPerCow">Minutes per cow</label><input type="text" id="minutesPerCow" inputmode="decimal"></div>
+      <div class="buttons">
+        <button type="button" id="reset">Reset to project</button>
+        <button type="button" id="copy">Copy as TypeScript</button>
+        <button type="button" class="primary" id="roll">Roll again</button>
+      </div>
+    </div>
+    <div class="status" id="status"></div>
+  </section>
+
+  <section class="tiles" id="tiles" style="margin-bottom:16px"></section>
+
+  <section class="card">
+    <h2 id="chart-title">Cows rolled</h2>
+    <div class="legend">
+      <span><i class="swatch" style="background:var(--series-normal)"></i>Normal</span>
+      <span><i class="swatch" style="background:var(--series-golden)"></i>Golden</span>
+      <span><i class="tick-key"></i>Expected at this luck</span>
+    </div>
+    <div id="chart"><div id="tooltip"></div></div>
+  </section>
+
+  <section class="card">
+    <h2>Cow table</h2>
+    <div class="scroll"><table id="cows"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>How luck moves each chance</h2>
+    <div class="scroll"><table id="luck-table"></table></div>
+  </section>
+
+  <section class="card notes">
+    <h2>How it works</h2>
+    <p>Each row's <b>weight</b> is relative: at luck 1 a cow is that kind <code>weight / (sum of spawning weights)</code> of the time. A row whose Spawns box is off (a placeholder) never rolls, but its card still shows its "1 in N" as if it did.</p>
+    <p><b>Luck L</b> works like rolling L times and keeping the rarest cow, for any real L (1 is the base table, below 1 is bad luck). A rare cow's chance goes up about L times, the commonest cow's goes down, nothing goes past 100%, and the rarer kinds always stay rarer. A golden cow takes the same luck: <code>1 - (1 - chance)^L</code>, and needs at least the golden min players in the scene.</p>
+    <p>A cow r times rarer than the commonest takes <code>probes base x r^exponent</code> probes, and each probe gives every player <code>samples/probe base x r^exponent</code> samples, both rounded and at least 1.</p>
+    <p>"Cows to find all kinds" is the expected number of cows until every spawning kind has come up once (the coupon collector problem with unequal chances). "Every kind golden" is the same for the golden version of each kind. Hours multiply those counts by minutes per cow.</p>
+  </section>
+</main>
+<script>
+/*__SCRIPT__*/
+</script>
+</body>
+</html>

@@ -8,6 +8,7 @@
     "build": "sdk-commands build",
     "upgrade-sdk": "npm install --save-dev --save-exact @dcl/sdk@auth-server @dcl/js-runtime@auth-server",
     "server-logs": "sdk-commands scene-insights tail",
+    "cow-sim": "node tools/cow_rarity_sim/build.mjs",
     "postinstall": "dcl-ui-component-kit copy-assets"
   },
   "devDependencies": {
