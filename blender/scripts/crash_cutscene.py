@@ -54,8 +54,12 @@ LAYOUT = {
     # (x, y, z) of each surgical lamp's glowing face.
     "lamps": ((0.4, 2.6, -0.05), (-0.6, 2.75, 0.9)),
     # (x, z) of the probe cart's pole where the cow leaves it, beside the foot of the table. Its push bar's pad
-    # then rests on the cow's shoulder, with the cow at CUTSCENE_COW_END.
+    # then rests on the cow's shoulder, with the cow at CUTSCENE_COW_END. Decentraland negates a model's glTF X, so
+    # the game places it at x +0.75 (CUTSCENE_PROBE_CART_END).
     "probe_cart": (-0.75, 1.3),
+    # Plastic strip curtain in the doorway: the rail's underside, and the strips' plane (mid-wall).
+    "strips_top": 3.14,
+    "strips_z": 6.65,
 }
 
 WALL = 0.3
@@ -652,11 +656,179 @@ def build_probe_cart():
     return coll
 
 
+DOOR_SIGN_TEXTURE = "//textures/bunker_door_sign.png"
+DOOR_SIGN_SCENE = "_BunkerSignBake"
+# Linear colors of the palette swatches A51_SignWhite and A51_SignRed.
+SIGN_WHITE = (0.93, 0.93, 0.9)
+SIGN_RED = (0.75, 0.06, 0.05)
+
+
+def bake_door_sign():
+    """Renders the TOP SECRET sign face to DOOR_SIGN_TEXTURE (1024 x 256): red stencil letters and a double red
+    border on white. Laid out flat in a temporary scene, 1 unit = 100 px, and rendered flat with Workbench like
+    a51_sign_text.py; the scene is deleted afterwards so it never reaches a glTF export."""
+    w, h = 10.24, 2.56
+    old = bpy.data.scenes.get(DOOR_SIGN_SCENE)
+    if old:
+        bpy.data.scenes.remove(old)
+    scn = bpy.data.scenes.new(DOOR_SIGN_SCENE)
+    def mat(rgb):
+        m = bpy.data.materials.new("_sign_bake")
+        m.diffuse_color = (*rgb, 1)
+        return m
+
+    white, red = mat(SIGN_WHITE), mat(SIGN_RED)
+
+    def rect(x0, y0, x1, y1, m, z):
+        me = bpy.data.meshes.new("_sign_bake")
+        me.from_pydata([(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)], [], [(0, 1, 2, 3)])
+        me.materials.append(m)
+        scn.collection.objects.link(bpy.data.objects.new("_sign_bake", me))
+
+    def frame(inset, width, z):
+        rect(inset, inset, w - inset, inset + width, red, z)
+        rect(inset, h - inset - width, w - inset, h - inset, red, z)
+        rect(inset, inset, inset + width, h - inset, red, z)
+        rect(w - inset - width, inset, w - inset, h - inset, red, z)
+
+    rect(0, 0, w, h, white, 0)
+    frame(0.1, 0.16, 0.01)
+    frame(0.36, 0.05, 0.01)
+    cu = bpy.data.curves.new("_sign_bake", "FONT")
+    cu.body, cu.size, cu.offset = "TOP SECRET", 1.45, 0.04
+    cu.space_character = 1.15
+    cu.align_x = cu.align_y = "CENTER"
+    cu.materials.append(red)
+    text = bpy.data.objects.new("_sign_bake", cu)
+    text.location = (w / 2, h / 2, 0.02)
+    scn.collection.objects.link(text)
+
+    cam_data = bpy.data.cameras.new("_sign_bake")
+    cam_data.type, cam_data.ortho_scale = "ORTHO", w
+    cam = bpy.data.objects.new("_sign_bake", cam_data)
+    cam.location = (w / 2, h / 2, 10)
+    scn.collection.objects.link(cam)
+    scn.camera = cam
+    scn.render.engine = "BLENDER_WORKBENCH"
+    sh = scn.display.shading
+    sh.light, sh.color_type = "FLAT", "MATERIAL"
+    sh.show_shadows = sh.show_cavity = sh.show_object_outline = False
+    scn.display.render_aa = "32"
+    scn.view_settings.view_transform, scn.view_settings.look = "Standard", "None"
+    scn.render.resolution_x, scn.render.resolution_y = 1024, 256
+    scn.render.resolution_percentage = 100
+    scn.render.dither_intensity = 0
+    scn.render.image_settings.file_format, scn.render.image_settings.color_mode = "PNG", "RGB"
+    scn.render.filepath = bpy.path.abspath(DOOR_SIGN_TEXTURE)
+    try:
+        with bpy.context.temp_override(scene=scn):
+            dg = scn.view_layers[0].depsgraph
+            dg.update()
+            width = text.evaluated_get(dg).dimensions.x
+            if width > 8.6:
+                text.scale = (8.6 / width,) * 3
+            bpy.ops.render.render(write_still=True, scene=scn.name)
+    finally:
+        for o in list(scn.collection.all_objects):
+            bpy.data.objects.remove(o, do_unlink=True)
+        bpy.data.scenes.remove(scn)
+        # By name: Blender may already have freed some of these along with their objects.
+        for coll in (bpy.data.meshes, bpy.data.curves, bpy.data.cameras, bpy.data.materials):
+            for d in [d for d in coll if d.name.startswith("_sign_bake") and not d.users]:
+                coll.remove(d)
+    img = bpy.data.images.get("bunker_door_sign.png")
+    if img:
+        img.reload()
+    else:
+        img = bpy.data.images.load(DOOR_SIGN_TEXTURE)
+    return img
+
+
+def _sign_material(img):
+    m = bpy.data.materials.get("Bunker_DoorSign") or bpy.data.materials.new("Bunker_DoorSign")
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = img
+    nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+    nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+    bsdf.inputs["Roughness"].default_value = 0.8
+    m.use_backface_culling = False
+    return m
+
+
+def _door(coll):
+    """Over the door, a TOP SECRET sign flanked by red lamps; in the doorway, a curtain of plastic strips the cow
+    comes through, so the corridor reads as somewhere it came from rather than a wall it stepped out of."""
+    L = LAYOUT
+    z1 = L["room_z"][1]
+    hw = L["door_half_width"]
+    sign_y, sign_w, sign_h = 3.9, 2.48, 0.62
+    face_z = z1 - 0.052
+
+    parts = [
+        box(coll, "_signPlate", (0, sign_y, z1 - 0.025), (sign_w + 0.18, sign_h + 0.18, 0.05), "A51_SteelDark"),
+        box(coll, "_rail", (0, L["strips_top"] + 0.03, L["strips_z"]), (2 * hw, 0.06, 0.1), "A51_Steel"),
+    ]
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            parts.append(cylinder(coll, "_bolt", (sx * (sign_w / 2 + 0.045), sign_y + sy * (sign_h / 2 + 0.045), z1 - 0.055),
+                                  0.018, 0.012, "A51_Steel", axis="z", segments=10))
+        parts.append(cylinder(coll, "_lampBase", (sx * (sign_w / 2 + 0.32), sign_y, z1 - 0.03), 0.11, 0.06,
+                              "A51_SteelDark", axis="z", segments=20))
+        parts.append(cylinder(coll, "_lamp", (sx * (sign_w / 2 + 0.32), sign_y, z1 - 0.09), 0.08, 0.07,
+                              "A51_Beacon", axis="z", radius_top=0.06, segments=20))
+    join("Bunker_Door", parts)
+
+    # The sign face: one quad facing into the room (-Z), its own textured material.
+    bm = bmesh.new()
+    corners = [(sign_w / 2, sign_y - sign_h / 2), (-sign_w / 2, sign_y - sign_h / 2),
+               (-sign_w / 2, sign_y + sign_h / 2), (sign_w / 2, sign_y + sign_h / 2)]
+    face = bm.faces.new([bm.verts.new(bl(x, y, face_z)) for x, y in corners])
+    uv = bm.loops.layers.uv.new("UVMap")
+    # Seen from the room (looking +Z), scene +X is on the left: u runs from +X to -X. That winding faces -Z.
+    for loop, coord in zip(face.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
+        loop[uv].uv = coord
+    me = bpy.data.meshes.new("Bunker_DoorSign")
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(_sign_material(bake_door_sign()))
+    sign = bpy.data.objects.new("Bunker_DoorSign", me)
+    coll.objects.link(sign)
+
+    # Plastic strips: overlapping, slightly bowed, alternately a hair in front and behind, hanging to just off the floor.
+    count, strip_w = 12, 0.3
+    pitch = (2 * hw - strip_w) / (count - 1)
+    top, bottom = L["strips_top"], 0.04
+    strips = []
+    for i in range(count):
+        cx = -hw + strip_w / 2 + i * pitch
+        cz = L["strips_z"] + (0.008 if i % 2 else -0.008)
+        bm = bmesh.new()
+        cols = []
+        for k in range(7):
+            f = k / 6
+            bow = 0.012 * math.sin(math.pi * f)
+            x = cx - strip_w / 2 + strip_w * f
+            cols.append((bm.verts.new(bl(x, bottom, cz - bow)), bm.verts.new(bl(x, top, cz - bow))))
+        for (b0, t0), (b1, t1) in zip(cols, cols[1:]):
+            bm.faces.new((b0, b1, t1, t0))
+        strips.append(_new_object("_strip", bm, coll, "A51_SignWhite"))
+    curtain = join("Bunker_DoorStrips", strips)
+    curtain.data.materials.clear()
+    curtain.data.materials.append(bpy.data.materials["Palette_Transparent"])
+    return sign
+
+
 def build_bunker():
     coll = fresh_collection("Bunker")
     _room(coll)
     _table(coll)
     _props(coll)
+    _door(coll)
     _reused(coll)
     return coll
 
