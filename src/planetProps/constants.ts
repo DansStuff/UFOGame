@@ -85,7 +85,7 @@ export const LANDMARK_DANGER_RING_LIFT_METERS = 0.3
 export const PLANET_PROPS: Record<PlanetPropKind, PlanetPropConfig> = {
   cornField: {
     count: 19,
-    zoneRadiusDegrees: 4,
+    zoneRadiusDegrees: 5,
     // A field grows a new cob this long after giving one up.
     cooldownSeconds: 5,
     // Seven plants, about 2.7 m wide and 2.95 m tall in the file. The picked variant is the same plants without cobs.
@@ -99,7 +99,7 @@ export const PLANET_PROPS: Record<PlanetPropKind, PlanetPropConfig> = {
   },
   newsstand: {
     count: 15,
-    zoneRadiusDegrees: 2.5,
+    zoneRadiusDegrees: 3.5,
     // Debounce: no new tabloids until the last batch has played out.
     cooldownSeconds: TABLOID_BATCH_SECONDS,
     // About 5 m wide, 3.5 m deep and 3.55 m tall in the file, readable as a newsstand from all four sides.
