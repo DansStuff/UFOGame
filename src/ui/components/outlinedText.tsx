@@ -1,5 +1,6 @@
 import { Color4 } from '@dcl/sdk/math'
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
+import { resolveThemeFontSrc } from '@stom66/dcl-ui-component-kit'
 
 /** The eight offsets the outline copies are drawn at. */
 const OUTLINE_DIRECTIONS = [
@@ -16,7 +17,8 @@ const OUTLINE_DIRECTIONS = [
 /**
  * Text with an outline, for text drawn straight over the 3D view. UI text has no outline
  * setting, so the outline is eight copies offset `outlinePixels` around the main one.
- * Fills its parent; the text sits in it by `textAlign` (centered by default).
+ * Fills its parent; the text sits in it by `textAlign` (centered by default). Draws in the theme's font for its
+ * `font` face (`typography.fontSrc`, see ui/theme), like the kit's own text.
  */
 export function OutlinedText(props: {
   key?: string
@@ -45,7 +47,8 @@ export function OutlinedText(props: {
         color,
         textAlign: props.textAlign ?? 'middle-center',
         textWrap: 'nowrap',
-        font: props.font
+        font: props.font ?? 'sans-serif',
+        fontSrc: resolveThemeFontSrc(props.font)
       }}
     />
   )
