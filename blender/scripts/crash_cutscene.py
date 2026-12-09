@@ -16,8 +16,12 @@ Builds the crash cutscene models in mcp_models.blend (src/crash/cutscene.ts play
                  wheels in beside its head. Exported on its own by export_models.py
                  with its origin at the foot of its pole; shown in the .blend where the cow leaves it.
 
-The numbers the scene code needs (table top height, strap spots, lamp spots, cell center) are listed in
+The numbers the scene code needs (table top height, lamp spots, cell center) are listed in
 LAYOUT below and copied into src/crash/constants.ts; change both together.
+
+No two boxes of the bunker overlap: walls stand between floor and ceiling, end walls fit between side walls, and
+props sit against walls or each other rather than inside them, because overlapping coplanar faces flicker in the
+Explorer (z-fighting). build_bunker() runs coplanar_overlaps() over the result and reports any that remain.
 
 Usage inside Blender, with mcp_models.blend open:
     import sys; sys.path.insert(0, bpy.path.abspath("//scripts")); import crash_cutscene; crash_cutscene.build()
@@ -49,8 +53,6 @@ LAYOUT = {
     "table_top": 1.01,
     "table_half_width": 0.43,
     "table_half_length": 1.13,
-    "strap_z": (-0.35, 0.15, 0.75),
-    "strap_height": 0.3,
     # (x, y, z) of each surgical lamp's glowing face.
     "lamps": ((0.4, 2.6, -0.05), (-0.6, 2.75, 0.9)),
     # (x, z) of the probe cart's pole where the cow leaves it, beside the foot of the table and the cow's head
@@ -97,10 +99,10 @@ def box(coll, name, center, size, swatch, rotation=None):
     return _new_object(name, bm, coll, swatch)
 
 
-def cylinder(coll, name, center, radius, height, swatch, axis="y", radius_top=None, segments=16):
-    """Cylinder (or cone with radius_top) along a scene axis, centered on `center`."""
+def cylinder(coll, name, center, radius, height, swatch, axis="y", radius_top=None, segments=16, caps=True):
+    """Cylinder (or cone with radius_top) along a scene axis, centered on `center`. caps=False leaves the ends open."""
     bm = bmesh.new()
-    bmesh.ops.create_cone(bm, cap_ends=True, segments=segments, radius1=radius,
+    bmesh.ops.create_cone(bm, cap_ends=caps, segments=segments, radius1=radius,
                           radius2=radius if radius_top is None else radius_top, depth=height)
     # create_cone runs along Blender Z, which is scene Y.
     if axis == "x":
@@ -370,26 +372,34 @@ def build_walk():
 # MARK: Bunker
 
 
-def _shell(coll, prefix, x0, x1, z0, z1, height, wall_swatch, floor_swatch, ceiling_swatch, door=None, base=0.0):
-    """Floor, ceiling and four walls around an interior box whose floor is at height `base`.
-    `door` = (half_width, height) cuts the +Z wall."""
-    cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
-    w, d = x1 - x0 + 2 * WALL, z1 - z0 + 2 * WALL
+def _shell(coll, prefix, x0, x1, z0, z1, height, wall_swatch, floor_swatch, ceiling_swatch, near=None, far=None,
+           base=0.0):
+    """Floor, ceiling and walls around an interior box whose floor is at height `base`, as boxes that touch but
+    never overlap: floor and ceiling span the whole footprint, the side (X) walls stand between them, and the end
+    (Z) walls fit between the side walls. `near` and `far` are the -Z and +Z end walls: None for solid,
+    (half_width, height) to cut a centered door, or "open" for no wall, where another shell's wall closes the end."""
+    cx = (x0 + x1) / 2
+    za = z0 if near == "open" else z0 - WALL
+    zb = z1 if far == "open" else z1 + WALL
+    cz, d = (za + zb) / 2, zb - za
+    w = x1 - x0 + 2 * WALL
     parts = [
         box(coll, "_f", (cx, -WALL / 2, cz), (w, WALL, d), floor_swatch),
         box(coll, "_c", (cx, height + WALL / 2, cz), (w, WALL, d), ceiling_swatch),
         box(coll, "_w", (x0 - WALL / 2, height / 2, cz), (WALL, height, d), wall_swatch),
         box(coll, "_w", (x1 + WALL / 2, height / 2, cz), (WALL, height, d), wall_swatch),
-        box(coll, "_w", (cx, height / 2, z0 - WALL / 2), (w, height, WALL), wall_swatch),
     ]
-    if door is None:
-        parts.append(box(coll, "_w", (cx, height / 2, z1 + WALL / 2), (w, height, WALL), wall_swatch))
-    else:
-        half, door_h = door
-        side_w = (w - 2 * half) / 2
-        parts.append(box(coll, "_w", (cx - half - side_w / 2, height / 2, z1 + WALL / 2), (side_w, height, WALL), wall_swatch))
-        parts.append(box(coll, "_w", (cx + half + side_w / 2, height / 2, z1 + WALL / 2), (side_w, height, WALL), wall_swatch))
-        parts.append(box(coll, "_w", (cx, (door_h + height) / 2, z1 + WALL / 2), (2 * half, height - door_h, WALL), wall_swatch))
+    for end, z in ((near, z0 - WALL / 2), (far, z1 + WALL / 2)):
+        if end == "open":
+            continue
+        if end is None:
+            parts.append(box(coll, "_w", (cx, height / 2, z), (x1 - x0, height, WALL), wall_swatch))
+            continue
+        half, door_h = end
+        side_w = (x1 - x0) / 2 - half
+        parts.append(box(coll, "_w", (cx - half - side_w / 2, height / 2, z), (side_w, height, WALL), wall_swatch))
+        parts.append(box(coll, "_w", (cx + half + side_w / 2, height / 2, z), (side_w, height, WALL), wall_swatch))
+        parts.append(box(coll, "_w", (cx, (door_h + height) / 2, z), (2 * half, height - door_h, WALL), wall_swatch))
     for part in parts:
         part.location.z += base
     return join(prefix, parts)
@@ -400,24 +410,34 @@ def _room(coll):
     x0, x1 = L["room_x"]
     z0, z1 = L["room_z"]
     h = L["room_height"]
-    shell = _shell(coll, "Bunker_Room", x0, x1, z0, z1, h, "A51_Concrete", "A51_SteelDark", "A51_HangarMetal",
-                   door=(L["door_half_width"], L["door_height"]))
-    parts = [shell]
-    # Olive dado along the lower walls, a hand's width proud.
-    for (cx, cz, sx, sz) in [(x0 + 0.03, (z0 + z1) / 2, 0.06, z1 - z0), (x1 - 0.03, (z0 + z1) / 2, 0.06, z1 - z0),
-                             ((x0 + x1) / 2, z0 + 0.03, x1 - x0, 0.06)]:
-        parts.append(box(coll, "_dado", (cx, 0.6, cz), (sx, 1.2, sz), "A51_OliveDrab"))
-    for side in (-1, 1):
-        w = (x1 - x0) / 2 - L["door_half_width"]
-        parts.append(box(coll, "_dado", (side * (L["door_half_width"] + w / 2), 0.6, z1 - 0.03), (w, 1.2, 0.06), "A51_OliveDrab"))
-    # Hazard frame around the table on the floor.
-    for (cx, cz, sx, sz) in [(0, -2.0, 3.4, 0.2), (0, 2.0, 3.4, 0.2), (-1.6, 0, 0.2, 4.2), (1.6, 0, 0.2, 4.2)]:
-        parts.append(box(coll, "_stripe", (cx, 0.006, cz), (sx, 0.012, sz), "A51_StripeYellow"))
-    # Door frame.
     hw, dh = L["door_half_width"], L["door_height"]
+    shell = _shell(coll, "Bunker_Room", x0, x1, z0, z1, h, "A51_Concrete", "A51_SteelDark", "A51_HangarMetal",
+                   far=(hw, dh))
+    parts = [shell]
+    # Olive dado along the lower walls, a hand's width proud. The side walls' runs go corner to corner; the end
+    # walls' runs fit between them, and by the door stop at the door frame.
+    dado = 0.06
+    for (cx, cz, sx, sz) in [(x0 + dado / 2, (z0 + z1) / 2, dado, z1 - z0), (x1 - dado / 2, (z0 + z1) / 2, dado, z1 - z0),
+                             ((x0 + x1) / 2, z0 + dado / 2, x1 - x0 - 2 * dado, dado)]:
+        parts.append(box(coll, "_dado", (cx, 0.6, cz), (sx, 1.2, sz), "A51_OliveDrab"))
+    frame_w = 0.16
     for side in (-1, 1):
-        parts.append(box(coll, "_frame", (side * (hw + 0.08), dh / 2, z1 - 0.05), (0.16, dh, 0.12), "A51_StripeYellow"))
-    parts.append(box(coll, "_frame", (0, dh + 0.08, z1 - 0.05), (2 * hw + 0.32, 0.16, 0.12), "A51_StripeYellow"))
+        w = x1 - dado - hw - frame_w
+        parts.append(box(coll, "_dado", (side * (hw + frame_w + w / 2), 0.6, z1 - dado / 2), (w, 1.2, dado), "A51_OliveDrab"))
+    # Hazard frame around the table on the floor: the long sides run the full length, the ends fit between them.
+    for (cx, cz, sx, sz) in [(0, -2.0, 3.0, 0.2), (0, 2.0, 3.0, 0.2), (-1.6, 0, 0.2, 4.2), (1.6, 0, 0.2, 4.2)]:
+        stripe = box(coll, "_stripe", (cx, 0.006, cz), (sx, 0.012, sz), "A51_StripeYellow")
+        # Its underside is never seen, and would share the floor's plane with the feet of stands placed on it.
+        bm = bmesh.new()
+        bm.from_mesh(stripe.data)
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.z < -0.5], context="FACES_ONLY")
+        bm.to_mesh(stripe.data)
+        bm.free()
+        parts.append(stripe)
+    # Door frame, standing against the wall's room face.
+    for side in (-1, 1):
+        parts.append(box(coll, "_frame", (side * (hw + frame_w / 2), dh / 2, z1 - 0.06), (frame_w, dh, 0.12), "A51_StripeYellow"))
+    parts.append(box(coll, "_frame", (0, dh + 0.08, z1 - 0.06), (2 * (hw + frame_w), 0.16, 0.12), "A51_StripeYellow"))
     # Ceiling light panels and pipes.
     for x in (-3.5, 3.5):
         parts.append(box(coll, "_panel", (x, h - 0.04, 0.75), (0.5, 0.08, 7.0), "Lab_LampGlow"))
@@ -426,11 +446,11 @@ def _room(coll):
     parts.append(cylinder(coll, "_pipe", (x1 - 0.3, h / 2, z0 + 0.3), 0.1, h, "A51_Steel", segments=10))
     room = join("Bunker_Room", parts)
 
-    # Corridor past the door.
+    # Corridor past the door. Open at its room end: it butts against the room's door wall, which closes it.
     c0, c1 = L["corridor_z"]
     cw = L["corridor_half_width"]
     corridor = _shell(coll, "Bunker_Corridor", -cw, cw, c0 + WALL, c1, L["corridor_height"],
-                      "A51_Concrete", "A51_SteelDark", "A51_HangarMetal")
+                      "A51_Concrete", "A51_SteelDark", "A51_HangarMetal", near="open")
     strip = box(coll, "_strip", (0, L["corridor_height"] - 0.04, (c0 + c1) / 2), (0.3, 0.08, c1 - c0 - 1), "Lab_LampGlow")
     join("Bunker_Corridor", [corridor, strip])
 
@@ -451,12 +471,6 @@ def _table(coll):
         box(coll, "_pad", (0, top - 0.03, 0), (2 * hw, 0.06, 2 * hl), "Sign_Panel"),
         box(coll, "_headrest", (0, top + 0.03, -hl + 0.2), (0.4, 0.06, 0.3), "Sign_Panel"),
     ]
-    sh = L["strap_height"]
-    for z in L["strap_z"]:
-        for side in (-1, 1):
-            parts.append(box(coll, "_strap", (side * (hw + 0.02), top + sh / 2 - 0.04, z), (0.05, sh + 0.08, 0.12), "Planet_Bark"))
-        parts.append(box(coll, "_strap", (0, top + sh, z), (2 * hw + 0.09, 0.05, 0.12), "Planet_Bark"))
-        parts.append(box(coll, "_buckle", (0.18, top + sh + 0.03, z), (0.12, 0.04, 0.15), "Lube_Cap"))
     return join("Bunker_Table", parts)
 
 
@@ -483,7 +497,8 @@ def _lamp(coll, x, y, z, arm_x):
         cylinder(coll, "_handle", (x, y - 0.06, z), 0.04, 0.12, "A51_Steel", segments=16),
         cylinder(coll, "_rod", (x, (y + 0.35 + elbow) / 2, z), 0.04, elbow - y - 0.35, "A51_Steel", segments=16),
         cylinder(coll, "_rod", ((x + arm_x) / 2, elbow, z), 0.045, abs(arm_x - x), "A51_Steel", axis="x", segments=16),
-        cylinder(coll, "_rod", (arm_x, (elbow + h) / 2, z), 0.05, h - elbow, "A51_Steel", segments=16),
+        # Up into the ceiling mount, not through it to the ceiling.
+        cylinder(coll, "_rod", (arm_x, (elbow + h - 0.1) / 2, z), 0.05, h - 0.1 - elbow, "A51_Steel", segments=16),
         box(coll, "_knuckle", (x, elbow, z), (0.12, 0.12, 0.12), "A51_SteelDark"),
         box(coll, "_knuckle", (arm_x, elbow, z), (0.12, 0.12, 0.12), "A51_SteelDark"),
         cylinder(coll, "_mount", (arm_x, h - 0.05, z), 0.16, 0.1, "A51_SteelDark", segments=24),
@@ -512,14 +527,14 @@ def _props(coll):
 
     # Heart monitor on a pole, screen toward the table.
     mx, mz = -1.5, -1.1
-    parts.append(cylinder(coll, "_pole", (mx, 0.8, mz), 0.04, 1.6, "A51_Steel", segments=8))
+    parts.append(cylinder(coll, "_pole", (mx, 0.83, mz), 0.04, 1.54, "A51_Steel", segments=8))
     parts.append(cylinder(coll, "_foot", (mx, 0.03, mz), 0.3, 0.06, "A51_SteelDark", segments=12))
     parts.append(box(coll, "_monitor", (mx, 1.75, mz), (0.1, 0.48, 0.62), "A51_SteelDark", rotation=(0, -25, 0)))
     parts.append(box(coll, "_screen", (mx + 0.055, 1.75, mz + 0.025), (0.01, 0.38, 0.52), "A51_NeonGreen", rotation=(0, -25, 0)))
 
     # IV stand with a bag.
     ix, iz = -0.85, -1.75
-    parts.append(cylinder(coll, "_iv", (ix, 1.0, iz), 0.02, 2.0, "A51_Steel", segments=6))
+    parts.append(cylinder(coll, "_iv", (ix, 1.03, iz), 0.02, 1.94, "A51_Steel", segments=6))
     parts.append(cylinder(coll, "_ivFoot", (ix, 0.03, iz), 0.25, 0.06, "A51_SteelDark", segments=10))
     parts.append(box(coll, "_ivBar", (ix, 1.98, iz), (0.4, 0.025, 0.025), "A51_Steel"))
     parts.append(box(coll, "_bag", (ix + 0.15, 1.75, iz), (0.16, 0.3, 0.06), "Lab_MaskBlue"))
@@ -529,13 +544,15 @@ def _props(coll):
     for x in (-3.6, -1.2, 1.2, 3.6):
         parts.append(box(coll, "_cabinet", (x, 2.6, z0 + 0.25), (2.2, 1.0, 0.5), "A51_HangarMetal"))
         parts.append(box(coll, "_handle", (x, 2.25, z0 + 0.52), (0.4, 0.04, 0.04), "A51_SteelDark"))
-    parts.append(box(coll, "_counter", (0, 0.45, z0 + 0.35), (9.6, 0.9, 0.7), "A51_HangarMetal"))
-    parts.append(box(coll, "_countertop", (0, 0.92, z0 + 0.36), (9.7, 0.05, 0.74), "A51_Steel"))
+    # In front of the back wall's dado (6 cm deep), not through it.
+    parts.append(box(coll, "_counter", (0, 0.45, z0 + 0.38), (9.6, 0.9, 0.64), "A51_HangarMetal"))
+    parts.append(box(coll, "_countertop", (0, 0.925, z0 + 0.4), (9.7, 0.05, 0.68), "A51_Steel"))
 
     # Control desk and wall screen on the +X wall, lights blinking red, green and amber.
     x1 = L["room_x"][1]
-    parts.append(box(coll, "_desk", (x1 - 0.45, 0.5, 0.5), (0.9, 1.0, 3.4), "A51_SteelDark"))
-    parts.append(box(coll, "_deskTop", (x1 - 0.5, 1.05, 0.5), (0.9, 0.1, 3.4), "A51_HangarMetal", rotation=(0, 0, 15)))
+    parts.append(box(coll, "_desk", (x1 - 0.48, 0.5, 0.5), (0.84, 1.0, 3.4), "A51_SteelDark"))
+    # Overhangs the desk's ends by 2 cm, so their end faces do not share a plane.
+    parts.append(box(coll, "_deskTop", (x1 - 0.5, 1.05, 0.5), (0.9, 0.1, 3.44), "A51_HangarMetal", rotation=(0, 0, 15)))
     colors = ["A51_Beacon", "A51_NeonGreen", "Sign_RimLights"]
     for i in range(12):
         z = -0.9 + (i % 6) * 0.55
@@ -550,7 +567,8 @@ def _props(coll):
     glass = []
     for z in (-3.2, -1.4, 0.4, 2.2):
         parts.append(cylinder(coll, "_tankBase", (x0 + 0.6, 0.15, z), 0.45, 0.3, "A51_SteelDark", segments=14))
-        glass.append(cylinder(coll, "_tank", (x0 + 0.6, 1.2, z), 0.38, 1.8, "A51_NeonGreen", segments=14))
+        # Open-ended: the see-through glass would show its ends flickering against the base and cap they sit on.
+        glass.append(cylinder(coll, "_tank", (x0 + 0.6, 1.2, z), 0.38, 1.8, "A51_NeonGreen", segments=14, caps=False))
         parts.append(cylinder(coll, "_tankCap", (x0 + 0.6, 2.2, z), 0.45, 0.2, "Sign_Trim", segments=14))
     tanks = join("Bunker_TankGlass", glass)
     tanks.data.materials.clear()
@@ -796,12 +814,14 @@ def _door(coll):
 
     # Plastic strips: overlapping, slightly bowed, alternately a hair in front and behind, hanging to just off the floor.
     # Each is a closed slab, not a single plane, so it shows from both sides even where the renderer culls back faces.
-    count, strip_w, thick = 12, 0.3, 0.006
-    pitch = (2 * hw - strip_w) / (count - 1)
-    top, bottom = L["strips_top"], 0.04
+    # The outer strips stand 5 mm off the door's sides, and every strip's top tucks 5 mm up into the rail, so no
+    # see-through face lies flush on another.
+    count, strip_w, thick, gap = 12, 0.3, 0.006, 0.005
+    pitch = (2 * (hw - gap) - strip_w) / (count - 1)
+    top, bottom = L["strips_top"] + gap, 0.04
     strips = []
     for i in range(count):
-        cx = -hw + strip_w / 2 + i * pitch
+        cx = -hw + gap + strip_w / 2 + i * pitch
         cz = L["strips_z"] + (0.01 if i % 2 else -0.01)
         bm = bmesh.new()
         # Cross-section around the slab: along the front (room side, -Z) then back along the rear.
@@ -826,6 +846,46 @@ def _door(coll):
     return sign
 
 
+def coplanar_overlaps(objects, min_size=0.005):
+    """Pairs of axis-aligned faces that lie in one plane and overlap, which can flicker (z-fight) in the Explorer:
+    faces facing the same way, and faces facing each other where either object is see-through (an opaque pair
+    facing each other is two solids touching, and hidden). Overlap is judged on the faces' bounding rectangles,
+    so a round face can be reported near a square one it only grazes. Returns readable dicts, in scene axes."""
+    faces = []
+    for o in objects:
+        me, mw = o.data, o.matrix_world
+        clear = any(m and m.name == "Palette_Transparent" for m in me.materials)
+        rot = mw.to_3x3()
+        for p in me.polygons:
+            n = (rot @ p.normal).normalized()
+            ax = max(range(3), key=lambda i: abs(n[i]))
+            if abs(n[ax]) < 0.999:
+                continue
+            vs = [mw @ me.vertices[i].co for i in p.vertices]
+            others = [i for i in range(3) if i != ax]
+            faces.append((o.name, clear, ax, round(vs[0][ax], 4), 1 if n[ax] > 0 else -1,
+                          [min(v[i] for v in vs) for i in others], [max(v[i] for v in vs) for i in others]))
+    planes = {}
+    for f in faces:
+        planes.setdefault((f[2], f[3]), []).append(f)
+    out = []
+    for (ax, at), fs in planes.items():
+        for i, a in enumerate(fs):
+            for b in fs[i + 1:]:
+                if a[4] != b[4] and not (a[1] or b[1]):
+                    continue
+                lo = [max(a[5][k], b[5][k]) for k in range(2)]
+                hi = [min(a[6][k], b[6][k]) for k in range(2)]
+                if hi[0] - lo[0] > min_size and hi[1] - lo[1] > min_size:
+                    center = Vector((0.0, 0.0, 0.0))
+                    center[ax] = at
+                    for k, i2 in enumerate(i for i in range(3) if i != ax):
+                        center[i2] = (lo[k] + hi[k]) / 2
+                    out.append({"objects": (a[0], b[0]), "facing": "same" if a[4] == b[4] else "opposite",
+                                "scene_center": tuple(round(c, 2) for c in (center.x, center.z, -center.y))})
+    return out
+
+
 def build_bunker():
     coll = fresh_collection("Bunker")
     _room(coll)
@@ -833,6 +893,9 @@ def build_bunker():
     _props(coll)
     _door(coll)
     _reused(coll)
+    overlaps = coplanar_overlaps([o for o in coll.objects if o.type == "MESH" and o.data.users == 1])
+    for hit in overlaps:
+        print("Bunker overlap:", hit)
     return coll
 
 
