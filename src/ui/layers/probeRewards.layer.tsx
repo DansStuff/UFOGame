@@ -6,6 +6,7 @@ import {
   PROBE_REWARD_END_SCALE,
   PROBE_REWARD_FLY_SECONDS,
   PROBE_REWARD_FONT_SIZE,
+  PROBE_REWARD_GOLDEN_COLOR,
   PROBE_REWARD_OUTLINE_COLOR,
   PROBE_REWARD_OUTLINE_PIXELS,
   PROBE_REWARD_POP_FRACTION,
@@ -18,6 +19,8 @@ import { redeemButtonCenterPercent } from './hudButtons.layer'
 type Flyer = {
   id: number
   text: string
+  /** From a golden cow: drawn gold instead of light blue. */
+  golden: boolean
   /** Start, in percent of the screen from the left and the top. */
   fromX: number
   fromY: number
@@ -56,10 +59,11 @@ function flyerPose(flyer: Flyer, t: number, to: { x: number; y: number }): { x: 
 class ProbeRewardsLayer extends Layer {
   constructor() {
     super({ id: 'probe-rewards', zone: ZoneType.FullScreen, zIndex: 6 })
-    onProbeTargetHit((target, samples) => {
+    onProbeTargetHit((target, samples, golden) => {
       flyers.push({
         id: nextFlyerId++,
         text: `+${samples}`,
+        golden,
         fromX: target.xPercent,
         fromY: target.yPercent,
         startedAt: Date.now()
@@ -104,7 +108,7 @@ class ProbeRewardsLayer extends Layer {
                 id={`probe_reward_${flyer.id}`}
                 value={flyer.text}
                 fontSize={Math.round(PROBE_REWARD_FONT_SIZE * pose.scale)}
-                color={PROBE_REWARD_COLOR}
+                color={flyer.golden ? PROBE_REWARD_GOLDEN_COLOR : PROBE_REWARD_COLOR}
                 outline={PROBE_REWARD_OUTLINE_COLOR}
                 outlinePixels={PROBE_REWARD_OUTLINE_PIXELS}
               />

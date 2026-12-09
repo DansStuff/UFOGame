@@ -131,3 +131,15 @@ export function cowSamplesPerProbe(rows: readonly CowRarity[], index: number, sc
   const rarity = cowRelativeRarity(rows, index)
   return Math.max(1, Math.round(scaling.perProbeBase * Math.pow(rarity, scaling.perProbeExponent)))
 }
+
+/** Samples one probe of a row's cow gives every player: `cowSamplesPerProbe`, times `goldenMultiplier` when golden. */
+export function cowProbeSamples(
+  rows: readonly CowRarity[],
+  index: number,
+  scaling: CowSampleScaling,
+  golden: boolean,
+  goldenMultiplier: number
+): number {
+  const samples = cowSamplesPerProbe(rows, index, scaling)
+  return golden ? Math.max(1, Math.round(samples * goldenMultiplier)) : samples
+}

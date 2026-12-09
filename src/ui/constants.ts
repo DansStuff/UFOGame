@@ -305,8 +305,12 @@ export const PROBE_REWARD_POP_FRACTION = 0.2
 export const PROBE_REWARD_FONT_SIZE = 84
 export const PROBE_REWARD_POP_SCALE = 1.25
 export const PROBE_REWARD_END_SCALE = 0.6
-/** Text color, and the dark outline drawn as offset copies behind it (UI text has no outline). */
-export const PROBE_REWARD_COLOR = Color4.create(1, 0.85, 0.2, 1)
+/**
+ * Text color (light blue, gold for a golden cow's doubled samples), and the dark outline drawn as offset copies
+ * behind it (UI text has no outline).
+ */
+export const PROBE_REWARD_COLOR = Color4.create(0.55, 0.85, 1, 1)
+export const PROBE_REWARD_GOLDEN_COLOR = Color4.create(1, 0.85, 0.2, 1)
 export const PROBE_REWARD_OUTLINE_COLOR = Color4.create(0.08, 0.05, 0.12, 1)
 export const PROBE_REWARD_OUTLINE_PIXELS = 3
 

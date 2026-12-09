@@ -6,13 +6,14 @@
 import { isForceGolden } from '../admin'
 import {
   COW_GOLDEN_CHANCE,
+  COW_GOLDEN_SAMPLES_MULTIPLIER,
   COW_LUCK_MAX,
   COW_LUCK_PER_EXTRA_PLAYER,
   COW_SAMPLE_SCALING,
   COW_TYPES,
   type CowType
 } from './constants'
-import { cowOneIn, cowProbeCount, cowSamplesPerProbe, crewLuck, goldenChance, pickCowIndex } from './rarity'
+import { cowOneIn, cowProbeCount, cowProbeSamples, cowSamplesPerProbe, crewLuck, goldenChance, pickCowIndex } from './rarity'
 
 /** The row at a synced index. An index this build does not know falls back to the first row. */
 export function cowTypeAt(index: number): CowType {
@@ -44,9 +45,17 @@ export function cowTypeProbes(index: number, players: number): number {
   return cowProbeCount(COW_TYPES, index, COW_SAMPLE_SCALING, players)
 }
 
-/** Samples each probe of a cow of this row gives every player in the scene. */
+/** Samples each probe of a normal cow of this row gives every player in the scene. */
 export function cowTypeSamplesPerProbe(index: number): number {
   return cowSamplesPerProbe(COW_TYPES, index, COW_SAMPLE_SCALING)
+}
+
+/**
+ * Samples one probe of this cow gives every player in the scene: its row's samples per probe, times
+ * COW_GOLDEN_SAMPLES_MULTIPLIER when golden. The server awards this and the probe's "+N" shows it.
+ */
+export function cowProbeSamplesFor(index: number, golden: boolean): number {
+  return cowProbeSamples(COW_TYPES, index, COW_SAMPLE_SCALING, golden, COW_GOLDEN_SAMPLES_MULTIPLIER)
 }
 
 /** Chance a new cow is golden at this luck. */

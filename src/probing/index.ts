@@ -17,7 +17,7 @@ import { isServer } from '@dcl/sdk/network'
 import { isMobile } from '@dcl/sdk/platform'
 import { EntityNames } from '../../assets/scene/entity-names'
 import { getCowAboard, type CowAboard } from '../abduction/cowAboard'
-import { cowTypeSamplesPerProbe } from '../abduction/models'
+import { cowProbeSamplesFor } from '../abduction/models'
 import { getGameState } from '../gamestate'
 import { findNamed } from '../abduction/sceneLookup'
 import { requestProbe } from '../networking/client'
@@ -83,12 +83,12 @@ function exit(reason: string): void {
   console.log(`[CLIENT] Probe minigame left: ${reason}`)
 }
 
-type ProbeTargetHitListener = (target: ProbeTarget, samples: number) => void
+type ProbeTargetHitListener = (target: ProbeTarget, samples: number, golden: boolean) => void
 const hitListeners: ProbeTargetHitListener[] = []
 
 /**
- * Calls `listener` each time this player hits a circle, with the circle and the samples the
- * probe is worth. Fired on the hit, before the server confirms it (it rarely refuses one).
+ * Calls `listener` each time this player hits a circle, with the circle, the samples the
+ * probe is worth and whether the cow is golden. Fired on the hit, before the server confirms it (it rarely refuses one).
  */
 export function onProbeTargetHit(listener: ProbeTargetHitListener): void {
   hitListeners.push(listener)
@@ -102,8 +102,10 @@ export function hitProbeTarget(id: number): void {
   playSfx('uiClick')
   requestProbe(activeCowId)
   playProbePose()
-  const samples = cowTypeSamplesPerProbe(getGameState().abductableModel)
-  for (const listener of hitListeners) listener(target, samples)
+  // The same count the server awards for this probe (`cowProbeSamplesFor`), golden cows doubled.
+  const { abductableModel, abductableGolden } = getGameState()
+  const samples = cowProbeSamplesFor(abductableModel, abductableGolden)
+  for (const listener of hitListeners) listener(target, samples, abductableGolden)
 }
 
 function ProbeMinigameSystem(dt: number): void {

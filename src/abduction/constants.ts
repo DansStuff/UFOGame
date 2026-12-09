@@ -223,7 +223,10 @@ export const COW_LUCK_MAX = 3
  * 1 - (1 - chance)^luck with a crew, so every extra player up to the luck cap raises it. A golden cow is the same model
  * wearing COW_GOLDEN_MATERIAL, and finding one sets the golden flag on that kind in each player's record.
  */
-export const COW_GOLDEN_CHANCE = 0.25
+export const COW_GOLDEN_CHANCE = 0.2
+
+/** Each probe of a golden cow gives this many times its kind's samples per probe. */
+export const COW_GOLDEN_SAMPLES_MULTIPLIER = 2
 
 /**
  * A golden cow's whole-model material (GltfNodeModifiers). The texture is the palette with every swatch on a gold
