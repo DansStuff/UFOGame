@@ -24,6 +24,7 @@ import {
   SAMPLE_REWARD_TIERS,
   SAMPLES_FLUSH_SECONDS,
   SAMPLES_LOAD_RETRY_SECONDS,
+  SAMPLES_MAX_CONCURRENT_LOADS,
   SAMPLES_ROSTER_POLL_SECONDS,
   SAMPLES_STORAGE_KEY
 } from './constants'
@@ -235,6 +236,8 @@ function pollRoster(): void {
   for (const address of present) {
     if (stats[address] !== undefined || loading.has(address)) continue
     if ((retryAt.get(address) ?? 0) > now) continue
+    // The rest wait for a later poll (every SAMPLES_ROSTER_POLL_SECONDS), so a crowd loads a few at a time.
+    if (loading.size >= SAMPLES_MAX_CONCURRENT_LOADS) break
     retryAt.delete(address)
     void load(address)
   }

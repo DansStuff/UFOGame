@@ -43,5 +43,11 @@ export const DAILY_BONUS_MAX = 50
 export const SAMPLES_ROSTER_POLL_SECONDS = 1
 /** How often the server saves changed totals. Storage writes are capped, so never per sample. */
 export const SAMPLES_FLUSH_SECONDS = 30
+/**
+ * Most player saves loading at once. Each load is 4 Storage reads, and the server allows only 40 host calls in flight
+ * (Storage included); a crowd joining together would go past it, and the reads over it fail and wait for a retry.
+ * 5 keeps loads to 20 calls, leaving room for saves and everything else.
+ */
+export const SAMPLES_MAX_CONCURRENT_LOADS = 5
 /** Wait before retrying a player whose save failed to load. */
 export const SAMPLES_LOAD_RETRY_SECONDS = 10
