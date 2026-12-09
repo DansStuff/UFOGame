@@ -2,7 +2,8 @@
  * Per-player samples, successful probes and found cows. When the crew probes a cow, every player in the
  * scene earns the sample at once, and each keeps their own total across visits. The player
  * whose probe landed also gets a probe counted (`recordProbe`). When the crew takes a cow's last
- * sample, every player in the scene has found that kind of cow, golden or not (`recordCowFound`).
+ * sample, every player in the scene has found that kind of cow, golden or not (`recordCowFound`). A player's first
+ * successful probe each UTC day also gives them the daily bonus (`claimDailyBonus`, math in `daily.ts`).
  *
  * Server: keeps each player's stats in memory, keyed by lower-cased address. A player's save
  * is loaded from player Storage (one key per stat) when they appear in the scene (created only
@@ -18,6 +19,7 @@ import { Storage } from '@dcl/sdk/server'
 import { getPlayer } from '@dcl/sdk/src/players'
 import {
   COWS_STORAGE_KEY,
+  DAILY_STORAGE_KEY,
   PROBES_STORAGE_KEY,
   SAMPLE_REWARD_TIERS,
   SAMPLES_FLUSH_SECONDS,
@@ -26,8 +28,16 @@ import {
   SAMPLES_STORAGE_KEY
 } from './constants'
 import {
+  dailyBonusStatus,
+  msUntilDailyReset,
+  parseDailyRecord,
+  utcDayNumber,
+  type DailyBonusStatus
+} from './daily'
+import {
   createPlayerSamplesState,
   getPlayerCows,
+  getPlayerDaily,
   getPlayerSamples,
   resetPlayerSamplesState,
   writePlayerSamples,
@@ -46,6 +56,9 @@ type PlayerStats = {
   probes: number
   /** Kinds found, by COW_TYPES id; true once found golden. No prototype (see `stats`). */
   cows: FoundCows
+  /** UTC day number of the last daily bonus claim (-1 for never), and the streak day it was. Not added by `addStats`. */
+  dailyDay: number
+  dailyStreak: number
 }
 
 function noCows(): FoundCows {
@@ -53,7 +66,7 @@ function noCows(): FoundCows {
 }
 
 function emptyStats(): PlayerStats {
-  return { samples: 0, probes: 0, cows: noCows() }
+  return { samples: 0, probes: 0, cows: noCows(), dailyDay: -1, dailyStreak: 0 }
 }
 
 /** Adds `from`'s found cows into `into`. Golden sticks once set. */
@@ -111,7 +124,9 @@ function publish(): void {
       address,
       samples: entry.samples,
       probes: entry.probes,
-      cows: Object.keys(entry.cows).map((id) => ({ id, golden: entry.cows[id] === true }))
+      cows: Object.keys(entry.cows).map((id) => ({ id, golden: entry.cows[id] === true })),
+      dailyDay: entry.dailyDay,
+      dailyStreak: entry.dailyStreak
     })
   }
   writePlayerSamples(players)
@@ -125,19 +140,24 @@ function parseStoredCount(value: unknown): number {
 async function load(address: string): Promise<void> {
   loading.add(address)
   try {
-    const [storedSamples, storedProbes, storedCows] = await Promise.all([
+    const [storedSamples, storedProbes, storedCows, storedDaily] = await Promise.all([
       Storage.player.get<number>(address, SAMPLES_STORAGE_KEY),
       Storage.player.get<number>(address, PROBES_STORAGE_KEY),
-      Storage.player.get<unknown>(address, COWS_STORAGE_KEY)
+      Storage.player.get<unknown>(address, COWS_STORAGE_KEY),
+      Storage.player.get<unknown>(address, DAILY_STORAGE_KEY)
     ])
     const earned = pending[address] ?? emptyStats()
     delete pending[address]
     const cows = parseStoredCows(storedCows)
     const foundWhileLoading = mergeCows(cows, earned.cows)
+    // Absent until the first claim; it is not part of a new save.
+    const daily = parseDailyRecord(storedDaily)
     stats[address] = {
       samples: parseStoredCount(storedSamples) + earned.samples,
       probes: parseStoredCount(storedProbes) + earned.probes,
-      cows
+      cows,
+      dailyDay: daily.lastDay,
+      dailyStreak: daily.streak
     }
     // New keys, or anything earned while loading, are written at the next flush.
     const isNew = storedSamples === null || storedProbes === null || storedCows === null
@@ -159,20 +179,29 @@ async function load(address: string): Promise<void> {
 async function save(address: string): Promise<boolean> {
   const entry = stats[address]
   if (entry === undefined || !dirty.has(address)) return true
-  const snapshot = { samples: entry.samples, probes: entry.probes, cows: cowsForStorage(entry.cows) }
+  const snapshot = {
+    samples: entry.samples,
+    probes: entry.probes,
+    cows: cowsForStorage(entry.cows),
+    daily: { day: entry.dailyDay, streak: entry.dailyStreak }
+  }
   dirty.delete(address)
-  // Storage skips a key whose value has not changed since its last confirmed write.
-  const [samplesOk, probesOk, cowsOk] = await Promise.all([
+  // Storage skips a key whose value has not changed since its last confirmed write. The daily record is written only
+  // once there is a claim, so a player who never claims gets no key.
+  const [samplesOk, probesOk, cowsOk, dailyOk] = await Promise.all([
     Storage.player.set(address, SAMPLES_STORAGE_KEY, snapshot.samples),
     Storage.player.set(address, PROBES_STORAGE_KEY, snapshot.probes),
-    Storage.player.set(address, COWS_STORAGE_KEY, snapshot.cows)
+    Storage.player.set(address, COWS_STORAGE_KEY, snapshot.cows),
+    snapshot.daily.day >= 0 ? Storage.player.set(address, DAILY_STORAGE_KEY, snapshot.daily) : Promise.resolve(true)
   ])
-  const ok = samplesOk && probesOk && cowsOk
+  const ok = samplesOk && probesOk && cowsOk && dailyOk
   const current = stats[address]
   const changedDuringWrite =
     current !== undefined &&
     (current.samples !== snapshot.samples ||
       current.probes !== snapshot.probes ||
+      current.dailyDay !== snapshot.daily.day ||
+      current.dailyStreak !== snapshot.daily.streak ||
       JSON.stringify(cowsForStorage(current.cows)) !== JSON.stringify(snapshot.cows))
   // A failed write, or anything earned during it, keeps the player dirty for the next flush.
   if (!ok || changedDuringWrite) dirty.add(address)
@@ -249,7 +278,7 @@ function addStats(address: string, change: PlayerStats): void {
 export function awardSamplesToCrew(count: number): void {
   if (!Number.isInteger(count) || count <= 0) return
   pollRoster()
-  for (const address of present) addStats(address, { samples: count, probes: 0, cows: noCows() })
+  for (const address of present) addStats(address, { ...emptyStats(), samples: count })
   publish()
 }
 
@@ -257,7 +286,7 @@ export function awardSamplesToCrew(count: number): void {
 export function recordProbe(playerAddress: string): void {
   const address = playerAddress.toLowerCase()
   if (!ADDRESS.test(address)) return
-  addStats(address, { samples: 0, probes: 1, cows: noCows() })
+  addStats(address, { ...emptyStats(), probes: 1 })
   publish()
 }
 
@@ -268,9 +297,33 @@ export function recordCowFound(cowId: string, golden: boolean): void {
   for (const address of present) {
     const cows = noCows()
     cows[cowId] = golden
-    addStats(address, { samples: 0, probes: 0, cows })
+    addStats(address, { ...emptyStats(), cows })
   }
   publish()
+}
+
+/**
+ * Server-only. Called on each of this player's successful probes: the first one on a UTC day claims that day's bonus,
+ * adds it to their samples and saves at once, and returns it; any other returns 0. A player whose save has not loaded
+ * yet cannot claim (their last claim is unknown); a later probe will.
+ */
+export function claimDailyBonus(playerAddress: string, now: number = Date.now()): number {
+  const address = playerAddress.toLowerCase()
+  if (!ADDRESS.test(address)) return 0
+  const entry = stats[address]
+  if (entry === undefined) return 0
+  const today = utcDayNumber(now)
+  const status = dailyBonusStatus({ lastDay: entry.dailyDay, streak: entry.dailyStreak }, today)
+  if (status.claimedToday) return 0
+  entry.dailyDay = today
+  entry.dailyStreak = status.streakDay
+  entry.samples += status.bonus
+  dirty.add(address)
+  publish()
+  console.log(`[SERVER] Daily bonus for ${address}: +${status.bonus} (streak day ${status.streakDay})`)
+  // Saved now, not at the next flush, so a server restart cannot hand the same day's bonus out twice.
+  void flushAll()
+  return status.bonus
 }
 
 // MARK: Client
@@ -290,6 +343,20 @@ export function getLocalPlayerCows(): ReadonlyMap<string, boolean> | null {
   const address = getPlayer()?.userId
   if (!address) return null
   return getPlayerCows(address)
+}
+
+export type LocalDailyBonus = DailyBonusStatus & {
+  /** Milliseconds until 00:00 UTC, when today's bonus resets. */
+  msUntilReset: number
+}
+
+/** This player's daily bonus today, by this client's clock, or null until the server has loaded it. */
+export function getLocalPlayerDailyBonus(now: number = Date.now()): LocalDailyBonus | null {
+  const address = getPlayer()?.userId
+  if (!address) return null
+  const record = getPlayerDaily(address)
+  if (record === null) return null
+  return { ...dailyBonusStatus(record, utcDayNumber(now)), msUntilReset: msUntilDailyReset(now) }
 }
 
 export type SampleTierProgress = {

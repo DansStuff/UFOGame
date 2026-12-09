@@ -72,6 +72,11 @@ export function notifyTabloids(newsstandId: number): void {
   room.send('notifyTabloids', { sentAt: Date.now(), newsstandId })
 }
 
+/** Tells one player their probe claimed today's daily bonus. */
+export function notifyDailyBonus(to: string, amount: number): void {
+  room.send('notifyDailyBonus', { sentAt: Date.now(), amount }, { to: [to] })
+}
+
 export function notifyRoundReset(resetAt: number, to?: string): void {
   const payload = { resetAt }
   if (to) {

@@ -22,6 +22,23 @@ export const PROBES_STORAGE_KEY = 'probes'
  */
 export const COWS_STORAGE_KEY = 'cows'
 
+/**
+ * Player Storage key holding a player's daily bonus record: a JSON object `{ day, streak }`, the UTC day number
+ * (days since 1970-01-01) of their last claim and the streak day it was. Absent until their first claim.
+ */
+export const DAILY_STORAGE_KEY = 'daily'
+
+// MARK: Daily bonus
+
+/**
+ * A player's first successful probe each UTC day (it resets at 00:00 UTC) gives them bonus samples (`daily.ts`):
+ * DAILY_BONUS_FIRST on the first day of a streak, DAILY_BONUS_STEP more for each day in a row after, up to
+ * DAILY_BONUS_MAX (10, 20, 30, 40, then 50 every day). Missing a day starts the streak over at DAILY_BONUS_FIRST.
+ */
+export const DAILY_BONUS_FIRST = 10
+export const DAILY_BONUS_STEP = 10
+export const DAILY_BONUS_MAX = 50
+
 /** How often the server checks who is in the scene, to load joiners and save leavers. */
 export const SAMPLES_ROSTER_POLL_SECONDS = 1
 /** How often the server saves changed totals. Storage writes are capped, so never per sample. */

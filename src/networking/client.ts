@@ -43,6 +43,14 @@ export function setOnTabloids(handler: (newsstandId: number) => void): void {
   onTabloids = handler
 }
 
+/** Client-only reaction to this player's probe claiming the daily bonus. */
+let onDailyBonus: ((amount: number) => void) | null = null
+
+/** Registers the reaction to claiming the daily bonus. The last registration wins. */
+export function setOnDailyBonus(handler: (amount: number) => void): void {
+  onDailyBonus = handler
+}
+
 /** Asks the server to probe the cow with this id (a hit circle in the probe minigame). Ignored until the room is ready. */
 export function requestProbe(abductableId: number): void {
   if (isServer() || !room.isReady()) return
@@ -139,6 +147,13 @@ export function setupClientRoom(): void {
     if (data.sentAt < appliedTabloidsAt) return
     appliedTabloidsAt = data.sentAt
     onTabloids?.(data.newsstandId)
+  })
+
+  let appliedDailyBonusAt = 0
+  room.onMessage('notifyDailyBonus', (data) => {
+    if (data.sentAt <= appliedDailyBonusAt) return
+    appliedDailyBonusAt = data.sentAt
+    onDailyBonus?.(data.amount)
   })
 
   let requestedInitialState = false

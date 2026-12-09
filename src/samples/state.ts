@@ -1,10 +1,12 @@
 /**
- * Synced per-player sample totals, successful probe counts and found cows for the players in the scene. The server is
+ * Synced per-player sample totals, successful probe counts, found cows and daily bonus records for the players in the
+ * scene. The server is
  * the only writer.
  * Each client reads its own entry; the others are there for later (nametags, a leaderboard).
  */
 import { engine, Entity, Schemas } from '@dcl/sdk/ecs'
 import { createServerSingleton, findSyncedSingleton } from '../gamestate/singleton'
+import type { DailyRecord } from './daily'
 
 const PLAYER_SAMPLES_SYNC_ID = 4
 
@@ -17,7 +19,10 @@ export const PlayerSamplesState = engine.defineComponent('samples:PlayerState', 
       /** This player's own successful probes. */
       probes: Schemas.Int,
       /** Kinds of cow found, by COW_TYPES id; `golden` once found golden. */
-      cows: Schemas.Array(Schemas.Map({ id: Schemas.String, golden: Schemas.Boolean }))
+      cows: Schemas.Array(Schemas.Map({ id: Schemas.String, golden: Schemas.Boolean })),
+      /** UTC day number of this player's last daily bonus claim (-1 for never), and the streak day it was. */
+      dailyDay: Schemas.Int,
+      dailyStreak: Schemas.Int
     })
   )
 })
@@ -30,6 +35,8 @@ export type PlayerSamplesEntry = {
   samples: number
   probes: number
   cows: Array<{ id: string; golden: boolean }>
+  dailyDay: number
+  dailyStreak: number
 }
 
 let stateEntity: Entity | null = null
@@ -60,6 +67,15 @@ export function getPlayerCows(address: string): ReadonlyMap<string, boolean> | n
   const entry = PlayerSamplesState.get(stateEntity).players.find((player) => player.address === key)
   if (entry === undefined) return null
   return new Map(entry.cows.map((cow) => [cow.id, cow.golden]))
+}
+
+/** This player's daily bonus record, or null until the server has loaded it and the state has synced. */
+export function getPlayerDaily(address: string): DailyRecord | null {
+  stateEntity = findSyncedSingleton(PlayerSamplesState, stateEntity)
+  if (stateEntity === null) return null
+  const key = address.toLowerCase()
+  const entry = PlayerSamplesState.get(stateEntity).players.find((player) => player.address === key)
+  return entry === undefined ? null : { lastDay: entry.dailyDay, streak: entry.dailyStreak }
 }
 
 /** Server-only. Replaces the synced list. */

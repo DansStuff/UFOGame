@@ -11,7 +11,7 @@ import { publishPlanetProps } from '../planetProps'
 import { probeClaimRejection, resetProbeClaims } from '../probing/claims'
 import { handleExtraPlayersRequest, handleForceGoldenRequest } from '../admin'
 import { cowProbeSamplesFor, cowTypeAt } from '../abduction/models'
-import { awardSamplesToCrew, recordCowFound, recordProbe } from '../samples'
+import { awardSamplesToCrew, claimDailyBonus, recordCowFound, recordProbe } from '../samples'
 import {
   applyAbductableProbeTaken,
   applyRoundEnded,
@@ -20,7 +20,7 @@ import {
   getGameState,
   type GamePhase
 } from './index'
-import { notifyProbed, notifyRoundEnd, notifyRoundReset, notifyRoundStart, setupServerInbox } from './serverRoom'
+import { notifyDailyBonus, notifyProbed, notifyRoundEnd, notifyRoundReset, notifyRoundStart, setupServerInbox } from './serverRoom'
 
 export type GameEvent =
   | { type: 'ROUND_START' }
@@ -152,6 +152,8 @@ export function setupStateMachine(): void {
       if (processEvent({ type: 'PROBE', abductableId })) {
         recordProbe(from)
         console.log(`[SERVER] Cow ${abductableId} probed by ${from}`)
+        const bonus = claimDailyBonus(from)
+        if (bonus > 0) notifyDailyBonus(from, bonus)
       }
     },
     onActivity: (from) => {

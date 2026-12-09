@@ -119,6 +119,19 @@ export const REDEEM_TIER_PIP_SIZE = 26
 export const REDEEM_MARKER_IMAGE = 'assets/images/ui/alien_head.png'
 export const REDEEM_MARKER_SIZE = 84
 
+/**
+ * The daily bonus card under the track (`samples/daily.ts`): status on the left, a chip per streak day (+10 to +50)
+ * in the middle, the countdown to 00:00 UTC on the right. Virtual pixels, width in percent of the tab.
+ */
+export const REDEEM_DAILY_WIDTH_PERCENT = 88
+export const REDEEM_DAILY_HEIGHT = 104
+export const REDEEM_DAILY_PADDING = 18
+export const REDEEM_DAILY_CHIP_WIDTH = 62
+export const REDEEM_DAILY_CHIP_HEIGHT = 34
+export const REDEEM_DAILY_CHIP_GAP = 8
+export const REDEEM_DAILY_TITLE_FONT_SIZE = 20
+export const REDEEM_DAILY_TIMER_FONT_SIZE = 26
+
 // MARK: Cow collection
 
 /**
@@ -313,6 +326,17 @@ export const PROBE_REWARD_COLOR = Color4.create(0.55, 0.85, 1, 1)
 export const PROBE_REWARD_GOLDEN_COLOR = Color4.create(1, 0.85, 0.2, 1)
 export const PROBE_REWARD_OUTLINE_COLOR = Color4.create(0.08, 0.05, 0.12, 1)
 export const PROBE_REWARD_OUTLINE_PIXELS = 3
+
+/**
+ * "Daily Bonus! +N", in PROBE_REWARD_GOLDEN_COLOR, when this player's probe claims the daily bonus (`samples/daily.ts`).
+ * It starts PROBE_DAILY_BONUS_RISE_PERCENT of the screen height above the circle that claimed it, so it clears that
+ * probe's own "+N", holds in place for PROBE_DAILY_BONUS_HOLD_FRACTION of its flight so it can be read, then flies to
+ * the Redeem Samples button like the others.
+ */
+export const PROBE_DAILY_BONUS_FONT_SIZE = 64
+export const PROBE_DAILY_BONUS_FLY_SECONDS = 2
+export const PROBE_DAILY_BONUS_HOLD_FRACTION = 0.6
+export const PROBE_DAILY_BONUS_RISE_PERCENT = 12
 
 // MARK: Cow samples bar
 

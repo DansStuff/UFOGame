@@ -14,8 +14,15 @@ import {
 } from '@stom66/dcl-ui-component-kit'
 import { COW_TYPES, type CowType } from '../../abduction/constants'
 import { cowTypeOneIn } from '../../abduction/models'
-import { getLocalPlayerCows, getLocalPlayerSamples, sampleTierProgress } from '../../samples'
-import { SAMPLE_REWARD_TIERS } from '../../samples/constants'
+import {
+  getLocalPlayerCows,
+  getLocalPlayerDailyBonus,
+  getLocalPlayerSamples,
+  sampleTierProgress,
+  type LocalDailyBonus
+} from '../../samples'
+import { DAILY_BONUS_FIRST, DAILY_BONUS_MAX, DAILY_BONUS_STEP, SAMPLE_REWARD_TIERS } from '../../samples/constants'
+import { dailyBonusAmount } from '../../samples/daily'
 import { playSfx } from '../../sfx'
 import {
   COWS_CARD_GAP,
@@ -41,6 +48,15 @@ import {
   POPUP_COLOR_SAMPLE,
   POPUP_COLOR_TEXT,
   POPUP_COLOR_WELL,
+  POPUP_COLOR_ON_ACCENT,
+  REDEEM_DAILY_CHIP_GAP,
+  REDEEM_DAILY_CHIP_HEIGHT,
+  REDEEM_DAILY_CHIP_WIDTH,
+  REDEEM_DAILY_HEIGHT,
+  REDEEM_DAILY_PADDING,
+  REDEEM_DAILY_TIMER_FONT_SIZE,
+  REDEEM_DAILY_TITLE_FONT_SIZE,
+  REDEEM_DAILY_WIDTH_PERCENT,
   REDEEM_MARKER_IMAGE,
   REDEEM_MARKER_SIZE,
   REDEEM_PILL_HEIGHT,
@@ -235,6 +251,149 @@ function TierPip(props: { key?: string; index: number; reached: boolean }) {
   )
 }
 
+// MARK: Daily bonus
+
+/** Streak days with a chip of their own: day 1 at DAILY_BONUS_FIRST up to the first day at DAILY_BONUS_MAX. */
+const DAILY_CHIP_DAYS = Math.max(1, Math.ceil((DAILY_BONUS_MAX - DAILY_BONUS_FIRST) / DAILY_BONUS_STEP) + 1)
+
+/** "05:12:09". */
+function formatCountdown(ms: number): string {
+  const total = Math.max(0, Math.floor(ms / 1000))
+  const pad = (n: number) => `${n}`.padStart(2, '0')
+  return `${pad(Math.floor(total / 3600))}:${pad(Math.floor(total / 60) % 60)}:${pad(total % 60)}`
+}
+
+/** Left-aligned text sized to its words. */
+function DailyText(props: { key?: string; id: string; value: string; fontSize: number; fontColor: Color4 }) {
+  return (
+    <Text
+      key={props.id}
+      value={props.value}
+      fontSize={props.fontSize}
+      fontColor={props.fontColor}
+      textAlign="middle-left"
+      textWrap="nowrap"
+      uiTransform={{ width: 'auto' }}
+    />
+  )
+}
+
+/**
+ * One streak day's chip: gold once claimed in the current streak, gold-edged for today's unclaimed bonus, dim for
+ * days still ahead. The last chip stands for every day from there on.
+ */
+function DailyChip(props: { key?: string; day: number; state: 'claimed' | 'today' | 'ahead' }) {
+  const id = `daily_chip_${props.day}`
+  const claimed = props.state === 'claimed'
+  return (
+    <UiEntity
+      key={id}
+      uiTransform={{
+        width: REDEEM_DAILY_CHIP_WIDTH,
+        height: REDEEM_DAILY_CHIP_HEIGHT,
+        borderRadius: REDEEM_DAILY_CHIP_HEIGHT / 2,
+        borderWidth: props.state === 'today' ? 2 : 0,
+        borderColor: POPUP_COLOR_GOLD,
+        alignItems: 'center',
+        justifyContent: 'center',
+        flexShrink: 0
+      }}
+      uiBackground={{ color: claimed ? POPUP_COLOR_GOLD : POPUP_COLOR_WELL }}
+    >
+      <CenteredText
+        key={`${id}_text`}
+        value={`+${dailyBonusAmount(props.day)}`}
+        fontSize={REDEEM_SMALL_FONT_SIZE + 2}
+        fontColor={claimed ? POPUP_COLOR_ON_ACCENT : props.state === 'today' ? POPUP_COLOR_GOLD : POPUP_COLOR_MUTED}
+      />
+    </UiEntity>
+  )
+}
+
+function dailyChipState(day: number, daily: LocalDailyBonus): 'claimed' | 'today' | 'ahead' {
+  // Past the last chip, the last chip stands for today.
+  const today = Math.min(daily.streakDay, DAILY_CHIP_DAYS)
+  if (day < today) return 'claimed'
+  if (day > today) return 'ahead'
+  return daily.claimedToday ? 'claimed' : 'today'
+}
+
+/**
+ * The daily bonus card: whether today's bonus is still waiting for this player's first probe or already claimed,
+ * the streak as chips, and the countdown to 00:00 UTC, when it resets. Times come from this client's clock.
+ */
+function DailyBonusCard() {
+  const daily = getLocalPlayerDailyBonus()
+  const ready = daily !== null && !daily.claimedToday
+  const title = daily === null ? 'Daily bonus' : ready ? 'Daily bonus ready!' : 'Daily bonus claimed'
+  const status =
+    daily === null
+      ? 'Loading...'
+      : ready
+        ? `+${daily.bonus} samples on your first probe today`
+        : `+${daily.bonus} today. Tomorrow: +${daily.tomorrowBonus}`
+  const streak = daily === null ? '' : `Day ${daily.streakDay} streak${ready ? '' : ', come back tomorrow'}`
+  return (
+    <UiEntity
+      key="daily_card"
+      uiTransform={{
+        width: `${REDEEM_DAILY_WIDTH_PERCENT}%`,
+        height: REDEEM_DAILY_HEIGHT,
+        margin: { top: REDEEM_CARD_GAP },
+        padding: { left: REDEEM_DAILY_PADDING, right: REDEEM_DAILY_PADDING },
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        borderRadius: REDEEM_CARD_RADIUS,
+        borderWidth: 2,
+        borderColor: ready ? POPUP_COLOR_GOLD : POPUP_COLOR_EDGE,
+        flexShrink: 0
+      }}
+      uiBackground={{ color: POPUP_COLOR_CARD }}
+    >
+      <Column key="daily_status" width="auto" height="auto" spacing={4} alignItems="flex-start">
+        <DailyText
+          id="daily_title"
+          value={title}
+          fontSize={REDEEM_DAILY_TITLE_FONT_SIZE}
+          fontColor={ready ? POPUP_COLOR_GOLD : POPUP_COLOR_TEXT}
+        />
+        <DailyText id="daily_line" value={status} fontSize={REDEEM_TEXT_FONT_SIZE} fontColor={POPUP_COLOR_TEXT} />
+        {streak !== '' ? (
+          <DailyText id="daily_streak" value={streak} fontSize={REDEEM_SMALL_FONT_SIZE} fontColor={POPUP_COLOR_MUTED} />
+        ) : null}
+      </Column>
+      {daily !== null ? (
+        <Row key="daily_chips" width="auto" height="auto" spacing={REDEEM_DAILY_CHIP_GAP} alignItems="center">
+          {Array.from({ length: DAILY_CHIP_DAYS }, (_, i) => (
+            <DailyChip key={`daily_chip_${i + 1}`} day={i + 1} state={dailyChipState(i + 1, daily)} />
+          ))}
+        </Row>
+      ) : null}
+      <Column key="daily_timer" width="auto" height="auto" spacing={2} alignItems="flex-end">
+        <Text
+          key="daily_timer_label"
+          value="Resets in"
+          fontSize={REDEEM_SMALL_FONT_SIZE}
+          fontColor={POPUP_COLOR_MUTED}
+          textAlign="middle-right"
+          textWrap="nowrap"
+          uiTransform={{ width: 'auto' }}
+        />
+        <Text
+          key="daily_timer_value"
+          value={daily === null ? '--:--:--' : formatCountdown(daily.msUntilReset)}
+          fontSize={REDEEM_DAILY_TIMER_FONT_SIZE}
+          fontColor={POPUP_COLOR_TEXT}
+          textAlign="middle-right"
+          textWrap="nowrap"
+          uiTransform={{ width: 'auto' }}
+        />
+      </Column>
+    </UiEntity>
+  )
+}
+
 // MARK: Cows tab
 
 /** Every kind of cow, commonest first. */
@@ -334,7 +493,8 @@ const TABS: Array<{ tab: RedeemTab; label: string }> = [
  * REDEEM_WINDOW_HEIGHT, centered over the dimmed popup backdrop (`popupBackdropLayer`; clicking it closes this),
  * with a round close button at the right end of the tab row. No frame or title of its own; the tabs name what is shown.
  * Rewards, laid out like a battle pass: a reward card per tier above a track, with the alien head marking this
- * player's progress along it (`samples/`); the cards are placeholders, and redeeming is not built yet. Cows: a
+ * player's progress along it (`samples/`), and the daily bonus card under it (`DailyBonusCard`: ready or claimed,
+ * the streak, the countdown to 00:00 UTC); the cards are placeholders, and redeeming is not built yet. Cows: a
  * card per kind of cow (`COW_TYPES`) with its portrait, name and rarity, golden once this player has found it
  * golden, a silhouette until found (`getLocalPlayerCows`).
  */
@@ -525,6 +685,7 @@ class RedeemLayer extends Layer {
             fontColor={POPUP_COLOR_MUTED}
           />
         ) : null}
+        <DailyBonusCard />
       </Column>
     )
   }

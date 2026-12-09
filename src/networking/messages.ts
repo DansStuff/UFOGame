@@ -79,6 +79,11 @@ export const Messages = {
   notifyTabloids: Schemas.Map({
     sentAt: Schemas.Int64,
     newsstandId: Schemas.Int
+  }),
+  /** To one player: their probe just claimed today's daily bonus of `amount` samples. */
+  notifyDailyBonus: Schemas.Map({
+    sentAt: Schemas.Int64,
+    amount: Schemas.Int
   })
 }
 
