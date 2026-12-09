@@ -65,7 +65,14 @@ export const HUD_BUTTON_SIZE_VH = 12
 export const HUD_BUTTON_SIZE = `${HUD_BUTTON_SIZE_VH}vh` as const
 
 /** Side of the icon inside each top-right button. */
-export const HUD_BUTTON_ICON_SIZE = '7.5vh'
+export const HUD_BUTTON_ICON_SIZE = '9vh'
+
+/**
+ * The top-right buttons' icons: full-color cartoon art cut from one generated sheet (originals in references/ui/),
+ * shrunk to 256 px by tools/shrink_ui_image.py.
+ */
+export const HUD_REDEEM_ICON = 'assets/images/ui/icon_cow.png'
+export const HUD_SETTINGS_ICON = 'assets/images/ui/icon_gear.png'
 
 /** Gap between the top-right buttons, in virtual pixels. */
 export const HUD_BUTTON_GAP = 12
@@ -227,16 +234,15 @@ export const PROBE_TARGET_OUTLINE_COLOR = Color4.create(1, 1, 1, 1)
 export const PROBE_TARGET_OUTLINE_WIDTH = 5
 
 /**
- * Tap hint: a pointing hand at each circle's bottom right, pointing in toward its middle.
- * Size is virtual pixels; the offset places the icon's top-left corner from the circle's
+ * Tap hint: a pointing hand at each circle's bottom right, pointing up-left toward its middle (the art points that
+ * way, its fingertip near the image's top-left corner; same sheet as the HUD icons, original in references/ui/).
+ * Size is virtual pixels; the offset places the image's top-left corner from the circle's
  * top-left as a fraction of the circle's size, so the fingertip overlaps the circle.
- * Dark, to read against the pale sky and the amber circle alike.
+ * Its dark outline reads against the pale sky and the amber circle alike.
  */
+export const PROBE_TARGET_HAND_IMAGE = 'assets/images/ui/icon_hand.png'
 export const PROBE_TARGET_HAND_SIZE = 96
 export const PROBE_TARGET_HAND_OFFSET = 0.55
-/** Degrees the icon is turned. The stock glyph points up; -45 points it up-left. */
-export const PROBE_TARGET_HAND_ROTATION_DEGREES = -45
-export const PROBE_TARGET_HAND_COLOR = Color4.create(0.1, 0.08, 0.16, 1)
 
 // MARK: Settings
 

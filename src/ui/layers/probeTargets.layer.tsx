@@ -1,10 +1,9 @@
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
-import { Icon, Layer, ZoneType, atlasIconsFontAwesome } from '@stom66/dcl-ui-component-kit'
+import { Layer, ZoneType } from '@stom66/dcl-ui-component-kit'
 import { getProbeTargets, hitProbeTarget, probeTargetProgress, type ProbeTarget } from '../../probing'
 import {
-  PROBE_TARGET_HAND_COLOR,
+  PROBE_TARGET_HAND_IMAGE,
   PROBE_TARGET_HAND_OFFSET,
-  PROBE_TARGET_HAND_ROTATION_DEGREES,
   PROBE_TARGET_HAND_SIZE,
   PROBE_TARGET_INNER_COLOR,
   PROBE_TARGET_OUTER_COLOR,
@@ -46,19 +45,16 @@ function ProbeTargetCircle(props: { key?: string; target: ProbeTarget }) {
         uiTransform={{ width: inner, height: inner, borderRadius: inner / 2, pointerFilter: 'none' }}
         uiBackground={{ color: PROBE_TARGET_INNER_COLOR }}
       />
-      <Icon
+      <UiEntity
         key={`probe_target_${target.id}_hand`}
-        src={atlasIconsFontAwesome.source}
-        uvs={atlasIconsFontAwesome.uv.handPointer}
-        rotate={PROBE_TARGET_HAND_ROTATION_DEGREES}
-        width={PROBE_TARGET_HAND_SIZE}
-        height={PROBE_TARGET_HAND_SIZE}
-        iconColor={PROBE_TARGET_HAND_COLOR}
-        pointerFilter="none"
         uiTransform={{
           positionType: 'absolute',
-          position: { left: PROBE_TARGET_SIZE * PROBE_TARGET_HAND_OFFSET, top: PROBE_TARGET_SIZE * PROBE_TARGET_HAND_OFFSET }
+          position: { left: PROBE_TARGET_SIZE * PROBE_TARGET_HAND_OFFSET, top: PROBE_TARGET_SIZE * PROBE_TARGET_HAND_OFFSET },
+          width: PROBE_TARGET_HAND_SIZE,
+          height: PROBE_TARGET_HAND_SIZE,
+          pointerFilter: 'none'
         }}
+        uiBackground={{ textureMode: 'stretch', texture: { src: PROBE_TARGET_HAND_IMAGE } }}
       />
     </UiEntity>
   )

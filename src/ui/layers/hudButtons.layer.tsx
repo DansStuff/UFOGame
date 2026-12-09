@@ -2,7 +2,7 @@ import { engine, UiCanvasInformation } from '@dcl/sdk/ecs'
 import { Color4 } from '@dcl/sdk/math'
 import { isMobile } from '@dcl/sdk/platform'
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
-import { Icon, Layer, Row, ZoneType, atlasIconsFontAwesome, easingFunctions, lerp } from '@stom66/dcl-ui-component-kit'
+import { Layer, Row, ZoneType, easingFunctions, lerp } from '@stom66/dcl-ui-component-kit'
 import { cowLuck } from '../../abduction/models'
 import { crewPlayerCount } from '../../player/crew'
 import { getLocalPlayerSamples } from '../../samples'
@@ -28,6 +28,8 @@ import {
   HUD_PAYOUT_POP_FRACTION,
   HUD_PAYOUT_SECONDS,
   HUD_PAYOUT_WIDTH,
+  HUD_REDEEM_ICON,
+  HUD_SETTINGS_ICON,
   HUD_SPOTLIGHT_CAPTION,
   HUD_SPOTLIGHT_CAPTION_FONT_SIZE,
   HUD_SPOTLIGHT_CAPTION_GAP,
@@ -56,6 +58,9 @@ import { settingsLayer } from './settings.layer'
 
 const hudHovered = new Map<string, boolean>()
 
+/** No tint: the icons are drawn in their own colors. */
+const ICON_TINT = Color4.White()
+
 /** `color` as it looks under the popup backdrop: darkened by its opacity. */
 function dimmed(color: Color4): Color4 {
   const k = 1 - POPUP_BACKDROP_OPACITY
@@ -63,15 +68,16 @@ function dimmed(color: Color4): Color4 {
 }
 
 /**
- * One rounded-square top-right HUD button with an icon from the stock Font Awesome atlas, in the popup palette like the popups'
- * panels: indigo with a violet edge, corners rounded like the popup panels (POPUP_RADIUS), the edge and icon alien lime on hover. Plays the click and calls `onClick`
+ * One rounded-square top-right HUD button with a full-color icon image, in the popup palette like the popups'
+ * panels: indigo with a violet edge, corners rounded like the popup panels (POPUP_RADIUS), the edge alien lime and
+ * the panel lighter on hover. Plays the click and calls `onClick`
  * (on press on mobile, on release on desktop, like the close button). `lit` draws it hovered; `dim` draws it as if
  * under the popup backdrop and ignores the pointer (the tutorial's cow-button step).
  */
 function HudIconButton(props: {
   key?: string
   id: string
-  uvs: number[]
+  icon: string
   onClick: () => void
   lit?: boolean
   dim?: boolean
@@ -110,14 +116,10 @@ function HudIconButton(props: {
         if (!isMobile()) click()
       }}
     >
-      <Icon
+      <UiEntity
         key={`${props.id}_icon`}
-        src={atlasIconsFontAwesome.source}
-        uvs={props.uvs}
-        width={HUD_BUTTON_ICON_SIZE}
-        height={HUD_BUTTON_ICON_SIZE}
-        iconColor={shade(hovered ? POPUP_COLOR_ACCENT : POPUP_COLOR_TEXT)}
-        pointerFilter="none"
+        uiTransform={{ width: HUD_BUTTON_ICON_SIZE, height: HUD_BUTTON_ICON_SIZE, flexShrink: 0, pointerFilter: 'none' }}
+        uiBackground={{ textureMode: 'stretch', texture: { src: props.icon }, color: shade(ICON_TINT) }}
       />
     </UiEntity>
   )
@@ -313,8 +315,8 @@ function RedeemSpotlight(props: { now: number }) {
 /**
  * Top-right round icon buttons in the popup palette, after the crew label (`CrewLabel`): the cow opens the redeem samples window, the gear
  * opens settings (which also replays the tutorial). Under the cow, a small "+N" shows every payout this player gets
- * (`PayoutText`), so a player who is not probing still sees the crew earning for them. Both icons are placeholders from the stock
- * atlas; the atlas has no cow, so the redeem button uses its horse for now.
+ * (`PayoutText`), so a player who is not probing still sees the crew earning for them. The icons are full-color images
+ * (HUD_REDEEM_ICON, HUD_SETTINGS_ICON).
  * src/ui/behaviors.ts slides the row away while any popup is open.
  *
  * For the tutorial's last step, `setRedeemSpotlight(true)` lifts the row over the popup backdrop and spotlights the
@@ -352,7 +354,7 @@ class HudButtonsLayer extends Layer {
           <HudIconButton
             key="hud_redeem"
             id="btn_redeem_open"
-            uvs={atlasIconsFontAwesome.uv.horse}
+            icon={HUD_REDEEM_ICON}
             lit={spotlit}
             onClick={() => {
               for (const listener of this.redeemClickListeners) listener()
@@ -364,7 +366,7 @@ class HudButtonsLayer extends Layer {
         <HudIconButton
           key="hud_settings"
           id="btn_settings_open"
-          uvs={atlasIconsFontAwesome.uv.gear}
+          icon={HUD_SETTINGS_ICON}
           dim={spotlit}
           onClick={() => settingsLayer.open()}
         />
