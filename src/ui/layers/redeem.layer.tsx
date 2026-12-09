@@ -578,7 +578,7 @@ const TABS: Array<{ tab: RedeemTab; label: string }> = [
  * the streak, the countdown to 00:00 UTC); the cards are placeholders, and redeeming is not built yet. Cows: a
  * card per kind of cow (`COW_TYPES`) with its portrait, name and rarity, golden once this player has found it
  * golden, a silhouette until found (`getLocalPlayerCows`). Stats: a card per lifetime count from this player's save
- * (`getLocalPlayerStats`): corn eaten, tabloids read, cows probed and trauma (times crashed).
+ * (`getLocalPlayerStats`): corn eaten, tabloids read, cows probed and trauma (crashes).
  */
 class RedeemLayer extends Layer {
   constructor() {
@@ -676,7 +676,7 @@ class RedeemLayer extends Layer {
             <StatCard key="stat_corn" id="corn" label="Corn eaten" value={stats.cornEaten} />,
             <StatCard key="stat_tabloids" id="tabloids" label="Tabloids read" value={stats.tabloidsRead} />,
             <StatCard key="stat_probes" id="probes" label="Cows probed" value={stats.probes} />,
-            <StatCard key="stat_crashes" id="crashes" label="Trauma (times crashed)" value={stats.crashes} />
+            <StatCard key="stat_crashes" id="crashes" label="Trauma" value={stats.crashes} />
           ]
         )}
       </Column>
