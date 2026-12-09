@@ -214,6 +214,17 @@ export const COWS_PORTRAIT_BACKING = Color4.create(0.24, 0.22, 0.45, 1)
 /** Tint over an unfound kind's portrait (multiplies the image): near black, so only the outline shows. */
 export const COWS_SILHOUETTE_COLOR = Color4.create(0.03, 0.025, 0.08, 1)
 
+// MARK: Stats
+
+/**
+ * The cow window's Stats tab: one card per lifetime count (corn eaten, tabloids read, cows probed, trauma), stacked
+ * and centered. Card width, height, the gap between cards and the side padding inside each, in virtual pixels.
+ */
+export const STATS_CARD_WIDTH = 640
+export const STATS_CARD_HEIGHT = 88
+export const STATS_CARD_GAP = 16
+export const STATS_CARD_PADDING_X = 28
+
 // MARK: Admin panel
 
 /** The admin panel on the right edge, shown only to ADMIN_ADDRESSES wallets (src/admin/). Virtual pixels. */
@@ -255,15 +266,15 @@ export const PROBE_TARGET_HAND_OFFSET = 0.55
 
 // MARK: Settings
 
-/** Settings popup width, in virtual pixels. */
+/** Settings popup width; its height fits its rows. Virtual pixels. */
 export const SETTINGS_PANEL_WIDTH = 720
 
-/**
- * The settings popup's tab handles (Settings, Stats): the active tab's height and label size, as tall as the close
- * button that shares their row, like the cow window's.
- */
-export const SETTINGS_TAB_HEIGHT = POPUP_CLOSE_SIZE
-export const SETTINGS_TAB_FONT_SIZE = 24
+/** Padding inside the settings popup, in virtual pixels. */
+export const SETTINGS_PADDING = 28
+
+/** Title row height inside the settings popup, and the title's kit font size. */
+export const SETTINGS_HEADER_HEIGHT = POPUP_CLOSE_SIZE
+export const SETTINGS_TITLE_FONT_SIZE = 28
 
 /** Replay tutorial button in the settings popup, in virtual pixels. */
 export const SETTINGS_BUTTON_WIDTH = 320
@@ -274,20 +285,6 @@ export const SETTINGS_ROW_HEIGHT = 72
 export const SETTINGS_ROW_GAP = 12
 export const SETTINGS_ROW_FONT_SIZE = 20
 export const SETTINGS_TOGGLE_HEIGHT = 40
-
-/** Size of the number at the right end of each Stats row (kit font size). */
-export const SETTINGS_STAT_FONT_SIZE = 28
-
-/** Rows on the Stats tab, the taller of the two tabs; the window is sized to fit them. */
-const SETTINGS_STAT_ROWS = 4
-/** The kit Tabs panel's own padding, top plus bottom. */
-const SETTINGS_TABS_PANEL_PADDING_Y = 32
-/** Settings popup height: fixed, so switching tabs does not resize it. Virtual pixels. */
-export const SETTINGS_WINDOW_HEIGHT =
-  SETTINGS_TAB_HEIGHT +
-  SETTINGS_TABS_PANEL_PADDING_Y +
-  SETTINGS_STAT_ROWS * SETTINGS_ROW_HEIGHT +
-  (SETTINGS_STAT_ROWS - 1) * SETTINGS_ROW_GAP
 
 // MARK: Tutorial
 

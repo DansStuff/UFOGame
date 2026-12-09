@@ -18,6 +18,7 @@ import {
   getLocalPlayerCows,
   getLocalPlayerDailyBonus,
   getLocalPlayerSamples,
+  getLocalPlayerStats,
   sampleTierProgress,
   type LocalDailyBonus
 } from '../../samples'
@@ -72,7 +73,11 @@ import {
   REDEEM_TRACK_HEIGHT,
   REDEEM_TRACK_INSET_PERCENT,
   REDEEM_WINDOW_HEIGHT,
-  REDEEM_WINDOW_WIDTH
+  REDEEM_WINDOW_WIDTH,
+  STATS_CARD_GAP,
+  STATS_CARD_HEIGHT,
+  STATS_CARD_PADDING_X,
+  STATS_CARD_WIDTH
 } from '../constants'
 import { popupBackdropLayer } from './popupBackdrop.layer'
 import { CenteredText, CloseButton } from './popupParts'
@@ -506,15 +511,61 @@ function cowRows(): CowType[][] {
   return rows
 }
 
+// MARK: Stats tab
+
+/** One lifetime count on its own card: what it counts at the left, the number at the right. */
+function StatCard(props: { key?: string; id: string; label: string; value: number }) {
+  const id = `stat_card_${props.id}`
+  return (
+    <Row
+      key={id}
+      width={STATS_CARD_WIDTH}
+      height={STATS_CARD_HEIGHT}
+      spacing={0}
+      justifyContent="space-between"
+      alignItems="center"
+      padding={{ left: STATS_CARD_PADDING_X, right: STATS_CARD_PADDING_X }}
+      uiTransform={{ flexShrink: 0 }}
+    >
+      <Background
+        key={`${id}_chrome`}
+        backgroundColor={POPUP_COLOR_CARD}
+        borderColor={POPUP_COLOR_EDGE}
+        borderRadius={REDEEM_CARD_RADIUS}
+        borderWidth={2}
+      />
+      <Text
+        key={`${id}_label`}
+        value={props.label}
+        fontSize={REDEEM_SUMMARY_FONT_SIZE}
+        fontColor={POPUP_COLOR_TEXT}
+        textAlign="middle-left"
+        // Kit Text defaults to width 100% and flexShrink 0, which pushes the number out past the card's end.
+        uiTransform={{ width: 'auto', flexGrow: 1, flexShrink: 1, alignSelf: 'center' }}
+      />
+      <Text
+        key={`${id}_value`}
+        value={String(props.value)}
+        fontSize={REDEEM_SUMMARY_FONT_SIZE + 6}
+        fontColor={POPUP_COLOR_ACCENT}
+        textAlign="middle-right"
+        textWrap="nowrap"
+        uiTransform={{ width: 'auto', flexShrink: 0, alignSelf: 'center' }}
+      />
+    </Row>
+  )
+}
+
 // MARK: Tabs
 
-type RedeemTab = 'rewards' | 'cows'
+type RedeemTab = 'rewards' | 'cows' | 'stats'
 
 const TABS_ID = 'redeem_tabs'
 
 const TABS: Array<{ tab: RedeemTab; label: string }> = [
   { tab: 'rewards', label: 'Rewards' },
-  { tab: 'cows', label: 'Cows' }
+  { tab: 'cows', label: 'Cows' },
+  { tab: 'stats', label: 'Stats' }
 ]
 
 // MARK: RedeemLayer
@@ -526,7 +577,8 @@ const TABS: Array<{ tab: RedeemTab; label: string }> = [
  * player's progress along it (`samples/`), and the daily bonus card under it (`DailyBonusCard`: ready or claimed,
  * the streak, the countdown to 00:00 UTC); the cards are placeholders, and redeeming is not built yet. Cows: a
  * card per kind of cow (`COW_TYPES`) with its portrait, name and rarity, golden once this player has found it
- * golden, a silhouette until found (`getLocalPlayerCows`).
+ * golden, a silhouette until found (`getLocalPlayerCows`). Stats: a card per lifetime count from this player's save
+ * (`getLocalPlayerStats`): corn eaten, tabloids read, cows probed and trauma (times crashed).
  */
 class RedeemLayer extends Layer {
   constructor() {
@@ -583,7 +635,7 @@ class RedeemLayer extends Layer {
           tabs={TABS.map((entry) => ({
             id: entry.tab,
             label: entry.label,
-            content: () => (entry.tab === 'cows' ? this.cowsBody() : this.rewardsBody())
+            content: () => this.tabBody(entry.tab)
           }))}
         />
         <CloseButton
@@ -592,6 +644,42 @@ class RedeemLayer extends Layer {
           uiTransform={{ positionType: 'absolute', position: { top: 0, right: 0 } }}
         />
       </UiEntity>
+    )
+  }
+
+  private tabBody(tab: RedeemTab) {
+    if (tab === 'cows') return this.cowsBody()
+    if (tab === 'stats') return this.statsBody()
+    return this.rewardsBody()
+  }
+
+  private statsBody() {
+    const stats = getLocalPlayerStats()
+    return (
+      <Column
+        key="stats_body"
+        width="100%"
+        flexGrow={1}
+        spacing={STATS_CARD_GAP}
+        justifyContent="center"
+        alignItems="center"
+      >
+        {stats === null ? (
+          <CenteredText
+            key="stats_loading"
+            value="Loading stats..."
+            fontSize={REDEEM_SUMMARY_FONT_SIZE}
+            fontColor={POPUP_COLOR_MUTED}
+          />
+        ) : (
+          [
+            <StatCard key="stat_corn" id="corn" label="Corn eaten" value={stats.cornEaten} />,
+            <StatCard key="stat_tabloids" id="tabloids" label="Tabloids read" value={stats.tabloidsRead} />,
+            <StatCard key="stat_probes" id="probes" label="Cows probed" value={stats.probes} />,
+            <StatCard key="stat_crashes" id="crashes" label="Trauma (times crashed)" value={stats.crashes} />
+          ]
+        )}
+      </Column>
     )
   }
 
