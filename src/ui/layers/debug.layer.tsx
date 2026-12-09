@@ -16,7 +16,10 @@ function returnToShip(): void {
 }
 
 // MARK: DebugLayer
-/** Temporary debug controls. One button returns the player to the scene spawn; Crash (while `CRASH_DEBUG_ENABLED`) crashes the ship for everyone. */
+/**
+ * Temporary debug controls. One button returns the player to the scene spawn; Crash (while `CRASH_DEBUG_ENABLED`) crashes the ship for everyone.
+ * Not shown: left out of the HUD's layer list (layers/index.ts), kept in case the buttons come back.
+ */
 class DebugLayer extends Layer {
   constructor() {
     super({ id: 'debug', zone: ZoneType.BottomCenter, zIndex: 2 })
