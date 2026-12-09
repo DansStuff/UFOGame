@@ -227,9 +227,6 @@ async function load(address: string): Promise<void> {
     const isNew = stored === null
     const earnedWhileLoading = COUNTERS.some((counter) => earned[counter] > 0)
     if (isNew || earnedWhileLoading || foundWhileLoading || tutorialWhileLoading) dirty.add(address)
-    console.log(
-      `[SERVER] Stats loaded for ${address}: ${entry.samples} samples, ${entry.probes} probes, ${Object.keys(entry.cows).length} cows${isNew ? ' (new save)' : ''}`
-    )
     publish()
   } catch (error) {
     // Never fall back to a fresh save here: writing it would wipe the real one.
@@ -380,7 +377,6 @@ export function recordTutorialSeen(playerAddress: string): void {
   if (!ADDRESS.test(address)) return
   addStats(address, { ...emptyStats(), tutorialSeen: true })
   publish()
-  console.log(`[SERVER] Tutorial finished by ${address}`)
 }
 
 /**
@@ -401,7 +397,6 @@ export function claimDailyBonus(playerAddress: string, now: number = Date.now())
   entry.samples += status.bonus
   dirty.add(address)
   publish()
-  console.log(`[SERVER] Daily bonus for ${address}: +${status.bonus} (streak day ${status.streakDay})`)
   // Saved now, not at the next flush, so a server restart cannot hand the same day's bonus out twice.
   void flushAll()
   return status.bonus
