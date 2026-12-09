@@ -35,6 +35,7 @@ import {
   POPUP_COLOR_GOLD,
   POPUP_COLOR_PANEL,
   POPUP_COLOR_TEXT,
+  POPUP_RADIUS,
   PROBE_REWARD_COLOR,
   PROBE_REWARD_OUTLINE_COLOR
 } from '../constants'
@@ -44,8 +45,8 @@ import { settingsLayer } from './settings.layer'
 const hudHovered = new Map<string, boolean>()
 
 /**
- * One round top-right HUD button with an icon from the stock Font Awesome atlas, in the popup palette like the popups'
- * close button: indigo with a violet edge, the edge and icon alien lime on hover. Plays the click and calls `onClick`
+ * One rounded-square top-right HUD button with an icon from the stock Font Awesome atlas, in the popup palette like the popups'
+ * panels: indigo with a violet edge, corners rounded like the popup panels (POPUP_RADIUS), the edge and icon alien lime on hover. Plays the click and calls `onClick`
  * (on press on mobile, on release on desktop, like the close button).
  */
 function HudIconButton(props: { key?: string; id: string; uvs: number[]; onClick: () => void }) {
@@ -57,7 +58,7 @@ function HudIconButton(props: { key?: string; id: string; uvs: number[]; onClick
       uiTransform={{
         width: HUD_BUTTON_SIZE,
         height: HUD_BUTTON_SIZE,
-        borderRadius: `${HUD_BUTTON_SIZE_VH / 2}vh`,
+        borderRadius: POPUP_RADIUS,
         borderWidth: 2,
         borderColor: hovered ? POPUP_COLOR_ACCENT : POPUP_COLOR_EDGE,
         alignItems: 'center',
