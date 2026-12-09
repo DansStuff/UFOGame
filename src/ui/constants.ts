@@ -217,7 +217,7 @@ export const COWS_SILHOUETTE_COLOR = Color4.create(0.03, 0.025, 0.08, 1)
 // MARK: Stats
 
 /**
- * The cow window's Stats tab: one card per lifetime count (corn eaten, tabloids read, cows probed, trauma), stacked
+ * The cow window's Stats tab: one card per lifetime count (corn eaten, tabloids read, cows probed, times crashed), stacked
  * and centered. Card width, height, the gap between cards and the side padding inside each, in virtual pixels.
  */
 export const STATS_CARD_WIDTH = 640

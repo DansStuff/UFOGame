@@ -62,7 +62,7 @@ type PlayerStats = {
   cornEaten: number
   /** Newsstands the ship flew over while this player was in the scene (each one shows the tabloids). */
   tabloidsRead: number
-  /** Crashes while this player was in the scene ("Trauma" on the Stats tab). */
+  /** Crashes while this player was in the scene ("Times crashed" on the Stats tab). */
   crashes: number
   /** Kinds found, by COW_TYPES id; true once found golden. No prototype (see `stats`). */
   cows: FoundCows
