@@ -74,6 +74,28 @@ export const HUD_BUTTON_GAP = 12
 export const HUD_ZONE_INSET = 8
 
 /**
+ * Stacking of the top-right row: under the probe "+N" fly-ups normally, and lifted over the popup backdrop (9) but
+ * under the tutorial panel (20) for the tutorial's last step, which spotlights the cow button.
+ */
+export const HUD_Z_INDEX = 3
+export const HUD_SPOTLIGHT_Z_INDEX = 15
+
+/**
+ * The tutorial's spotlight on the cow button: a lime ring HUD_SPOTLIGHT_RING_GAP outside the button that breathes
+ * out a further HUD_SPOTLIGHT_RING_PULSE every HUD_SPOTLIGHT_RING_PERIOD_SECONDS, and a caption under it,
+ * right-aligned with the button. Virtual pixels.
+ */
+export const HUD_SPOTLIGHT_RING_GAP = 8
+export const HUD_SPOTLIGHT_RING_PULSE = 10
+export const HUD_SPOTLIGHT_RING_WIDTH = 5
+export const HUD_SPOTLIGHT_RING_PERIOD_SECONDS = 1.2
+export const HUD_SPOTLIGHT_CAPTION = 'Redeem samples for wearables!'
+export const HUD_SPOTLIGHT_CAPTION_WIDTH = 720
+export const HUD_SPOTLIGHT_CAPTION_HEIGHT = 60
+export const HUD_SPOTLIGHT_CAPTION_GAP = 30
+export const HUD_SPOTLIGHT_CAPTION_FONT_SIZE = 40
+
+/**
  * The crew label left of the top-right buttons: floating outlined text, right-aligned, no box. The rarity multiplier
  * on top (gold once the crew boosts it), the player count under it. As tall as the buttons; virtual pixels otherwise.
  * When the multiplier changes, its line pops HUD_CREW_PULSE_SCALE times bigger and eases back over
@@ -272,8 +294,9 @@ export const TUTORIAL_DEFAULT_ASPECT = 1
 export const TUTORIAL_DEFAULT_FPS = 6
 
 /**
- * Tutorial pages, shown in this order. Files live in assets/images/tutorial/ and are
- * numbered to match; the scene cannot list a folder at runtime, so add new pages here.
+ * Tutorial pages, shown in this order. After the last one the panel leaves and the tutorial spotlights the cow
+ * button over the dimmed backdrop (HUD_SPOTLIGHT_*); clicking it ends the tutorial. Files live in
+ * assets/images/tutorial/ and are numbered to match; the scene cannot list a folder at runtime, so add new pages here.
  * Frames are picked by index in `sequence`; repeat an index to hold it longer.
  */
 export const TUTORIAL_PAGES: TutorialPage[] = [
@@ -307,9 +330,14 @@ export const TUTORIAL_PAGES: TutorialPage[] = [
     sequence: [0, 1],
     fps: 1.25,
     aspect: 3 / 2
-  },
-  { title: 'Redeem (coming soon)', frames: [] }
+  }
 ]
+
+/**
+ * After the opening fly-in, how long to wait for the player's save (which says whether they have finished the
+ * tutorial before) before showing the tutorial anyway.
+ */
+export const TUTORIAL_SEEN_WAIT_SECONDS = 5
 
 /** Padding inside the tutorial popup, in virtual pixels. The image fits inside it. */
 export const TUTORIAL_PADDING = 16
@@ -320,7 +348,7 @@ export const TUTORIAL_TITLE_HEIGHT = 112
 /** Theme-base px for the tutorial title and text-only pages (theme h2 is 24). */
 export const TUTORIAL_TITLE_FONT_SIZE = 52
 
-/** Theme-base px for the Next / Done label (theme default is 14). */
+/** Theme-base px for the Next label (theme default is 14). */
 export const TUTORIAL_BUTTON_FONT_SIZE = 32
 
 /** Gap between the tutorial title, image and button row. */
@@ -330,7 +358,7 @@ export const TUTORIAL_PAGE_PULSE_SCALE = 1.04
 /** Seconds for the page-change pulse, grow and shrink together. */
 export const TUTORIAL_PAGE_PULSE_SECONDS = 0.2
 
-/** Next / Done button size, in virtual pixels. */
+/** Next button size, in virtual pixels. */
 export const TUTORIAL_BUTTON_WIDTH = 350
 export const TUTORIAL_BUTTON_HEIGHT = 98
 

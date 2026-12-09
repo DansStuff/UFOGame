@@ -22,7 +22,9 @@ export const PlayerSamplesState = engine.defineComponent('samples:PlayerState', 
       cows: Schemas.Array(Schemas.Map({ id: Schemas.String, golden: Schemas.Boolean })),
       /** UTC day number of this player's last daily bonus claim (-1 for never), and the streak day it was. */
       dailyDay: Schemas.Int,
-      dailyStreak: Schemas.Int
+      dailyStreak: Schemas.Int,
+      /** True once this player has finished the tutorial. */
+      tutorialSeen: Schemas.Boolean
     })
   )
 })
@@ -37,6 +39,7 @@ export type PlayerSamplesEntry = {
   cows: Array<{ id: string; golden: boolean }>
   dailyDay: number
   dailyStreak: number
+  tutorialSeen: boolean
 }
 
 let stateEntity: Entity | null = null
@@ -76,6 +79,15 @@ export function getPlayerDaily(address: string): DailyRecord | null {
   const key = address.toLowerCase()
   const entry = PlayerSamplesState.get(stateEntity).players.find((player) => player.address === key)
   return entry === undefined ? null : { lastDay: entry.dailyDay, streak: entry.dailyStreak }
+}
+
+/** Whether this player has finished the tutorial, or null until the server has loaded it and the state has synced. */
+export function getPlayerTutorialSeen(address: string): boolean | null {
+  stateEntity = findSyncedSingleton(PlayerSamplesState, stateEntity)
+  if (stateEntity === null) return null
+  const key = address.toLowerCase()
+  const entry = PlayerSamplesState.get(stateEntity).players.find((player) => player.address === key)
+  return entry === undefined ? null : entry.tutorialSeen
 }
 
 /** Server-only. Replaces the synced list. */

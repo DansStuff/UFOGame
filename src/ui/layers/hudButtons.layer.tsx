@@ -28,7 +28,19 @@ import {
   HUD_PAYOUT_POP_FRACTION,
   HUD_PAYOUT_SECONDS,
   HUD_PAYOUT_WIDTH,
+  HUD_SPOTLIGHT_CAPTION,
+  HUD_SPOTLIGHT_CAPTION_FONT_SIZE,
+  HUD_SPOTLIGHT_CAPTION_GAP,
+  HUD_SPOTLIGHT_CAPTION_HEIGHT,
+  HUD_SPOTLIGHT_CAPTION_WIDTH,
+  HUD_SPOTLIGHT_RING_GAP,
+  HUD_SPOTLIGHT_RING_PERIOD_SECONDS,
+  HUD_SPOTLIGHT_RING_PULSE,
+  HUD_SPOTLIGHT_RING_WIDTH,
+  HUD_SPOTLIGHT_Z_INDEX,
+  HUD_Z_INDEX,
   HUD_ZONE_INSET,
+  POPUP_BACKDROP_OPACITY,
   POPUP_COLOR_ACCENT,
   POPUP_COLOR_CARD,
   POPUP_COLOR_EDGE,
@@ -44,14 +56,32 @@ import { settingsLayer } from './settings.layer'
 
 const hudHovered = new Map<string, boolean>()
 
+/** `color` as it looks under the popup backdrop: darkened by its opacity. */
+function dimmed(color: Color4): Color4 {
+  const k = 1 - POPUP_BACKDROP_OPACITY
+  return Color4.create(color.r * k, color.g * k, color.b * k, color.a)
+}
+
 /**
  * One rounded-square top-right HUD button with an icon from the stock Font Awesome atlas, in the popup palette like the popups'
  * panels: indigo with a violet edge, corners rounded like the popup panels (POPUP_RADIUS), the edge and icon alien lime on hover. Plays the click and calls `onClick`
- * (on press on mobile, on release on desktop, like the close button).
+ * (on press on mobile, on release on desktop, like the close button). `lit` draws it hovered; `dim` draws it as if
+ * under the popup backdrop and ignores the pointer (the tutorial's cow-button step).
  */
-function HudIconButton(props: { key?: string; id: string; uvs: number[]; onClick: () => void }) {
-  const hovered = hudHovered.get(props.id) === true
-  const click = withClick(props.onClick)
+function HudIconButton(props: {
+  key?: string
+  id: string
+  uvs: number[]
+  onClick: () => void
+  lit?: boolean
+  dim?: boolean
+}) {
+  const dim = props.dim === true
+  const hovered = !dim && (props.lit === true || hudHovered.get(props.id) === true)
+  const shade = (color: Color4) => (dim ? dimmed(color) : color)
+  const click = withClick(() => {
+    if (!dim) props.onClick()
+  })
   return (
     <UiEntity
       key={props.id}
@@ -60,13 +90,13 @@ function HudIconButton(props: { key?: string; id: string; uvs: number[]; onClick
         height: HUD_BUTTON_SIZE,
         borderRadius: POPUP_RADIUS,
         borderWidth: 2,
-        borderColor: hovered ? POPUP_COLOR_ACCENT : POPUP_COLOR_EDGE,
+        borderColor: shade(hovered ? POPUP_COLOR_ACCENT : POPUP_COLOR_EDGE),
         alignItems: 'center',
         justifyContent: 'center',
         flexShrink: 0,
         pointerFilter: 'block'
       }}
-      uiBackground={{ color: hovered ? POPUP_COLOR_CARD : POPUP_COLOR_PANEL }}
+      uiBackground={{ color: shade(hovered ? POPUP_COLOR_CARD : POPUP_COLOR_PANEL) }}
       onMouseEnter={() => {
         hudHovered.set(props.id, true)
       }}
@@ -86,7 +116,7 @@ function HudIconButton(props: { key?: string; id: string; uvs: number[]; onClick
         uvs={props.uvs}
         width={HUD_BUTTON_ICON_SIZE}
         height={HUD_BUTTON_ICON_SIZE}
-        iconColor={hovered ? POPUP_COLOR_ACCENT : POPUP_COLOR_TEXT}
+        iconColor={shade(hovered ? POPUP_COLOR_ACCENT : POPUP_COLOR_TEXT)}
         pointerFilter="none"
       />
     </UiEntity>
@@ -111,8 +141,8 @@ function luckPulse(luck: number, now: number): number {
   return lerp(HUD_CREW_PULSE_SCALE, 1, easingFunctions.easeOutCubic(t))
 }
 
-/** One right-aligned outlined line of the crew label. */
-function CrewLine(props: { key?: string; id: string; value: string; fontSize: number; color: Color4 }) {
+/** One right-aligned outlined line of the crew label. `dim` draws it as if under the popup backdrop. */
+function CrewLine(props: { key?: string; id: string; value: string; fontSize: number; color: Color4; dim: boolean }) {
   return (
     <UiEntity key={props.id} uiTransform={{ width: '100%', height: '50%', pointerFilter: 'none' }}>
       <OutlinedText
@@ -120,8 +150,8 @@ function CrewLine(props: { key?: string; id: string; value: string; fontSize: nu
         id={props.id}
         value={props.value}
         fontSize={props.fontSize}
-        color={props.color}
-        outline={PROBE_REWARD_OUTLINE_COLOR}
+        color={props.dim ? dimmed(props.color) : props.color}
+        outline={props.dim ? dimmed(PROBE_REWARD_OUTLINE_COLOR) : PROBE_REWARD_OUTLINE_COLOR}
         outlinePixels={HUD_CREW_OUTLINE_PIXELS}
         textAlign="middle-right"
       />
@@ -132,9 +162,9 @@ function CrewLine(props: { key?: string; id: string; value: string; fontSize: nu
 /**
  * The crew label: floating outlined text left of the buttons, the rarity multiplier the crew gives the next cow
  * (`cowLuck`, gold once above x1, popping when it changes) over the players in the crew (with an admin's pretend
- * players).
+ * players). `dim` draws it as if under the popup backdrop.
  */
-function CrewLabel(props: { now: number }) {
+function CrewLabel(props: { now: number; dim: boolean }) {
   const players = crewPlayerCount()
   const luck = cowLuck(players)
   const pulse = luckPulse(luck, props.now)
@@ -154,12 +184,14 @@ function CrewLabel(props: { now: number }) {
         value={`Rarity ${formatMultiplier(luck)}`}
         fontSize={Math.round(HUD_CREW_RARITY_FONT_SIZE * pulse)}
         color={luck > 1 ? POPUP_COLOR_GOLD : POPUP_COLOR_TEXT}
+        dim={props.dim}
       />
       <CrewLine
         id="hud_crew_players"
         value={`${players} ${players === 1 ? 'player' : 'players'}`}
         fontSize={HUD_CREW_PLAYERS_FONT_SIZE}
         color={POPUP_COLOR_TEXT}
+        dim={props.dim}
       />
     </UiEntity>
   )
@@ -231,6 +263,52 @@ function PayoutText(props: { now: number; payout: { amount: number; startedAt: n
   )
 }
 
+// MARK: Spotlight
+
+/**
+ * The tutorial's spotlight on the cow button: a lime ring around it that breathes in and out, and a caption under
+ * it, right-aligned with the button. Both ignore the pointer. Children of the button's slot, which is the button's size.
+ */
+function RedeemSpotlight(props: { now: number }) {
+  const phase = (props.now / 1000 / HUD_SPOTLIGHT_RING_PERIOD_SECONDS) * Math.PI * 2
+  const inset = -(HUD_SPOTLIGHT_RING_GAP + HUD_SPOTLIGHT_RING_PULSE * (0.5 - 0.5 * Math.cos(phase)))
+  return [
+    <UiEntity
+      key="hud_spotlight_ring"
+      uiTransform={{
+        positionType: 'absolute',
+        position: { top: inset, left: inset, right: inset, bottom: inset },
+        borderRadius: POPUP_RADIUS - inset,
+        borderWidth: HUD_SPOTLIGHT_RING_WIDTH,
+        borderColor: POPUP_COLOR_ACCENT,
+        pointerFilter: 'none'
+      }}
+    />,
+    <UiEntity
+      key="hud_spotlight_caption"
+      uiTransform={{
+        positionType: 'absolute',
+        position: { top: '100%', right: 0 },
+        width: HUD_SPOTLIGHT_CAPTION_WIDTH,
+        height: HUD_SPOTLIGHT_CAPTION_HEIGHT,
+        margin: { top: HUD_SPOTLIGHT_CAPTION_GAP },
+        pointerFilter: 'none'
+      }}
+    >
+      <OutlinedText
+        key="hud_spotlight_caption_text"
+        id="hud_spotlight_caption_text"
+        value={HUD_SPOTLIGHT_CAPTION}
+        fontSize={HUD_SPOTLIGHT_CAPTION_FONT_SIZE}
+        color={POPUP_COLOR_ACCENT}
+        outline={PROBE_REWARD_OUTLINE_COLOR}
+        outlinePixels={HUD_PAYOUT_OUTLINE_PIXELS}
+        textAlign="middle-right"
+      />
+    </UiEntity>
+  ]
+}
+
 // MARK: HudButtonsLayer
 /**
  * Top-right round icon buttons in the popup palette, after the crew label (`CrewLabel`): the cow opens the redeem samples window, the gear
@@ -238,23 +316,48 @@ function PayoutText(props: { now: number; payout: { amount: number; startedAt: n
  * (`PayoutText`), so a player who is not probing still sees the crew earning for them. Both icons are placeholders from the stock
  * atlas; the atlas has no cow, so the redeem button uses its horse for now.
  * src/ui/behaviors.ts slides the row away while any popup is open.
+ *
+ * For the tutorial's last step, `setRedeemSpotlight(true)` lifts the row over the popup backdrop and spotlights the
+ * cow button (`RedeemSpotlight`), drawing the crew label and the gear as if still under the backdrop, where the gear
+ * cannot be clicked. `onRedeemClicked` listeners hear every click on the cow button, before the cow window opens.
  */
 class HudButtonsLayer extends Layer {
+  private redeemSpotlit = false
+  private redeemClickListeners: Array<() => void> = []
+
   constructor() {
-    super({ id: 'hud-buttons', zone: ZoneType.TopRight, canBeHidden: true, zIndex: 3 })
+    super({ id: 'hud-buttons', zone: ZoneType.TopRight, canBeHidden: true, zIndex: HUD_Z_INDEX })
+  }
+
+  /** Spotlights the cow button over the popup backdrop, or puts the row back under it. */
+  setRedeemSpotlight(on: boolean): void {
+    if (on === this.redeemSpotlit) return
+    this.redeemSpotlit = on
+    // Layer.render reads zIndex every frame; the kit has no setter for it.
+    ;(this as { zIndex?: number }).zIndex = on ? HUD_SPOTLIGHT_Z_INDEX : HUD_Z_INDEX
+  }
+
+  onRedeemClicked(listener: () => void): void {
+    this.redeemClickListeners.push(listener)
   }
 
   protected body() {
     const now = Date.now()
+    const spotlit = this.redeemSpotlit
     return (
       <Row key="hud_buttons" spacing={HUD_BUTTON_GAP} width="auto" height="auto" alignItems="flex-start">
-        <CrewLabel now={now} />
+        <CrewLabel now={now} dim={spotlit} />
         <UiEntity key="hud_redeem_slot" uiTransform={{ flexDirection: 'column', flexShrink: 0 }}>
+          {spotlit ? RedeemSpotlight({ now }) : null}
           <HudIconButton
             key="hud_redeem"
             id="btn_redeem_open"
             uvs={atlasIconsFontAwesome.uv.horse}
-            onClick={() => redeemLayer.open()}
+            lit={spotlit}
+            onClick={() => {
+              for (const listener of this.redeemClickListeners) listener()
+              redeemLayer.open()
+            }}
           />
           {payout !== null ? <PayoutText now={now} payout={payout} /> : null}
         </UiEntity>
@@ -262,6 +365,7 @@ class HudButtonsLayer extends Layer {
           key="hud_settings"
           id="btn_settings_open"
           uvs={atlasIconsFontAwesome.uv.gear}
+          dim={spotlit}
           onClick={() => settingsLayer.open()}
         />
       </Row>

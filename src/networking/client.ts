@@ -57,6 +57,16 @@ export function requestProbe(abductableId: number): void {
   room.send('requestProbe', { requestedAt: Date.now(), abductableId })
 }
 
+/**
+ * Tells the server this player finished the tutorial, for their save.
+ * Returns false when the room cannot take the message yet, so the caller can retry.
+ */
+export function requestTutorialSeen(): boolean {
+  if (isServer() || !room.isReady()) return false
+  room.send('requestTutorialSeen', { requestedAt: Date.now() })
+  return true
+}
+
 /** Debug: asks the server to crash the ship now, wherever it is. The server ignores it unless `CRASH_DEBUG_ENABLED`. */
 export function requestDebugCrash(): void {
   if (isServer() || !room.isReady()) return

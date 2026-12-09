@@ -11,7 +11,7 @@ import { publishPlanetProps } from '../planetProps'
 import { probeClaimRejection, resetProbeClaims } from '../probing/claims'
 import { handleExtraPlayersRequest, handleForceGoldenRequest } from '../admin'
 import { cowProbeSamplesFor, cowTypeAt } from '../abduction/models'
-import { awardSamplesToCrew, claimDailyBonus, recordCowFound, recordProbe } from '../samples'
+import { awardSamplesToCrew, claimDailyBonus, recordCowFound, recordProbe, recordTutorialSeen } from '../samples'
 import {
   applyAbductableProbeTaken,
   applyRoundEnded,
@@ -159,6 +159,9 @@ export function setupStateMachine(): void {
     onActivity: (from) => {
       noteActivity(from)
       console.log(`[SERVER] Activity reported by ${from}`)
+    },
+    onTutorialSeen: (from) => {
+      recordTutorialSeen(from)
     },
     onDebugCrash: (from) => {
       const result = forceCrash()

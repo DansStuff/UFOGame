@@ -24,6 +24,10 @@ export const Messages = {
   requestActivity: Schemas.Map({
     reportedAt: Schemas.Int64
   }),
+  /** This player finished the tutorial; the server keeps it in their save so it does not show again. */
+  requestTutorialSeen: Schemas.Map({
+    requestedAt: Schemas.Int64
+  }),
   /** Debug: crash the ship wherever it is (`CRASH_DEBUG_ENABLED`). */
   requestDebugCrash: Schemas.Map({
     requestedAt: Schemas.Int64

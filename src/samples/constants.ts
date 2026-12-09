@@ -28,6 +28,9 @@ export const COWS_STORAGE_KEY = 'cows'
  */
 export const DAILY_STORAGE_KEY = 'daily'
 
+/** Player Storage key holding `true` once a player has finished the tutorial. Absent until then. */
+export const TUTORIAL_STORAGE_KEY = 'tutorial'
+
 // MARK: Daily bonus
 
 /**

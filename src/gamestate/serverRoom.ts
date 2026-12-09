@@ -11,6 +11,7 @@ export type ServerInboxHandlers = {
   onInitialState: (playerAddress: string) => void
   onProbe: (playerAddress: string, abductableId: number) => void
   onActivity: (playerAddress: string) => void
+  onTutorialSeen: (playerAddress: string) => void
   onDebugCrash: (playerAddress: string) => void
   /** `playerAddress` is the transport-reported sender, so it can be trusted for the admin check. */
   onAdminForceGolden: (playerAddress: string, enabled: boolean) => void
@@ -115,6 +116,11 @@ export function setupServerInbox(handlers: ServerInboxHandlers): void {
   room.onMessage('requestActivity', (_data, context) => {
     if (!context) return
     handlers.onActivity(context.from)
+  })
+
+  room.onMessage('requestTutorialSeen', (_data, context) => {
+    if (!context) return
+    handlers.onTutorialSeen(context.from)
   })
 
   room.onMessage('requestDebugCrash', (_data, context) => {

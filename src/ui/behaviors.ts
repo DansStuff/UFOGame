@@ -1,13 +1,16 @@
 /**
- * Opens the tutorial when the
- * camera fly-in lands, advances its flipbook, and hides the top-right buttons and
- * the mobile controls while a popup covers them.
+ * Opens the tutorial when the camera fly-in lands, for a player whose save says they have not finished it, advances
+ * its flipbook, runs its last step (the cow button spotlit over the backdrop until clicked) and tells the server when
+ * it is finished. Hides the top-right buttons and the mobile controls while a popup covers them.
  * Layout lives in src/ui/layers. This file is the only thing that changes those values.
  */
 import { engine, InputAction, TouchScreenControls } from '@dcl/sdk/ecs'
 import { isServer } from '@dcl/sdk/network'
 import { onIntroFinished } from '../camera/intro'
 import { isCutscenePlaying } from '../crash/cutsceneState'
+import { requestTutorialSeen } from '../networking/client'
+import { getLocalPlayerTutorialSeen } from '../samples'
+import { TUTORIAL_SEEN_WAIT_SECONDS } from './constants'
 import { hudButtonsLayer, tickPayout } from './layers/hudButtons.layer'
 import { popupBackdropLayer } from './layers/popupBackdrop.layer'
 import { redeemLayer } from './layers/redeem.layer'
@@ -23,29 +26,67 @@ const STOCK_HIDDEN_TOUCH_BUTTONS = [
   InputAction.IA_ACTION_6
 ]
 
-let popupWasOpen = false
+let hudWasHidden = false
+let controlsWereHidden = false
 
-/** Hides the top-right buttons, joystick and touch buttons while the tutorial, redeem or settings popup is open, or the crash cutscene plays. */
+/**
+ * Hides the top-right buttons while the tutorial panel, redeem or settings popup is open, or the crash cutscene
+ * plays, and the joystick and touch buttons then and during the tutorial's cow-button step too. The step itself
+ * lifts the top-right buttons over the backdrop.
+ */
 function syncPopupCovers(): void {
-  const open = tutorialLayer.isOpen || redeemLayer.isOpen || settingsLayer.isOpen || isCutscenePlaying()
-  if (open === popupWasOpen) return
-  popupWasOpen = open
-  if (open) {
-    hudButtonsLayer.hide()
+  const hudHidden = tutorialLayer.isPanelOpen || redeemLayer.isOpen || settingsLayer.isOpen || isCutscenePlaying()
+  hudButtonsLayer.setRedeemSpotlight(tutorialLayer.isSpotlightingRedeem && !hudHidden)
+  if (hudHidden !== hudWasHidden) {
+    hudWasHidden = hudHidden
+    if (hudHidden) hudButtonsLayer.hide()
+    else hudButtonsLayer.show()
+  }
+  const controlsHidden = hudHidden || tutorialLayer.isOpen
+  if (controlsHidden === controlsWereHidden) return
+  controlsWereHidden = controlsHidden
+  if (controlsHidden) {
     TouchScreenControls.hideAll()
     TouchScreenControls.hideJoystick()
     return
   }
-  hudButtonsLayer.show()
   TouchScreenControls.showAll()
   TouchScreenControls.hide(STOCK_HIDDEN_TOUCH_BUTTONS)
   TouchScreenControls.showJoystick()
 }
 
+/** Seconds the landed fly-in has waited for the save, or null when the tutorial is not waiting to open. */
+let tutorialWait: number | null = null
+/** True when the player finished the tutorial and the server has not been told yet (the room was not ready). */
+let tutorialSeenUnsent = false
+
+/**
+ * Opens the tutorial once the save says this player has not finished it before, or after TUTORIAL_SEEN_WAIT_SECONDS
+ * without an answer. Then retries telling the server the tutorial is finished until the room takes it.
+ */
+function tickTutorialSave(dt: number): void {
+  if (tutorialWait !== null) {
+    tutorialWait += dt
+    const seen = getLocalPlayerTutorialSeen()
+    if (seen !== null || tutorialWait >= TUTORIAL_SEEN_WAIT_SECONDS) {
+      tutorialWait = null
+      if (seen !== true) tutorialLayer.open()
+    }
+  }
+  if (tutorialSeenUnsent && requestTutorialSeen()) tutorialSeenUnsent = false
+}
+
 export function registerUiBehaviors(): void {
   if (isServer()) return
-  onIntroFinished(() => tutorialLayer.open())
+  onIntroFinished(() => {
+    tutorialWait = 0
+  })
+  tutorialLayer.onFinished(() => {
+    tutorialSeenUnsent = true
+  })
+  hudButtonsLayer.onRedeemClicked(() => tutorialLayer.finish())
   engine.addSystem(function UiBehaviorSystem(dt: number) {
+    tickTutorialSave(dt)
     tutorialLayer.tick(dt)
     popupBackdropLayer.tick(dt)
     tickPayout()

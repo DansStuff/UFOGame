@@ -94,8 +94,10 @@ const PAGE_PULSE_ID = 'tutorial_page_pulse'
 /**
  * Centered tutorial popup in the popup palette, POPUP_PANEL_WIDTH x POPUP_PANEL_HEIGHT on the FullScreen zone,
  * over the dimmed popup backdrop (`popupBackdropLayer`),
- * with one page image and a Next button; the last page's button reads Done and closes.
- * Hidden until src/ui/behaviors.ts opens it when the camera fly-in lands.
+ * with one page image and a Next button. Next on the last page starts the last step: the panel slides away, the
+ * backdrop stays, and src/ui/behaviors.ts lifts the top-right row over it with the cow button spotlit
+ * (`hudButtonsLayer.setRedeemSpotlight`); clicking the cow button calls `finish()`, which ends the tutorial.
+ * Hidden until src/ui/behaviors.ts opens it when the camera fly-in lands, for a player who has not finished it before.
  * The image keeps its aspect and is centered in the space above the button. Each page is a
  * looping flipbook (see TutorialPage); src/ui/behaviors.ts advances it with tick(). All of a
  * page's frames are drawn stacked and the flipbook only changes which one is opaque.
@@ -104,6 +106,9 @@ class TutorialLayer extends Layer {
   private page = 0
   /** Seconds since the current page appeared. Drives its flipbook. */
   private elapsed = 0
+  /** The last step: the panel is gone and the tutorial waits for a click on the spotlit cow button. */
+  private spotlightingRedeem = false
+  private finishedListeners: Array<() => void> = []
 
   constructor() {
     super({
@@ -115,31 +120,52 @@ class TutorialLayer extends Layer {
     })
   }
 
+  /** True from open() until the tutorial ends, the cow-button step included. */
   get isOpen(): boolean {
+    return this.isPanelOpen || this.spotlightingRedeem
+  }
+
+  /** True while the page panel is up. */
+  get isPanelOpen(): boolean {
     return !this.visibility.isHidden
+  }
+
+  /** True during the last step, while the cow button is spotlit and waits for a click. */
+  get isSpotlightingRedeem(): boolean {
+    return this.spotlightingRedeem
+  }
+
+  /** Calls `listener` each time the player finishes the tutorial by clicking the spotlit cow button. */
+  onFinished(listener: () => void): void {
+    this.finishedListeners.push(listener)
   }
 
   /** Shows the tutorial from its first page. */
   open(): void {
     if (TUTORIAL_PAGES.length === 0) return
-    if (!this.isOpen) playSfx('uiWhooshIn')
+    if (!this.isPanelOpen) playSfx('uiWhooshIn')
     this.page = 0
     this.elapsed = 0
-    // No click handler: the tutorial closes only through its own button.
+    this.spotlightingRedeem = false
+    // No click handler: the pages close only through their own button, and the last step only through the cow button.
     popupBackdropLayer.open('tutorial')
     this.show()
   }
 
-  close(): void {
-    if (!this.isOpen) return
-    playSfx('uiWhooshOut')
+  /** Ends the tutorial from its last step. Called when the spotlit cow button is clicked; does nothing otherwise. */
+  finish(): void {
+    if (!this.spotlightingRedeem) return
+    this.spotlightingRedeem = false
     popupBackdropLayer.close('tutorial')
-    this.hide()
+    for (const listener of this.finishedListeners) listener()
   }
 
   private next(): void {
     if (this.page >= TUTORIAL_PAGES.length - 1) {
-      this.close()
+      // The backdrop stays held for the cow-button step.
+      playSfx('uiWhooshOut')
+      this.spotlightingRedeem = true
+      this.hide()
       return
     }
     this.page++
@@ -153,7 +179,6 @@ class TutorialLayer extends Layer {
   }
 
   protected body() {
-    const isLast = this.page >= TUTORIAL_PAGES.length - 1
     const page = TUTORIAL_PAGES[this.page]
     const frames = page?.frames ?? []
     const shownFrame = page ? pageFrameIndex(page, this.elapsed) : -1
@@ -267,7 +292,7 @@ class TutorialLayer extends Layer {
             <ButtonText
               key="btn_tutorial_next"
               id="btn_tutorial_next"
-              textLabel={isLast ? 'Done' : 'Next'}
+              textLabel="Next"
               width={TUTORIAL_BUTTON_WIDTH}
               height={TUTORIAL_BUTTON_HEIGHT}
               fontSize={TUTORIAL_BUTTON_FONT_SIZE}

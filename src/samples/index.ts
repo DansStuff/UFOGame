@@ -11,6 +11,7 @@
  * changed, and saved once more when they leave. Anything earned while a save is still loading
  * is held and added when it arrives. Loaded stats of players in the scene are synced in
  * `PlayerSamplesState` (`state.ts`).
+ * The save also keeps whether the player has finished the tutorial (`recordTutorialSeen`), so it shows only once.
  * Client: `getLocalPlayerSamples` reads this player's entry for the HUD.
  */
 import { engine, PlayerIdentityData } from '@dcl/sdk/ecs'
@@ -26,7 +27,8 @@ import {
   SAMPLES_LOAD_RETRY_SECONDS,
   SAMPLES_MAX_CONCURRENT_LOADS,
   SAMPLES_ROSTER_POLL_SECONDS,
-  SAMPLES_STORAGE_KEY
+  SAMPLES_STORAGE_KEY,
+  TUTORIAL_STORAGE_KEY
 } from './constants'
 import {
   dailyBonusStatus,
@@ -40,6 +42,7 @@ import {
   getPlayerCows,
   getPlayerDaily,
   getPlayerSamples,
+  getPlayerTutorialSeen,
   resetPlayerSamplesState,
   writePlayerSamples,
   type FoundCows,
@@ -60,6 +63,8 @@ type PlayerStats = {
   /** UTC day number of the last daily bonus claim (-1 for never), and the streak day it was. Not added by `addStats`. */
   dailyDay: number
   dailyStreak: number
+  /** True once this player has finished the tutorial. Sticks once set. */
+  tutorialSeen: boolean
 }
 
 function noCows(): FoundCows {
@@ -67,7 +72,7 @@ function noCows(): FoundCows {
 }
 
 function emptyStats(): PlayerStats {
-  return { samples: 0, probes: 0, cows: noCows(), dailyDay: -1, dailyStreak: 0 }
+  return { samples: 0, probes: 0, cows: noCows(), dailyDay: -1, dailyStreak: 0, tutorialSeen: false }
 }
 
 /** Adds `from`'s found cows into `into`. Golden sticks once set. */
@@ -127,7 +132,8 @@ function publish(): void {
       probes: entry.probes,
       cows: Object.keys(entry.cows).map((id) => ({ id, golden: entry.cows[id] === true })),
       dailyDay: entry.dailyDay,
-      dailyStreak: entry.dailyStreak
+      dailyStreak: entry.dailyStreak,
+      tutorialSeen: entry.tutorialSeen
     })
   }
   writePlayerSamples(players)
@@ -141,11 +147,12 @@ function parseStoredCount(value: unknown): number {
 async function load(address: string): Promise<void> {
   loading.add(address)
   try {
-    const [storedSamples, storedProbes, storedCows, storedDaily] = await Promise.all([
+    const [storedSamples, storedProbes, storedCows, storedDaily, storedTutorial] = await Promise.all([
       Storage.player.get<number>(address, SAMPLES_STORAGE_KEY),
       Storage.player.get<number>(address, PROBES_STORAGE_KEY),
       Storage.player.get<unknown>(address, COWS_STORAGE_KEY),
-      Storage.player.get<unknown>(address, DAILY_STORAGE_KEY)
+      Storage.player.get<unknown>(address, DAILY_STORAGE_KEY),
+      Storage.player.get<unknown>(address, TUTORIAL_STORAGE_KEY)
     ])
     const earned = pending[address] ?? emptyStats()
     delete pending[address]
@@ -158,11 +165,13 @@ async function load(address: string): Promise<void> {
       probes: parseStoredCount(storedProbes) + earned.probes,
       cows,
       dailyDay: daily.lastDay,
-      dailyStreak: daily.streak
+      dailyStreak: daily.streak,
+      tutorialSeen: storedTutorial === true || earned.tutorialSeen
     }
     // New keys, or anything earned while loading, are written at the next flush.
     const isNew = storedSamples === null || storedProbes === null || storedCows === null
-    if (isNew || earned.samples > 0 || earned.probes > 0 || foundWhileLoading) dirty.add(address)
+    const tutorialWhileLoading = earned.tutorialSeen && storedTutorial !== true
+    if (isNew || earned.samples > 0 || earned.probes > 0 || foundWhileLoading || tutorialWhileLoading) dirty.add(address)
     console.log(
       `[SERVER] Stats loaded for ${address}: ${stats[address].samples} samples, ${stats[address].probes} probes, ${Object.keys(cows).length} cows${isNew ? ' (new save)' : ''}`
     )
@@ -184,18 +193,20 @@ async function save(address: string): Promise<boolean> {
     samples: entry.samples,
     probes: entry.probes,
     cows: cowsForStorage(entry.cows),
-    daily: { day: entry.dailyDay, streak: entry.dailyStreak }
+    daily: { day: entry.dailyDay, streak: entry.dailyStreak },
+    tutorialSeen: entry.tutorialSeen
   }
   dirty.delete(address)
   // Storage skips a key whose value has not changed since its last confirmed write. The daily record is written only
-  // once there is a claim, so a player who never claims gets no key.
-  const [samplesOk, probesOk, cowsOk, dailyOk] = await Promise.all([
+  // once there is a claim, so a player who never claims gets no key; the tutorial flag likewise only once it is set.
+  const [samplesOk, probesOk, cowsOk, dailyOk, tutorialOk] = await Promise.all([
     Storage.player.set(address, SAMPLES_STORAGE_KEY, snapshot.samples),
     Storage.player.set(address, PROBES_STORAGE_KEY, snapshot.probes),
     Storage.player.set(address, COWS_STORAGE_KEY, snapshot.cows),
-    snapshot.daily.day >= 0 ? Storage.player.set(address, DAILY_STORAGE_KEY, snapshot.daily) : Promise.resolve(true)
+    snapshot.daily.day >= 0 ? Storage.player.set(address, DAILY_STORAGE_KEY, snapshot.daily) : Promise.resolve(true),
+    snapshot.tutorialSeen ? Storage.player.set(address, TUTORIAL_STORAGE_KEY, true) : Promise.resolve(true)
   ])
-  const ok = samplesOk && probesOk && cowsOk && dailyOk
+  const ok = samplesOk && probesOk && cowsOk && dailyOk && tutorialOk
   const current = stats[address]
   const changedDuringWrite =
     current !== undefined &&
@@ -203,6 +214,7 @@ async function save(address: string): Promise<boolean> {
       current.probes !== snapshot.probes ||
       current.dailyDay !== snapshot.daily.day ||
       current.dailyStreak !== snapshot.daily.streak ||
+      current.tutorialSeen !== snapshot.tutorialSeen ||
       JSON.stringify(cowsForStorage(current.cows)) !== JSON.stringify(snapshot.cows))
   // A failed write, or anything earned during it, keeps the player dirty for the next flush.
   if (!ok || changedDuringWrite) dirty.add(address)
@@ -267,13 +279,16 @@ function addStats(address: string, change: PlayerStats): void {
     entry.samples += change.samples
     entry.probes += change.probes
     const found = mergeCows(entry.cows, change.cows)
-    if (change.samples !== 0 || change.probes !== 0 || found) dirty.add(address)
+    const finishedTutorial = change.tutorialSeen && !entry.tutorialSeen
+    if (finishedTutorial) entry.tutorialSeen = true
+    if (change.samples !== 0 || change.probes !== 0 || found || finishedTutorial) dirty.add(address)
     return
   }
   const held = pending[address] ?? emptyStats()
   held.samples += change.samples
   held.probes += change.probes
   mergeCows(held.cows, change.cows)
+  held.tutorialSeen = held.tutorialSeen || change.tutorialSeen
   pending[address] = held
 }
 
@@ -303,6 +318,15 @@ export function recordCowFound(cowId: string, golden: boolean): void {
     addStats(address, { ...emptyStats(), cows })
   }
   publish()
+}
+
+/** Server-only. This player finished the tutorial: kept in their save so it does not show again. */
+export function recordTutorialSeen(playerAddress: string): void {
+  const address = playerAddress.toLowerCase()
+  if (!ADDRESS.test(address)) return
+  addStats(address, { ...emptyStats(), tutorialSeen: true })
+  publish()
+  console.log(`[SERVER] Tutorial finished by ${address}`)
 }
 
 /**
@@ -346,6 +370,13 @@ export function getLocalPlayerCows(): ReadonlyMap<string, boolean> | null {
   const address = getPlayer()?.userId
   if (!address) return null
   return getPlayerCows(address)
+}
+
+/** Whether this player has finished the tutorial before, or null until the server has loaded their save. */
+export function getLocalPlayerTutorialSeen(): boolean | null {
+  const address = getPlayer()?.userId
+  if (!address) return null
+  return getPlayerTutorialSeen(address)
 }
 
 export type LocalDailyBonus = DailyBonusStatus & {
