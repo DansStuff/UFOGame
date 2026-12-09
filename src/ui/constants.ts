@@ -255,15 +255,15 @@ export const PROBE_TARGET_HAND_OFFSET = 0.55
 
 // MARK: Settings
 
-/** Settings popup width; its height fits its rows. Virtual pixels. */
+/** Settings popup width, in virtual pixels. */
 export const SETTINGS_PANEL_WIDTH = 720
 
-/** Padding inside the settings popup, in virtual pixels. */
-export const SETTINGS_PADDING = 28
-
-/** Title row height inside the settings popup, and the title's kit font size. */
-export const SETTINGS_HEADER_HEIGHT = POPUP_CLOSE_SIZE
-export const SETTINGS_TITLE_FONT_SIZE = 28
+/**
+ * The settings popup's tab handles (Settings, Stats): the active tab's height and label size, as tall as the close
+ * button that shares their row, like the cow window's.
+ */
+export const SETTINGS_TAB_HEIGHT = POPUP_CLOSE_SIZE
+export const SETTINGS_TAB_FONT_SIZE = 24
 
 /** Replay tutorial button in the settings popup, in virtual pixels. */
 export const SETTINGS_BUTTON_WIDTH = 320
@@ -274,6 +274,20 @@ export const SETTINGS_ROW_HEIGHT = 72
 export const SETTINGS_ROW_GAP = 12
 export const SETTINGS_ROW_FONT_SIZE = 20
 export const SETTINGS_TOGGLE_HEIGHT = 40
+
+/** Size of the number at the right end of each Stats row (kit font size). */
+export const SETTINGS_STAT_FONT_SIZE = 28
+
+/** Rows on the Stats tab, the taller of the two tabs; the window is sized to fit them. */
+const SETTINGS_STAT_ROWS = 4
+/** The kit Tabs panel's own padding, top plus bottom. */
+const SETTINGS_TABS_PANEL_PADDING_Y = 32
+/** Settings popup height: fixed, so switching tabs does not resize it. Virtual pixels. */
+export const SETTINGS_WINDOW_HEIGHT =
+  SETTINGS_TAB_HEIGHT +
+  SETTINGS_TABS_PANEL_PADDING_Y +
+  SETTINGS_STAT_ROWS * SETTINGS_ROW_HEIGHT +
+  (SETTINGS_STAT_ROWS - 1) * SETTINGS_ROW_GAP
 
 // MARK: Tutorial
 
