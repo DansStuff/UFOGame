@@ -81,6 +81,15 @@ export const HUD_BUTTON_GAP = 12
 export const HUD_ZONE_INSET = 8
 
 /**
+ * The panel holding the crew label and both buttons together: a darker, see-through indigo than the buttons (the
+ * popups' well color), a violet edge HUD_PANEL_BORDER wide, HUD_PANEL_PADDING inside it, and corners that follow the
+ * buttons' (POPUP_RADIUS plus the padding). Virtual pixels.
+ */
+export const HUD_PANEL_PADDING = 12
+export const HUD_PANEL_BORDER = 2
+export const HUD_PANEL_COLOR = Color4.create(0.07, 0.06, 0.15, 0.8)
+
+/**
  * Stacking of the top-right row: under the probe "+N" fly-ups normally, and lifted over the popup backdrop (9) but
  * under the tutorial panel (20) for the tutorial's last step, which spotlights the cow button.
  */
@@ -103,12 +112,12 @@ export const HUD_SPOTLIGHT_CAPTION_GAP = 30
 export const HUD_SPOTLIGHT_CAPTION_FONT_SIZE = 40
 
 /**
- * The crew label left of the top-right buttons: floating outlined text, right-aligned, no box. The rarity multiplier
+ * The crew label left of the top-right buttons, in their panel: outlined text, right-aligned. The rarity multiplier
  * on top (gold once the crew boosts it), the player count under it. As tall as the buttons; virtual pixels otherwise.
  * When the multiplier changes, its line pops HUD_CREW_PULSE_SCALE times bigger and eases back over
  * HUD_CREW_PULSE_SECONDS.
  */
-export const HUD_CREW_WIDTH = 340
+export const HUD_CREW_WIDTH = 280
 export const HUD_CREW_RARITY_FONT_SIZE = 40
 export const HUD_CREW_PLAYERS_FONT_SIZE = 26
 export const HUD_CREW_OUTLINE_PIXELS = 2

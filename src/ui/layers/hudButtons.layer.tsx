@@ -27,6 +27,9 @@ import {
   HUD_PAYOUT_OUTLINE_PIXELS,
   HUD_PAYOUT_POP_FRACTION,
   HUD_PAYOUT_SECONDS,
+  HUD_PANEL_BORDER,
+  HUD_PANEL_COLOR,
+  HUD_PANEL_PADDING,
   HUD_PAYOUT_WIDTH,
   HUD_REDEEM_ICON,
   HUD_SETTINGS_ICON,
@@ -313,7 +316,8 @@ function RedeemSpotlight(props: { now: number }) {
 
 // MARK: HudButtonsLayer
 /**
- * Top-right round icon buttons in the popup palette, after the crew label (`CrewLabel`): the cow opens the redeem samples window, the gear
+ * Top-right round icon buttons in the popup palette, after the crew label (`CrewLabel`), all three in one panel
+ * (HUD_PANEL_*): the cow opens the redeem samples window, the gear
  * opens settings (which also replays the tutorial). Under the cow, a small "+N" shows every payout this player gets
  * (`PayoutText`), so a player who is not probing still sees the crew earning for them. The icons are full-color images
  * (HUD_REDEEM_ICON, HUD_SETTINGS_ICON).
@@ -347,30 +351,44 @@ class HudButtonsLayer extends Layer {
     const now = Date.now()
     const spotlit = this.redeemSpotlit
     return (
-      <Row key="hud_buttons" spacing={HUD_BUTTON_GAP} width="auto" height="auto" alignItems="flex-start">
-        <CrewLabel now={now} dim={spotlit} />
-        <UiEntity key="hud_redeem_slot" uiTransform={{ flexDirection: 'column', flexShrink: 0 }}>
-          {spotlit ? RedeemSpotlight({ now }) : null}
+      // One panel around the crew label and both buttons, dimmed with them while the cow button is spotlit.
+      <UiEntity
+        key="hud_panel"
+        uiTransform={{
+          flexDirection: 'row',
+          flexShrink: 0,
+          padding: HUD_PANEL_PADDING,
+          borderRadius: POPUP_RADIUS + HUD_PANEL_PADDING,
+          borderWidth: HUD_PANEL_BORDER,
+          borderColor: spotlit ? dimmed(POPUP_COLOR_EDGE) : POPUP_COLOR_EDGE
+        }}
+        uiBackground={{ color: spotlit ? dimmed(HUD_PANEL_COLOR) : HUD_PANEL_COLOR }}
+      >
+        <Row key="hud_buttons" spacing={HUD_BUTTON_GAP} width="auto" height="auto" alignItems="flex-start">
+          <CrewLabel now={now} dim={spotlit} />
+          <UiEntity key="hud_redeem_slot" uiTransform={{ flexDirection: 'column', flexShrink: 0 }}>
+            {spotlit ? RedeemSpotlight({ now }) : null}
+            <HudIconButton
+              key="hud_redeem"
+              id="btn_redeem_open"
+              icon={HUD_REDEEM_ICON}
+              lit={spotlit}
+              onClick={() => {
+                for (const listener of this.redeemClickListeners) listener()
+                redeemLayer.open()
+              }}
+            />
+            {payout !== null ? <PayoutText now={now} payout={payout} /> : null}
+          </UiEntity>
           <HudIconButton
-            key="hud_redeem"
-            id="btn_redeem_open"
-            icon={HUD_REDEEM_ICON}
-            lit={spotlit}
-            onClick={() => {
-              for (const listener of this.redeemClickListeners) listener()
-              redeemLayer.open()
-            }}
+            key="hud_settings"
+            id="btn_settings_open"
+            icon={HUD_SETTINGS_ICON}
+            dim={spotlit}
+            onClick={() => settingsLayer.open()}
           />
-          {payout !== null ? <PayoutText now={now} payout={payout} /> : null}
-        </UiEntity>
-        <HudIconButton
-          key="hud_settings"
-          id="btn_settings_open"
-          icon={HUD_SETTINGS_ICON}
-          dim={spotlit}
-          onClick={() => settingsLayer.open()}
-        />
-      </Row>
+        </Row>
+      </UiEntity>
     )
   }
 }
@@ -384,8 +402,8 @@ function virtualCanvasHeight(): number {
 
 /**
  * Center of the Redeem Samples button, in percent of the screen from the left and the top,
- * worked out from this layer's layout: [crew label][gap][Redeem][gap][Settings] against the zone's top-right
- * inset, buttons HUD_BUTTON_SIZE_VH square. Pixel insets assume the canvas is scaled to fit
+ * worked out from this layer's layout: [crew label][gap][Redeem][gap][Settings] inside the panel's edge and padding,
+ * against the zone's top-right inset, buttons HUD_BUTTON_SIZE_VH square. Pixel insets assume the canvas is scaled to fit
  * its height, which holds on screens at least as wide as the virtual canvas.
  */
 export function redeemButtonCenterPercent(): { x: number; y: number } {
@@ -394,10 +412,12 @@ export function redeemButtonCenterPercent(): { x: number; y: number } {
   const pixelToHeightPercent = 100 / virtualCanvasHeight()
   const pixelToWidthPercent = pixelToHeightPercent / aspect
   const sizeWidthPercent = HUD_BUTTON_SIZE_VH / aspect
+  // The zone inset, then the panel's edge and padding, before the buttons.
+  const panelInset = HUD_ZONE_INSET + HUD_PANEL_BORDER + HUD_PANEL_PADDING
   const fromRight =
-    HUD_ZONE_INSET * pixelToWidthPercent + sizeWidthPercent + HUD_BUTTON_GAP * pixelToWidthPercent + sizeWidthPercent / 2
+    panelInset * pixelToWidthPercent + sizeWidthPercent + HUD_BUTTON_GAP * pixelToWidthPercent + sizeWidthPercent / 2
   return {
     x: 100 - fromRight,
-    y: HUD_ZONE_INSET * pixelToHeightPercent + HUD_BUTTON_SIZE_VH / 2
+    y: panelInset * pixelToHeightPercent + HUD_BUTTON_SIZE_VH / 2
   }
 }
