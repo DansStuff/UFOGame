@@ -17,13 +17,14 @@ import { isServer } from '@dcl/sdk/network'
 import { isMobile } from '@dcl/sdk/platform'
 import { EntityNames } from '../../assets/scene/entity-names'
 import { getCowAboard, type CowAboard } from '../abduction/cowAboard'
+import { cowTypeSamplesPerProbe } from '../abduction/models'
+import { getGameState } from '../gamestate'
 import { findNamed } from '../abduction/sceneLookup'
 import { requestProbe } from '../networking/client'
 import { playProbePose } from './pose'
 import { playSfx } from '../sfx'
 import { SHIP_CENTER_X, SHIP_CENTER_Z, SHIP_TILT_SAFE_RADIUS } from '../ship/constants'
 import { PROBE_MINIGAME_EXIT_MARGIN_METERS, PROBE_MINIGAME_MAX_BELOW_SHIP_METERS } from './constants'
-import { SAMPLES_PER_PROBE } from '../samples/constants'
 import { startProbeTargets, stopProbeTargets, takeProbeTarget, updateProbeTargets, type ProbeTarget } from './targets'
 
 export { getProbeTargets, probeTargetProgress, type ProbeTarget } from './targets'
@@ -101,7 +102,8 @@ export function hitProbeTarget(id: number): void {
   playSfx('uiClick')
   requestProbe(activeCowId)
   playProbePose()
-  for (const listener of hitListeners) listener(target, SAMPLES_PER_PROBE)
+  const samples = cowTypeSamplesPerProbe(getGameState().abductableModel)
+  for (const listener of hitListeners) listener(target, samples)
 }
 
 function ProbeMinigameSystem(dt: number): void {

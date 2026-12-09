@@ -10,9 +10,8 @@ import { forceCrash } from '../crash'
 import { publishPlanetProps } from '../planetProps'
 import { probeClaimRejection, resetProbeClaims } from '../probing/claims'
 import { handleForceGoldenRequest } from '../admin'
-import { cowTypeAt } from '../abduction/models'
+import { cowTypeAt, cowTypeSamplesPerProbe } from '../abduction/models'
 import { awardSamplesToCrew, recordCowFound, recordProbe } from '../samples'
-import { SAMPLES_PER_PROBE } from '../samples/constants'
 import {
   applyAbductableSampleTaken,
   applyRoundEnded,
@@ -74,7 +73,7 @@ function applyTransition(from: GamePhase, to: GamePhase, event: GameEvent): void
   if (event.type === 'PROBE') {
     notifyProbed(Date.now())
     const remaining = applyAbductableSampleTaken()
-    awardSamplesToCrew(SAMPLES_PER_PROBE)
+    awardSamplesToCrew(cowTypeSamplesPerProbe(getGameState().abductableModel))
     if (remaining > 0) return
     console.log(`[STATE] Abductable ${event.abductableId} has no samples left`)
     // Taking a cow's last sample is finding it: everyone in the scene gets its kind in their collection.

@@ -18,7 +18,7 @@ import { applyAbductableDirection, applyAbductableOnShip, applyAbductablePlaceme
 import { abductionBeamOn } from '../ship/speed'
 import { hasPlacement, outwardDirection, sameDirection } from './geometry'
 import { findNamed, findPlanet } from './sceneLookup'
-import { cowTypeAt, pickCowTypeIndex, rollGolden } from './models'
+import { cowLuck, cowTypeProbes, pickCowTypeIndex, rollGolden } from './models'
 import { landmarkZones } from '../planetProps/landmarks'
 import { shipSpawnDirection } from '../ship/spawn'
 import { clearArea, cosOfDegrees, isWithinCos, pickClearDirection } from '../sphere/geometry'
@@ -49,8 +49,9 @@ export function replaceAbductable(): void {
     // Opposite the spawn point: the middle of the far tetrahedron edge, 54.7 degrees from every landmark.
     fallback: Vector3.scale(spawn, -1)
   })
-  const model = pickCowTypeIndex()
-  applyAbductablePlacement(direction, cowTypeAt(model).samples, model, rollGolden(playersInScene()))
+  const luck = cowLuck()
+  const model = pickCowTypeIndex(luck)
+  applyAbductablePlacement(direction, cowTypeProbes(model), model, rollGolden(playersInScene(), luck))
 }
 
 export function AbductableAngleSystem(): void {

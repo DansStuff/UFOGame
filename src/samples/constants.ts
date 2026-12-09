@@ -9,9 +9,6 @@
  */
 export const SAMPLE_REWARD_TIERS = [10, 30, 60]
 
-/** Samples each player in the scene earns from one successful probe. */
-export const SAMPLES_PER_PROBE = 1
-
 /** Player Storage key holding a player's sample total (a JSON number). */
 export const SAMPLES_STORAGE_KEY = 'samples'
 /** Player Storage key holding a player's successful probe count (a JSON number). */

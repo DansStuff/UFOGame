@@ -13,6 +13,7 @@ import {
   atlasIconsFontAwesome
 } from '@stom66/dcl-ui-component-kit'
 import { COW_TYPES, type CowType } from '../../abduction/constants'
+import { cowTypeOneIn } from '../../abduction/models'
 import { getLocalPlayerCows, getLocalPlayerSamples, sampleTierProgress } from '../../samples'
 import { SAMPLE_REWARD_TIERS } from '../../samples/constants'
 import { playSfx } from '../../sfx'
@@ -238,7 +239,12 @@ function TierPip(props: { key?: string; index: number; reached: boolean }) {
 
 /** Every kind of cow, commonest first. */
 function cowsByRarity(): CowType[] {
-  return [...COW_TYPES].sort((a, b) => a.oneIn - b.oneIn)
+  return [...COW_TYPES].sort((a, b) => b.weight - a.weight)
+}
+
+/** A row's rarity on its card, like "1 in 8" (`cowTypeOneIn`, at luck 1). */
+function oneInText(cow: CowType): string {
+  return `1 in ${Math.round(cowTypeOneIn(COW_TYPES.indexOf(cow)))}`
 }
 
 /**
@@ -296,7 +302,7 @@ function CowCard(props: { key?: string; cow: CowType; found: boolean; golden: bo
       />
       <Pill
         id={`${id}_rarity`}
-        value={golden ? `1 in ${cow.oneIn} · Golden` : `1 in ${cow.oneIn}`}
+        value={golden ? `${oneInText(cow)} · Golden` : oneInText(cow)}
         fontColor={golden ? POPUP_COLOR_GOLD : found ? POPUP_COLOR_ACCENT : POPUP_COLOR_MUTED}
       />
     </Column>
