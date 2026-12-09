@@ -12,7 +12,7 @@ Builds the crash cutscene models in mcp_models.blend (src/crash/cutscene.ts play
                  stands at the origin with its long axis on Z, the patient's head toward -Z and feet toward +Z;
                  the door is in the +Z wall and a corridor runs on past it; a sealed holding cell for the
                  players' real avatars sits under the room's floor, out of every shot. Beside the door, three
-                 unlabelled drums stand in a see-through puddle, with a yellow wet floor sign that says Slippery.
+                 unlabelled drums stand in a see-through puddle.
   BunkerProbe    collection: Bunker_ProbeCart, an alien probe on a narrow wheeled stand that the scientist cow
                  wheels in beside its head. Exported on its own by export_models.py
                  with its origin at the foot of its pole; shown in the .blend where the cow leaves it.
@@ -66,10 +66,6 @@ LAYOUT = {
     # (x, z) of the three drums by the door, and their scale (the cargo barrel is 1); the puddle spreads around them.
     "barrels": ((4.234, 5.924), (5.366, 5.783), (4.8, 4.793)),
     "barrel_scale": 1.414,
-    # (x, z) of the wet floor sign's foot, at the puddle's edge on the table's side; one face turns toward
-    # CUTSCENE_TABLE_CAMERA (its X negated, as the game's axes are).
-    "wet_sign": (3.4, 5.4),
-    "wet_sign_faces": (-2.7, -2.6),
 }
 
 WALL = 0.3
@@ -633,55 +629,6 @@ def _puddle(coll):
     return obj
 
 
-def _wet_sign(coll):
-    """A yellow A-frame wet floor sign by the puddle. Its two panels lean together into a hinge; each carries a
-    face that says Slippery (Bunker_WetSign, its own textured material), one turned toward the table shot."""
-    L = LAYOUT
-    sx, sz = L["wet_sign"]
-    width, length, thick, lean = 0.5, 0.95, 0.02, math.radians(13)
-    height, spread = length * math.cos(lean), length * math.sin(lean)
-    deg = math.degrees(lean)
-    parts = [
-        box(coll, "_panel", (0, height / 2, -spread / 2), (width, length, thick), "A51_StripeYellow", rotation=(deg, 0, 0)),
-        box(coll, "_panel", (0, height / 2, spread / 2), (width, length, thick), "A51_StripeYellow", rotation=(-deg, 0, 0)),
-        cylinder(coll, "_hinge", (0, height - 0.01, 0), 0.03, width + 0.04, "A51_StripeYellow", axis="x", segments=10),
-    ]
-    body = join("Bunker_WetSignBody", parts)
-
-    # Faces, 2 mm off each panel's outer side, inset so the yellow shows round them; their 1:2 matches the texture.
-    face_w, face_h = 0.44, 0.88
-    bm = bmesh.new()
-    uv = bm.loops.layers.uv.new("UVMap")
-    for side in (-1, 1):
-        up = Vector((0, math.cos(lean), -side * math.sin(lean)))
-        out = Vector((0, math.sin(lean), side * math.cos(lean)))
-        center = Vector((0, height / 2, side * spread / 2)) + out * (thick / 2 + 0.002)
-        # Seen from outside, scene +X is on the left from the -Z side and on the right from the +Z side.
-        left = Vector((1, 0, 0)) if side < 0 else Vector((-1, 0, 0))
-        corners = [center + left * face_w / 2 - up * face_h / 2, center - left * face_w / 2 - up * face_h / 2,
-                   center - left * face_w / 2 + up * face_h / 2, center + left * face_w / 2 + up * face_h / 2]
-        f = bm.faces.new([bm.verts.new(bl(*c)) for c in corners])
-        for loop, coord in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
-            loop[uv].uv = coord
-        f.normal_update()
-        if f.normal.dot(bl(*out)) < 0:
-            f.normal_flip()
-    me = bpy.data.meshes.new("Bunker_WetSign")
-    bm.to_mesh(me)
-    bm.free()
-    me.materials.append(_sign_material("Bunker_WetSign", bake_wet_sign()))
-    faces = bpy.data.objects.new("Bunker_WetSign", me)
-    coll.objects.link(faces)
-
-    # Turn the -Z face toward the table shot, then stand the sign at its spot.
-    tx, tz = L["wet_sign_faces"]
-    to_cam = bl(tx - sx, 0, tz - sz)
-    turn = Matrix.Translation(bl(sx, 0, sz)) @ Matrix.Rotation(math.atan2(-to_cam.x, to_cam.y), 4, "Z")
-    for o in (body, faces):
-        o.data.transform(turn)
-    return faces
-
-
 def _reused(coll):
     """Linked copies of existing models: a corn cob floating in a specimen tank, and the lube barrel without its
     lettering as three drums by the door."""
@@ -777,13 +724,10 @@ def build_probe_cart():
 
 
 DOOR_SIGN_TEXTURE = "//textures/bunker_door_sign.png"
-WET_SIGN_TEXTURE = "//textures/bunker_wet_sign.png"
 BAKE_SCENE = "_BunkerSignBake"
-# Linear colors of the palette swatches A51_SignWhite, A51_SignRed, A51_StripeYellow and A51_TextBlack.
+# Linear colors of the palette swatches A51_SignWhite and A51_SignRed.
 SIGN_WHITE = (0.93, 0.93, 0.9)
 SIGN_RED = (0.75, 0.06, 0.05)
-SIGN_YELLOW = (0.95, 0.7, 0.05)
-SIGN_BLACK = (0.03, 0.03, 0.03)
 
 
 def _bake_flat(path, w, h, resolution, draw):
@@ -886,19 +830,6 @@ def bake_door_sign():
         text("TOP SECRET", 1.45, SIGN_RED, 8.6, (w / 2, h / 2), spacing=1.15, offset=0.04)
 
     return _bake_flat(DOOR_SIGN_TEXTURE, w, h, (1024, 256), draw)
-
-
-def bake_wet_sign():
-    """Renders the wet floor sign's face to WET_SIGN_TEXTURE (512 x 1024, 1 unit = 100 px): Slippery in black on
-    the sign's yellow, inside a black border."""
-    w, h = 5.12, 10.24
-
-    def draw(rect, text):
-        rect(0, 0, w, h, SIGN_YELLOW, 0)
-        _frame(rect, w, h, 0.22, 0.2, SIGN_BLACK, 0.01)
-        text("Slippery", 1.5, SIGN_BLACK, 4.2, (w / 2, h * 0.6))
-
-    return _bake_flat(WET_SIGN_TEXTURE, w, h, (512, 1024), draw)
 
 
 def _sign_material(name, img):
@@ -1038,7 +969,6 @@ def build_bunker():
     _door(coll)
     _reused(coll)
     _puddle(coll)
-    _wet_sign(coll)
     overlaps = coplanar_overlaps([o for o in coll.objects if o.type == "MESH" and o.data.users == 1])
     for hit in overlaps:
         print("Bunker overlap:", hit)
