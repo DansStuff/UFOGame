@@ -50,7 +50,8 @@ export const SFX_CLIPS: Record<SfxName, SfxClip> = {
   // CRASH_FADE_OUT_SECONDS, then hits as the screen goes black (src/crash/). Synthesized by tools/synth_crash.py.
   crashBeep: { src: 'assets/scene/Sounds/crash_beep.ogg', volume: 0.5, pitchSpread: 0 },
   crash: { src: 'assets/scene/Sounds/crash.ogg', volume: 1, pitchSpread: 0 },
-  // The PROBED card in the crash cutscene: one huge overdriven bass boom. Synthesized by tools/synth_probed.py.
+  // The PROBED card in the crash cutscene: a meme-style 808 boom, its pitch falling, saturated so it reads on small
+  // speakers. A CC0 Freesound recording, trimmed and driven (see attributions).
   probed: { src: 'assets/scene/Sounds/probed.ogg', volume: 0.9, pitchSpread: 0 },
   // The scientist cow reaches the foot of the table in the crash cutscene. The abductable cow's unpitched moo.
   cutsceneMoo: { src: 'assets/scene/Sounds/cow_moo_3.mp3', volume: 1, pitchSpread: 0 }

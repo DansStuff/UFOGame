@@ -10,6 +10,7 @@ ui_whoosh_in.ogg / ui_whoosh_out.ogg: "Swosh swoosh whoosh air sound" by qubodup
 Music (CC0, OpenGameArt; candidates in references/music/):
 music_y_files.ogg: "The Y Files" by tad, CC0, https://opengameart.org/content/the-y-files (re-encoded to OGG)
 ship_speedup.ogg / ship_slowdown.ogg: synthesized for this project (tools/synth_ufo_speed.py), no third-party source
+probed.ogg: "Boom" by Barcker, CC0, https://freesound.org/s/236956/ (trimmed to 1.8 s, faded, saturated; ffmpeg atrim=0:1.8,afade=t=out:st=1.2:d=0.6,volume=14dB,asoftclip=type=tanh,volume=-4.5dB)
 crash_beep.ogg / crash.ogg: synthesized for this project (tools/synth_crash.py), no third-party source
 
 UI icons (placeholder HUD gear and horse, probe minigame pointing hand, redeem lock and check): Font Awesome Free by Fonticons, Inc., CC BY 4.0, https://fontawesome.com/license/free (via the DUCK UI kit atlas)
