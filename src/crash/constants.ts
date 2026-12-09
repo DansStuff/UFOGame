@@ -70,7 +70,8 @@ export const CRASH_COUNTDOWN_TOP_PERCENT = 12
 //   5.0  black between shots                                       (until 5.3)
 //   5.3  bunker: the player strapped to the table fades in         (until 8.3)
 //   8.3  cut to the player's view of the surgical lamps
-//   8.8    the scientist cow starts walking in from the corridor   (arrives at 12.3)
+//   8.8    the scientist cow starts walking in from the corridor,  (arrives at 12.3)
+//          pushing the probe cart
 //   9.8    the view glances down from the lamps toward the cow     (until 10.8)
 //  13.3  fade to black                                             (until 14.1)
 //  14.1  black: players are moved back to the ship. The server has moved it by then.
@@ -195,6 +196,15 @@ export const CUTSCENE_COW_START = Vector3.create(0, CUTSCENE_COW_ORIGIN_HEIGHT_M
 export const CUTSCENE_COW_END = Vector3.create(0, CUTSCENE_COW_ORIGIN_HEIGHT_METERS, 3.05)
 /** Playback speed of the cow's one-second Walk clip, matched to the walk's pace. */
 export const CUTSCENE_COW_WALK_CLIP_SPEED = 1.5
+
+/**
+ * The alien probe on a wheeled stand that the cow pushes in beside its head, the stand's push bar resting on its
+ * shoulder. It keeps the same offset from the cow all the way, and ends with its pole here, by the foot of the table,
+ * its probe aimed at the patient. Its spot is `probe_cart` in crash_cutscene.py's LAYOUT, where the push bar was
+ * fitted to the cow at `CUTSCENE_COW_END`; change them together.
+ */
+export const CUTSCENE_PROBE_CART_MODEL = 'assets/scene/Models/Bunker/probe_cart.glb'
+export const CUTSCENE_PROBE_CART_END = Vector3.create(-0.75, 0, 1.3)
 
 /** Lights on only during the cutscene: a spot from the nearer surgical lamp onto the table, and a dim fill. */
 export const CUTSCENE_LAMP_LIGHT_POSITION = Vector3.create(0.4, 2.55, -0.05)

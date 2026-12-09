@@ -12,6 +12,9 @@ Builds the crash cutscene models in mcp_models.blend (src/crash/cutscene.ts play
                  stands at the origin with its long axis on Z, the patient's head toward -Z and feet toward +Z;
                  the door is in the +Z wall and a corridor runs on past it; a sealed holding cell for the
                  players' real avatars sits under the room's floor, out of every shot.
+  BunkerProbe    collection: Bunker_ProbeCart, an alien probe on a narrow wheeled stand that the scientist cow
+                 wheels in beside it, a push bar resting on its shoulder. Exported on its own by export_models.py
+                 with its origin at the foot of its pole; shown in the .blend where the cow leaves it.
 
 The numbers the scene code needs (table top height, strap spots, lamp spots, cell center) are listed in
 LAYOUT below and copied into src/crash/constants.ts; change both together.
@@ -50,6 +53,9 @@ LAYOUT = {
     "strap_height": 0.3,
     # (x, y, z) of each surgical lamp's glowing face.
     "lamps": ((0.4, 2.6, -0.05), (-0.6, 2.75, 0.9)),
+    # (x, z) of the probe cart's pole where the cow leaves it, beside the foot of the table. Its push bar's pad
+    # then rests on the cow's shoulder, with the cow at CUTSCENE_COW_END.
+    "probe_cart": (-0.75, 1.3),
 }
 
 WALL = 0.3
@@ -108,6 +114,46 @@ def oriented_cylinder(coll, name, center, axis, radius, length, swatch, segments
     turn = Vector(axis).normalized().to_track_quat("Z", "Y").to_matrix().to_4x4()
     bmesh.ops.transform(bm, matrix=turn, verts=bm.verts)
     bmesh.ops.translate(bm, vec=Vector(center), verts=bm.verts)
+    return _new_object(name, bm, coll, swatch)
+
+
+def sphere(coll, name, center, radius, swatch, segments=16, rings=8):
+    """UV sphere at a scene-axis center."""
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=segments, v_segments=rings, radius=radius)
+    bmesh.ops.translate(bm, vec=bl(*center), verts=bm.verts)
+    return _new_object(name, bm, coll, swatch)
+
+
+def tube(coll, name, points, radius, swatch, segments=12):
+    """Capped tube swept through scene-axis points. `radius` is one number or one per point (a taper)."""
+    radii = list(radius) if isinstance(radius, (list, tuple)) else [radius] * len(points)
+    pts = [bl(*p) for p in points]
+    bm = bmesh.new()
+    rings = []
+    normal = None
+    for i, p in enumerate(pts):
+        if i == 0:
+            t = pts[1] - pts[0]
+        elif i == len(pts) - 1:
+            t = pts[-1] - pts[-2]
+        else:
+            t = (pts[i + 1] - pts[i]).normalized() + (pts[i] - pts[i - 1]).normalized()
+        t.normalize()
+        if normal is None:
+            normal = t.cross(Vector((0, 0, 1)) if abs(t.z) < 0.9 else Vector((1, 0, 0))).normalized()
+        else:
+            # Carry the previous ring's frame along, so the tube does not twist.
+            normal = (normal - t * normal.dot(t)).normalized()
+        side = t.cross(normal)
+        rings.append([bm.verts.new(p + (normal * math.cos(a) + side * math.sin(a)) * radii[i])
+                      for a in (2 * math.pi * k / segments for k in range(segments))])
+    for r0, r1 in zip(rings, rings[1:]):
+        for k in range(segments):
+            bm.faces.new((r0[k], r0[(k + 1) % segments], r1[(k + 1) % segments], r1[k]))
+    bm.faces.new(rings[0])
+    bm.faces.new(list(reversed(rings[-1])))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     return _new_object(name, bm, coll, swatch)
 
 
@@ -534,6 +580,78 @@ def _reused(coll):
     return out
 
 
+def _probe_cart(coll):
+    """The alien probe on its wheeled stand, built around the foot of its pole (scene axes)."""
+    parts = []
+    # Five legs on casters; the wheels roll along Z, the way the cow wheels it in.
+    parts.append(cylinder(coll, "_hub", (0, 0.1, 0), 0.07, 0.08, "A51_SteelDark", segments=24))
+    for i in range(5):
+        a = 2 * math.pi * i / 5 + math.pi / 5
+        dx, dz = math.sin(a), math.cos(a)
+        end = (0.3 * dx, 0.075, 0.3 * dz)
+        parts.append(tube(coll, "_leg", [(0.04 * dx, 0.1, 0.04 * dz), end], 0.018, "Sign_SaucerMetal", segments=12))
+        parts.append(box(coll, "_fork", (end[0], 0.06, end[2]), (0.045, 0.04, 0.04), "A51_SteelDark"))
+        parts.append(cylinder(coll, "_wheel", (end[0], 0.035, end[2]), 0.035, 0.025, "A51_TextBlack", axis="x", segments=16))
+
+    # The narrow stand, a collar, and a readout facing the table's head end (-Z), where the patient looks from.
+    parts.append(cylinder(coll, "_pole", (0, 0.88, 0), 0.022, 1.56, "Lube_Cap", segments=16))
+    parts.append(cylinder(coll, "_collar", (0, 0.62, 0), 0.034, 0.05, "A51_SteelDark", segments=16))
+    parts.append(box(coll, "_bracket", (0, 1.3, -0.035), (0.04, 0.04, 0.04), "A51_SteelDark"))
+    parts.append(box(coll, "_readout", (0, 1.3, -0.07), (0.2, 0.14, 0.04), "A51_SteelDark"))
+    parts.append(box(coll, "_readoutGlow", (0, 1.3, -0.091), (0.17, 0.11, 0.004), "A51_NeonGreen"))
+    # Cable from the readout looping down to the collar.
+    parts.append(tube(coll, "_cable", [(0.03, 1.24, -0.07), (0.1, 1.1, -0.1), (0.13, 0.9, -0.08),
+                                       (0.09, 0.72, -0.03), (0.03, 0.64, 0)], 0.01, "A51_TextBlack", segments=8))
+
+    # Push bar off the back (+Z) of the pole, out to a pad that rests on the cow's shoulder.
+    parts.append(tube(coll, "_pushBar", [(0, 1.1, 0), (0.05, 1.13, 0.35), (0.16, 1.2, 0.72), (0.24, 1.25, 0.94)],
+                      0.016, "Lube_Cap", segments=12))
+    parts.append(cylinder(coll, "_pad", (0.25, 1.25, 1.04), 0.04, 0.22, "A51_SteelDark", axis="z", segments=16))
+
+    # The head: a little upturned saucer with a glowing dome, rim lights and a red beacon.
+    parts.append(cylinder(coll, "_neck", (0, 1.63, 0), 0.04, 0.06, "A51_SteelDark", segments=24))
+    parts.append(cylinder(coll, "_belly", (0, 1.7, 0), 0.07, 0.1, "Sign_SaucerMetal", radius_top=0.22, segments=32))
+    parts.append(cylinder(coll, "_rim", (0, 1.765, 0), 0.235, 0.03, "Lube_Cap", segments=32))
+    for i in range(12):
+        a = 2 * math.pi * i / 12
+        parts.append(sphere(coll, "_rimLight", (0.235 * math.sin(a), 1.765, 0.235 * math.cos(a)), 0.016,
+                            "A51_NeonGreen", segments=8, rings=4))
+    parts.append(sphere(coll, "_dome", (0, 1.79, 0), 0.14, "Sign_DomeGlow", segments=32, rings=16))
+    parts.append(cylinder(coll, "_antenna", (0, 1.95, 0), 0.012, 0.06, "Lube_Cap", segments=12))
+    parts.append(sphere(coll, "_beacon", (0, 1.99, 0), 0.024, "A51_NeonRed", segments=12, rings=6))
+
+    # Jointed arm out of the head toward the table, ending in the probe: a tapering chrome needle with
+    # glowing rings, its green tip aimed down at the patient.
+    elbow = (0.12, 1.76, -0.3)
+    parts.append(tube(coll, "_arm", [(0.03, 1.75, -0.08), elbow], 0.022, "Lube_Cap", segments=16))
+    parts.append(sphere(coll, "_elbow", elbow, 0.036, "A51_SteelDark", segments=16, rings=8))
+    parts.append(tube(coll, "_arm", [elbow, (0.2, 1.6, -0.46)], 0.02, "Lube_Cap", segments=16))
+    base, tip = Vector((0.19, 1.61, -0.45)), Vector((0.36, 1.38, -0.73))
+    along = lambda f: tuple(base + (tip - base) * f)
+    parts.append(tube(coll, "_probeHousing", [along(0), along(0.2)], 0.045, "A51_SteelDark", segments=24))
+    taper = [0.03, 0.022, 0.014, 0.008, 0.004]
+    parts.append(tube(coll, "_needle", [along(0.2 + 0.2 * k) for k in range(5)], taper, "Lube_Cap", segments=24))
+    for f, r in ((0.35, 0.03), (0.55, 0.022), (0.75, 0.015)):
+        parts.append(tube(coll, "_glowRing", [along(f - 0.012), along(f + 0.012)], r, "A51_NeonGreen", segments=24))
+    parts.append(sphere(coll, "_tip", along(1.0), 0.011, "A51_NeonGreen", segments=12, rings=6))
+
+    cart = join("Bunker_ProbeCart", parts)
+    for poly in cart.data.polygons:
+        poly.use_smooth = True
+    cart.data.set_sharp_from_angle(angle=math.radians(40))
+    # Shown in the .blend where it ends up, beside the foot of the table; the export moves it back to the origin.
+    x, z = LAYOUT["probe_cart"]
+    cart.location = bl(x, 0, z)
+    return cart
+
+
+def build_probe_cart():
+    """BunkerProbe collection: the probe cart the scientist cow wheels in (exported on its own; the game moves it)."""
+    coll = fresh_collection("BunkerProbe")
+    _probe_cart(coll)
+    return coll
+
+
 def build_bunker():
     coll = fresh_collection("Bunker")
     _room(coll)
@@ -548,4 +666,6 @@ def build():
     walk = build_walk()
     cow = build_scientist_cow()
     bunker = build_bunker()
-    return {"walk": walk.name, "cow": [o.name for o in cow.objects], "bunker": [o.name for o in bunker.objects]}
+    probe = build_probe_cart()
+    return {"walk": walk.name, "cow": [o.name for o in cow.objects], "bunker": [o.name for o in bunker.objects],
+            "probe": [o.name for o in probe.objects]}

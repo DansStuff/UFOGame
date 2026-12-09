@@ -11,7 +11,7 @@
  *    cell under its floor; a copy of it (an AvatarShape dressed from the player's profile, plus the alien head)
  *    lies strapped to the table, since a real avatar cannot be laid down. A shot of the table, then a cut to
  *    the player's view of the surgical lamps (the copy steps out of the way) as the scientist cow walks in to
- *    the foot of the table.
+ *    the foot of the table, wheeling in an alien probe on a stand beside its head.
  * 3. The player is moved back to where they stood on the ship and can move again.
  *
  * The camera is taken with `setCameraOverride`, the screen's black comes from `cutsceneBlackness` (drawn by
@@ -82,6 +82,8 @@ import {
   CUTSCENE_POV_PITCH_START_DEGREES,
   CUTSCENE_POV_SECONDS,
   CUTSCENE_POV_SWAY_DEGREES,
+  CUTSCENE_PROBE_CART_END,
+  CUTSCENE_PROBE_CART_MODEL,
   CUTSCENE_ROCK_MAX_COUNT,
   CUTSCENE_ROCK_MAX_METERS,
   CUTSCENE_ROCK_MIN_METERS,
@@ -148,6 +150,7 @@ let aerialHeading = 0
 /** Everything spawned for the cutscene, removed at the end. */
 let spawned: Entity[] = []
 let cow: Entity | null = null
+let probeCart: Entity | null = null
 let patient: Entity | null = null
 
 function clamp01(value: number): number {
@@ -381,6 +384,12 @@ function movePatientOutOfShot(t: number): void {
   patient = null
 }
 
+/** The probe cart's spot at a point of the cow's walk (0 to 1): it keeps its end offset from the cow throughout. */
+function probeCartPoint(progress: number): Vector3 {
+  const start = Vector3.add(CUTSCENE_PROBE_CART_END, Vector3.subtract(CUTSCENE_COW_START, CUTSCENE_COW_END))
+  return bunkerPoint(Vector3.lerp(start, CUTSCENE_PROBE_CART_END, progress))
+}
+
 function spawnCow(): void {
   cow = addModel(undefined, CUTSCENE_COW_MODEL, {
     position: bunkerPoint(CUTSCENE_COW_START),
@@ -391,7 +400,8 @@ function spawnCow(): void {
     states: [{ clip: 'Walk', playing: false, loop: true, speed: CUTSCENE_COW_WALK_CLIP_SPEED }]
   })
   cowWalking = false
-  spawned.push(cow)
+  probeCart = addModel(undefined, CUTSCENE_PROBE_CART_MODEL, { position: probeCartPoint(0) })
+  spawned.push(cow, probeCart)
 }
 
 function spawnLights(): void {
@@ -474,6 +484,7 @@ function updateCow(t: number): void {
   if (cow === null || t < T.cowEnter) return
   const progress = clamp01((t - T.cowEnter) / Math.max(CUTSCENE_COW_WALK_SECONDS, 1e-6))
   Transform.getMutable(cow).position = Vector3.lerp(bunkerPoint(CUTSCENE_COW_START), bunkerPoint(CUTSCENE_COW_END), progress)
+  if (probeCart !== null) Transform.getMutable(probeCart).position = probeCartPoint(progress)
   const walking = progress < 1
   if (walking === cowWalking) return
   cowWalking = walking
@@ -488,6 +499,7 @@ function finish(): void {
   for (const entity of spawned) removeEntityWithChildren(engine, entity)
   spawned = []
   cow = null
+  probeCart = null
   patient = null
   aerialFocus = null
   if (setupDone) returnPlayer()
@@ -532,6 +544,7 @@ export function setupCrashCutscene(): void {
   aerialFocus = null
   spawned = []
   cow = null
+  probeCart = null
   patient = null
   setCutscenePlaying(false)
   spawnBunker()
