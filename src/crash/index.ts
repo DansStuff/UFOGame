@@ -34,6 +34,7 @@ import {
 import { setupCrashCutscene } from './cutscene'
 import { setupCrashOverlay } from './overlay'
 import { createCrashState, getCrashState, resetCrashState, writeCrashState } from './state'
+import { recordCrash } from '../samples'
 
 /** Server-only. Landmark zones the ship is inside now, by zone id. */
 const landmarkZonesInside = new Map<number, PlanetPropKind>()
@@ -72,6 +73,7 @@ function CrashServerSystem(): void {
     forcedCountdown = false
     phaseEndsAt = now + (CRASH_FADE_OUT_SECONDS + CRASH_CUTSCENE_SECONDS) * 1000
     writeCrashState({ phase: 'crash', secondsLeft: 0 })
+    recordCrash()
     console.log('[SERVER] Crash!')
     return
   }

@@ -11,7 +11,9 @@
  * changed, and saved once more when they leave. Anything earned while a save is still loading
  * is held and added when it arrives. Loaded stats of players in the scene are synced in
  * `PlayerSamplesState` (`state.ts`).
- * The save also keeps whether the player has finished the tutorial (`recordTutorialSeen`), so it shows only once.
+ * The save also keeps whether the player has finished the tutorial (`recordTutorialSeen`), so it shows only once, and
+ * the Stats tab's counts: corn cobs this player ate (`recordCornEaten`), and newsstands flown over
+ * (`recordTabloidsRead`) and crashes (`recordCrash`) while they were in the scene.
  * Client: `getLocalPlayerSamples` reads this player's entry for the HUD.
  */
 import { engine, PlayerIdentityData } from '@dcl/sdk/ecs'
@@ -37,11 +39,13 @@ import {
   createPlayerSamplesState,
   getPlayerCows,
   getPlayerDaily,
+  getPlayerCounts,
   getPlayerSamples,
   getPlayerTutorialSeen,
   resetPlayerSamplesState,
   writePlayerSamples,
   type FoundCows,
+  type PlayerCounts,
   type PlayerSamplesEntry
 } from './state'
 
@@ -54,6 +58,12 @@ type PlayerStats = {
   samples: number
   /** This player's own successful probes. */
   probes: number
+  /** Corn cobs this player ate off the deck. */
+  cornEaten: number
+  /** Newsstands the ship flew over while this player was in the scene (each one shows the tabloids). */
+  tabloidsRead: number
+  /** Crashes while this player was in the scene ("Trauma" on the Stats tab). */
+  crashes: number
   /** Kinds found, by COW_TYPES id; true once found golden. No prototype (see `stats`). */
   cows: FoundCows
   /** UTC day number of the last daily bonus claim (-1 for never), and the streak day it was. Not added by `addStats`. */
@@ -63,12 +73,25 @@ type PlayerStats = {
   tutorialSeen: boolean
 }
 
+/** The stats that only ever count up; `addStats` adds them, and a save loading adds what was earned meanwhile. */
+const COUNTERS = ['samples', 'probes', 'cornEaten', 'tabloidsRead', 'crashes'] as const
+
 function noCows(): FoundCows {
   return Object.create(null) as FoundCows
 }
 
 function emptyStats(): PlayerStats {
-  return { samples: 0, probes: 0, cows: noCows(), dailyDay: -1, dailyStreak: 0, tutorialSeen: false }
+  return {
+    samples: 0,
+    probes: 0,
+    cornEaten: 0,
+    tabloidsRead: 0,
+    crashes: 0,
+    cows: noCows(),
+    dailyDay: -1,
+    dailyStreak: 0,
+    tutorialSeen: false
+  }
 }
 
 /** Adds `from`'s found cows into `into`. Golden sticks once set. */
@@ -111,6 +134,9 @@ function parseStoredCount(value: unknown): number {
 type StoredSave = {
   samples: number
   probes: number
+  cornEaten: number
+  tabloidsRead: number
+  crashes: number
   cows: Record<string, { golden: boolean }>
   daily: { day: number; streak: number }
   tutorialSeen: boolean
@@ -120,6 +146,9 @@ function toStoredSave(entry: PlayerStats): StoredSave {
   return {
     samples: entry.samples,
     probes: entry.probes,
+    cornEaten: entry.cornEaten,
+    tabloidsRead: entry.tabloidsRead,
+    crashes: entry.crashes,
     cows: cowsForStorage(entry.cows),
     daily: { day: entry.dailyDay, streak: entry.dailyStreak },
     tutorialSeen: entry.tutorialSeen
@@ -136,6 +165,9 @@ function fromStoredSave(value: unknown): PlayerStats {
   return {
     samples: parseStoredCount(stored.samples),
     probes: parseStoredCount(stored.probes),
+    cornEaten: parseStoredCount(stored.cornEaten),
+    tabloidsRead: parseStoredCount(stored.tabloidsRead),
+    crashes: parseStoredCount(stored.crashes),
     cows: parseStoredCows(stored.cows),
     dailyDay: daily.lastDay,
     dailyStreak: daily.streak,
@@ -167,6 +199,9 @@ function publish(): void {
       address,
       samples: entry.samples,
       probes: entry.probes,
+      cornEaten: entry.cornEaten,
+      tabloidsRead: entry.tabloidsRead,
+      crashes: entry.crashes,
       cows: Object.keys(entry.cows).map((id) => ({ id, golden: entry.cows[id] === true })),
       dailyDay: entry.dailyDay,
       dailyStreak: entry.dailyStreak,
@@ -184,14 +219,14 @@ async function load(address: string): Promise<void> {
     delete pending[address]
     const entry = fromStoredSave(stored)
     const foundWhileLoading = mergeCows(entry.cows, earned.cows)
-    entry.samples += earned.samples
-    entry.probes += earned.probes
+    for (const counter of COUNTERS) entry[counter] += earned[counter]
     const tutorialWhileLoading = earned.tutorialSeen && !entry.tutorialSeen
     if (tutorialWhileLoading) entry.tutorialSeen = true
     stats[address] = entry
     // A new save, or anything earned while loading, is written at the next flush.
     const isNew = stored === null
-    if (isNew || earned.samples > 0 || earned.probes > 0 || foundWhileLoading || tutorialWhileLoading) dirty.add(address)
+    const earnedWhileLoading = COUNTERS.some((counter) => earned[counter] > 0)
+    if (isNew || earnedWhileLoading || foundWhileLoading || tutorialWhileLoading) dirty.add(address)
     console.log(
       `[SERVER] Stats loaded for ${address}: ${entry.samples} samples, ${entry.probes} probes, ${Object.keys(entry.cows).length} cows${isNew ? ' (new save)' : ''}`
     )
@@ -275,17 +310,15 @@ function SamplesServerSystem(dt: number): void {
 function addStats(address: string, change: PlayerStats): void {
   const entry = stats[address]
   if (entry !== undefined) {
-    entry.samples += change.samples
-    entry.probes += change.probes
+    for (const counter of COUNTERS) entry[counter] += change[counter]
     const found = mergeCows(entry.cows, change.cows)
     const finishedTutorial = change.tutorialSeen && !entry.tutorialSeen
     if (finishedTutorial) entry.tutorialSeen = true
-    if (change.samples !== 0 || change.probes !== 0 || found || finishedTutorial) dirty.add(address)
+    if (COUNTERS.some((counter) => change[counter] !== 0) || found || finishedTutorial) dirty.add(address)
     return
   }
   const held = pending[address] ?? emptyStats()
-  held.samples += change.samples
-  held.probes += change.probes
+  for (const counter of COUNTERS) held[counter] += change[counter]
   mergeCows(held.cows, change.cows)
   held.tutorialSeen = held.tutorialSeen || change.tutorialSeen
   pending[address] = held
@@ -304,6 +337,28 @@ export function recordProbe(playerAddress: string): void {
   const address = playerAddress.toLowerCase()
   if (!ADDRESS.test(address)) return
   addStats(address, { ...emptyStats(), probes: 1 })
+  publish()
+}
+
+/** Server-only. This player ate a corn cob off the deck. */
+export function recordCornEaten(playerAddress: string): void {
+  const address = playerAddress.toLowerCase()
+  if (!ADDRESS.test(address)) return
+  addStats(address, { ...emptyStats(), cornEaten: 1 })
+  publish()
+}
+
+/** Server-only. The ship flew over a newsstand: every player in the scene read the tabloids. */
+export function recordTabloidsRead(): void {
+  pollRoster()
+  for (const address of present) addStats(address, { ...emptyStats(), tabloidsRead: 1 })
+  publish()
+}
+
+/** Server-only. The ship crashed with every player in the scene aboard. */
+export function recordCrash(): void {
+  pollRoster()
+  for (const address of present) addStats(address, { ...emptyStats(), crashes: 1 })
   publish()
 }
 
@@ -369,6 +424,13 @@ export function getLocalPlayerCows(): ReadonlyMap<string, boolean> | null {
   const address = getPlayer()?.userId
   if (!address) return null
   return getPlayerCows(address)
+}
+
+/** This player's lifetime counts for the Stats tab, or null until the server has loaded their save. */
+export function getLocalPlayerStats(): PlayerCounts | null {
+  const address = getPlayer()?.userId
+  if (!address) return null
+  return getPlayerCounts(address)
 }
 
 /** Whether this player has finished the tutorial before, or null until the server has loaded their save. */

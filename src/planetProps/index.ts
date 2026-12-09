@@ -49,6 +49,7 @@ import {
   resetPlanetPropState,
   takePlanetProp
 } from './state'
+import { recordTabloidsRead } from '../samples'
 
 export type PlanetProp = {
   id: number
@@ -145,6 +146,7 @@ function setupServer(): void {
     if (!takeProp(zone.id, 'newsstand')) return
     console.log(`[SERVER] Ship flew over newsstand ${zone.id}`)
     notifyTabloids(zone.id)
+    recordTabloidsRead()
   })
   // Landmarks only start the crash countdown (src/crash/). They are never taken, so there is no cooldown.
   for (const kind of KINDS) {

@@ -18,6 +18,10 @@ export const PlayerSamplesState = engine.defineComponent('samples:PlayerState', 
       samples: Schemas.Int,
       /** This player's own successful probes. */
       probes: Schemas.Int,
+      /** Corn cobs this player ate, tabloids read and crashes lived through (the Stats tab). */
+      cornEaten: Schemas.Int,
+      tabloidsRead: Schemas.Int,
+      crashes: Schemas.Int,
       /** Kinds of cow found, by COW_TYPES id; `golden` once found golden. */
       cows: Schemas.Array(Schemas.Map({ id: Schemas.String, golden: Schemas.Boolean })),
       /** UTC day number of this player's last daily bonus claim (-1 for never), and the streak day it was. */
@@ -36,6 +40,9 @@ export type PlayerSamplesEntry = {
   address: string
   samples: number
   probes: number
+  cornEaten: number
+  tabloidsRead: number
+  crashes: number
   cows: Array<{ id: string; golden: boolean }>
   dailyDay: number
   dailyStreak: number
@@ -51,6 +58,18 @@ export function createPlayerSamplesState(): void {
 
 export function resetPlayerSamplesState(): void {
   stateEntity = null
+}
+
+export type PlayerCounts = { probes: number; cornEaten: number; tabloidsRead: number; crashes: number }
+
+/** This player's lifetime counts (the Stats tab), or null until the server has loaded them and the state has synced. */
+export function getPlayerCounts(address: string): PlayerCounts | null {
+  stateEntity = findSyncedSingleton(PlayerSamplesState, stateEntity)
+  if (stateEntity === null) return null
+  const key = address.toLowerCase()
+  const entry = PlayerSamplesState.get(stateEntity).players.find((player) => player.address === key)
+  if (entry === undefined) return null
+  return { probes: entry.probes, cornEaten: entry.cornEaten, tabloidsRead: entry.tabloidsRead, crashes: entry.crashes }
 }
 
 /** This player's total, or null until the server has loaded it and the state has synced. */
