@@ -56,6 +56,7 @@
   .controls { display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: flex-end; }
   .field { display: flex; flex-direction: column; gap: 4px; }
   .field label { font-size: 12px; color: var(--text-secondary); }
+  .field output { display: block; padding: 6px 0; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
   .field-group { display: flex; flex-wrap: wrap; gap: 14px 18px; padding-left: 18px; border-left: 1px solid var(--grid); }
   input[type="text"] {
     width: 96px;
@@ -129,15 +130,17 @@
   <section class="card">
     <div class="controls">
       <div class="field"><label for="rolls">Rolls</label><input type="text" id="rolls" inputmode="numeric"></div>
-      <div class="field"><label for="luck">Luck multiplier</label><input type="text" id="luck" inputmode="decimal"></div>
       <div class="field"><label for="players">Players in scene</label><input type="text" id="players" inputmode="numeric"></div>
       <div class="field-group">
-        <div class="field"><label for="goldenChance">Golden chance (luck 1)</label><input type="text" id="goldenChance" inputmode="decimal"></div>
-        <div class="field"><label for="goldenMinPlayers">Golden min players</label><input type="text" id="goldenMinPlayers" inputmode="numeric"></div>
+        <div class="field"><label for="luckPerPlayer">Luck per extra player</label><input type="text" id="luckPerPlayer" inputmode="decimal"></div>
+        <div class="field"><label for="luckMax">Max luck</label><input type="text" id="luckMax" inputmode="decimal"></div>
+        <div class="field"><label>Rarity multiplier</label><output id="luck"></output></div>
       </div>
+      <div class="field"><label for="goldenChance">Golden chance (luck 1)</label><input type="text" id="goldenChance" inputmode="decimal"></div>
       <div class="field-group">
         <div class="field"><label for="probesBase">Probes base</label><input type="text" id="probesBase" inputmode="decimal"></div>
         <div class="field"><label for="probesExponent">Probes exponent</label><input type="text" id="probesExponent" inputmode="decimal"></div>
+        <div class="field"><label for="probesPerPlayer">Probes per player</label><input type="text" id="probesPerPlayer" inputmode="decimal"></div>
         <div class="field"><label for="perProbeBase">Samples/probe base</label><input type="text" id="perProbeBase" inputmode="decimal"></div>
         <div class="field"><label for="perProbeExponent">Samples/probe exponent</label><input type="text" id="perProbeExponent" inputmode="decimal"></div>
       </div>
@@ -169,15 +172,15 @@
   </section>
 
   <section class="card">
-    <h2>How luck moves each chance</h2>
+    <h2>How the crew moves each chance</h2>
     <div class="scroll"><table id="luck-table"></table></div>
   </section>
 
   <section class="card notes">
     <h2>How it works</h2>
     <p>Each row's <b>weight</b> is relative: at luck 1 a cow is that kind <code>weight / (sum of spawning weights)</code> of the time. A row whose Spawns box is off (a placeholder) never rolls, but its card still shows its "1 in N" as if it did.</p>
-    <p><b>Luck L</b> works like rolling L times and keeping the rarest cow, for any real L (1 is the base table, below 1 is bad luck). A rare cow's chance goes up about L times, the commonest cow's goes down, nothing goes past 100%, and the rarer kinds always stay rarer. A golden cow takes the same luck: <code>1 - (1 - chance)^L</code>, and needs at least the golden min players in the scene.</p>
-    <p>A cow r times rarer than the commonest takes <code>probes base x r^exponent</code> probes, and each probe gives every player <code>samples/probe base x r^exponent</code> samples, both rounded and at least 1.</p>
+    <p><b>Rarity multiplier (luck) L</b> comes from the crew: 1 for a solo player, plus the luck per extra player for each other player, up to the max. It works like rolling L times and keeping the rarest cow, for any real L. A rare cow's chance goes up about L times, the commonest cow's goes down, nothing goes past 100%, and the rarer kinds always stay rarer. A golden cow takes the same luck: <code>1 - (1 - chance)^L</code>, so every player up to the cap raises it.</p>
+    <p>A cow r times rarer than the commonest takes <code>probes base x r^exponent</code> probes, rounded, plus the probes per player for each player in the scene when it spawns. Each probe gives every player <code>samples/probe base x r^exponent</code> samples, rounded and at least 1.</p>
     <p>"Cows to find all kinds" is the expected number of cows until every spawning kind has come up once (the coupon collector problem with unequal chances). "Every kind golden" is the same for the golden version of each kind. Hours multiply those counts by minutes per cow.</p>
   </section>
 </main>
@@ -205,14 +208,14 @@
     return { portrait: `assets/images/cows/${id}.png`, portraitGolden: `assets/images/cows/${id}_gold.png` };
   }
   var COW_TYPES = [
-    { ...COW, ...portraits("cow"), id: "cow", name: "Cow", weight: 33, src: "assets/scene/Models/Abductable/cow.glb" },
+    { ...COW, ...portraits("cow"), id: "cow", name: "Cow", weight: 40, src: "assets/scene/Models/Abductable/cow.glb" },
     // Blender collection Cow_Bow: the cow plus CowBow, a red bow skinned to the Head bone.
     {
       ...COW,
       ...portraits("bow"),
       id: "bow",
       name: "Cute Cow",
-      weight: 20,
+      weight: 24,
       src: "assets/scene/Models/Abductable/cow_bow.glb"
     },
     // cow.glb at a quarter of the size. Its arrow keeps the cow's gap above its back.
@@ -221,7 +224,7 @@
       ...portraits("mini"),
       id: "mini",
       name: "Mini Cow",
-      weight: 16,
+      weight: 20,
       src: "assets/scene/Models/Abductable/cow.glb",
       scale: COW.scale * MINI_COW_SIZE,
       originHeight: COW.originHeight * MINI_COW_SIZE,
@@ -233,7 +236,7 @@
       ...portraits("gentle"),
       id: "gentle",
       name: "Gentlecow",
-      weight: 13,
+      weight: 15,
       src: "assets/scene/Models/Abductable/cow_gentle.glb"
     },
     // Blender collection Cow_Scientist: the crash cutscene's cow, in clean-room hood, mask and goggles.
@@ -242,7 +245,7 @@
       ...portraits("scientist"),
       id: "scientist",
       name: "Science Cow",
-      weight: 8,
+      weight: 10,
       src: "assets/scene/Models/Abductable/cow_scientist.glb"
     },
     // Blender collection Cow_Cowboy (cow_variants.py): pinched brown hat and a red bandana.
@@ -251,7 +254,7 @@
       ...portraits("cowboy"),
       id: "cowboy",
       name: "Cowboy Cow",
-      weight: 5,
+      weight: 6,
       src: "assets/scene/Models/Abductable/cow_cowboy.glb"
     },
     // Blender collection Cow_Tinfoil (cow_variants.py): a crumpled tinfoil hat.
@@ -260,7 +263,7 @@
       ...portraits("tinfoil"),
       id: "tinfoil",
       name: "Tinfoil Cow",
-      weight: 3.5,
+      weight: 5,
       src: "assets/scene/Models/Abductable/cow_tinfoil.glb"
     },
     // The eighth cow, not designed yet. Give it its real id, name, model and portraits before it ships.
@@ -269,24 +272,29 @@
       ...portraits("cow"),
       id: "placeholder",
       name: "Placeholder Cow",
-      weight: 1.5,
+      weight: 2,
       src: "assets/scene/Models/Abductable/cow.glb",
       placeholder: true
     }
   ];
   var COW_SAMPLE_SCALING = {
-    probesBase: 10,
+    probesBase: 5,
     probesExponent: 0.25,
+    probesPerPlayer: 1,
     perProbeBase: 1,
     perProbeExponent: 0.4
   };
-  var COW_LUCK_BASE = 1;
+  var COW_LUCK_PER_EXTRA_PLAYER = 0.5;
+  var COW_LUCK_MAX = 3;
   var COW_GOLDEN_CHANCE = 0.25;
-  var COW_GOLDEN_MIN_PLAYERS = 2;
 
   // src/abduction/rarity.ts
   function cowSpawns(row) {
     return row.placeholder !== true && row.weight > 0;
+  }
+  function crewLuck(players, perExtraPlayer, max) {
+    const luck = 1 + perExtraPlayer * Math.max(0, players - 1);
+    return Math.max(1, Math.min(max, luck));
   }
   function normalizeLuck(luck) {
     return Number.isFinite(luck) && luck > 0 ? luck : 1;
@@ -332,8 +340,7 @@
     const total = spawningWeight(rows2) + (cowSpawns(row) ? 0 : row.weight);
     return total / row.weight;
   }
-  function goldenChance(base, luck, playerCount, minPlayers) {
-    if (playerCount < minPlayers) return 0;
+  function goldenChance(base, luck) {
     const chance = Math.min(1, Math.max(0, base));
     return 1 - Math.pow(1 - chance, normalizeLuck(luck));
   }
@@ -344,9 +351,10 @@
     if (row === void 0 || row.weight <= 0 || commonest <= 0) return 1;
     return Math.max(1, commonest / row.weight);
   }
-  function cowProbeCount(rows2, index, scaling) {
+  function cowProbeCount(rows2, index, scaling, players) {
     const rarity = cowRelativeRarity(rows2, index);
-    return Math.max(1, Math.round(scaling.probesBase * Math.pow(rarity, scaling.probesExponent)));
+    const base = Math.round(scaling.probesBase * Math.pow(rarity, scaling.probesExponent));
+    return Math.max(1, base + Math.round(scaling.probesPerPlayer * Math.max(1, players)));
   }
   function cowSamplesPerProbe(rows2, index, scaling) {
     const rarity = cowRelativeRarity(rows2, index);
@@ -356,7 +364,7 @@
   // tools/cow_rarity_sim/sim.ts
   var DEFAULT_ROLLS = 100;
   var DEFAULT_MINUTES_PER_COW = 1.5;
-  var LUCK_COLUMNS = [0.5, 1, 1.5, 2, 3, 5, 10];
+  var PLAYER_COLUMNS = [1, 2, 3, 4, 5, 6];
   var MAX_ROLLS = 5e6;
   var $ = (id) => document.getElementById(id);
   var projectRows = () => COW_TYPES.map((cow) => ({ id: cow.id, name: cow.name, weight: cow.weight, placeholder: cow.placeholder === true }));
@@ -365,12 +373,13 @@
   var lastKey = "";
   var settingFields = {
     rolls: { value: () => String(DEFAULT_ROLLS), min: 1, max: MAX_ROLLS, integer: true },
-    luck: { value: () => String(COW_LUCK_BASE), min: 1e-3, max: 1e6 },
-    players: { value: () => String(COW_GOLDEN_MIN_PLAYERS), min: 0, max: 1e3, integer: true },
+    players: { value: () => "1", min: 0, max: 1e3, integer: true },
+    luckPerPlayer: { value: () => String(COW_LUCK_PER_EXTRA_PLAYER), min: 0, max: 1e6 },
+    luckMax: { value: () => String(COW_LUCK_MAX), min: 1, max: 1e6 },
     goldenChance: { value: () => String(COW_GOLDEN_CHANCE), min: 0, max: 1 },
-    goldenMinPlayers: { value: () => String(COW_GOLDEN_MIN_PLAYERS), min: 0, max: 1e3, integer: true },
     probesBase: { value: () => String(COW_SAMPLE_SCALING.probesBase), min: 0, max: 1e6 },
     probesExponent: { value: () => String(COW_SAMPLE_SCALING.probesExponent), min: -10, max: 10 },
+    probesPerPlayer: { value: () => String(COW_SAMPLE_SCALING.probesPerPlayer), min: 0, max: 1e6 },
     perProbeBase: { value: () => String(COW_SAMPLE_SCALING.perProbeBase), min: 0, max: 1e6 },
     perProbeExponent: { value: () => String(COW_SAMPLE_SCALING.perProbeExponent), min: -10, max: 10 },
     minutesPerCow: { value: () => String(DEFAULT_MINUTES_PER_COW), min: 0, max: 1e6 }
@@ -400,13 +409,15 @@
     if (!ok) return null;
     return {
       rolls: values.rolls,
-      luck: values.luck,
       players: values.players,
+      luckPerPlayer: values.luckPerPlayer,
+      luckMax: values.luckMax,
+      luck: crewLuck(values.players, values.luckPerPlayer, values.luckMax),
       goldenChance: values.goldenChance,
-      goldenMinPlayers: values.goldenMinPlayers,
       scaling: {
         probesBase: values.probesBase,
         probesExponent: values.probesExponent,
+        probesPerPlayer: values.probesPerPlayer,
         perProbeBase: values.perProbeBase,
         perProbeExponent: values.perProbeExponent
       },
@@ -421,7 +432,7 @@
   function roll(settings) {
     const counts = rows.map(() => 0);
     const golden = rows.map(() => 0);
-    const goldChance = goldenChance(settings.goldenChance, settings.luck, settings.players, settings.goldenMinPlayers);
+    const goldChance = goldenChance(settings.goldenChance, settings.luck);
     if (!rows.some(cowSpawns)) return { counts, golden };
     for (let i = 0; i < settings.rolls; i++) {
       const index = pickCowIndex(rows, settings.luck);
@@ -606,16 +617,23 @@
       root.appendChild(hit);
     });
     host.appendChild(root);
-    $("chart-title").textContent = `Cows rolled: ${formatInt(settings.rolls)} rolls at luck ${formatNumber(settings.luck, 3)}`;
+    $("chart-title").textContent = `Cows rolled: ${formatInt(settings.rolls)} rolls, ${playersText(settings.players)} (rarity x${formatNumber(settings.luck, 2)})`;
+  }
+  function playersText(players) {
+    return `${formatInt(players)} ${players === 1 ? "player" : "players"}`;
   }
   function drawLuckTable(settings) {
-    const lucks = [.../* @__PURE__ */ new Set([...LUCK_COLUMNS, settings.luck])].sort((a, b) => a - b);
-    const head = lucks.map((l) => `<th>${l === settings.luck ? "<u>" : ""}Luck ${formatNumber(l, 3)}${l === settings.luck ? "</u>" : ""}</th>`).join("");
+    const crews = [.../* @__PURE__ */ new Set([...PLAYER_COLUMNS, Math.max(1, settings.players)])].sort((a, b) => a - b);
+    const lucks = crews.map((p) => crewLuck(p, settings.luckPerPlayer, settings.luckMax));
+    const head = crews.map((p, i) => {
+      const current = p === Math.max(1, settings.players);
+      return `<th>${current ? "<u>" : ""}${playersText(p)}<br>x${formatNumber(lucks[i], 2)}${current ? "</u>" : ""}</th>`;
+    }).join("");
     const perLuck = lucks.map((l) => cowChances(rows, l));
     const body = rows.map(
       (row, i) => cowSpawns(row) ? `<tr><td>${escapeHtml(row.name)}</td>${perLuck.map((c) => `<td>${formatChanceAsOneIn(c[i])}</td>`).join("")}</tr>` : ""
     ).join("");
-    const golden = `<tr><td>Golden (${formatInt(settings.players)} players)</td>${lucks.map((l) => `<td>${formatPercent(goldenChance(settings.goldenChance, l, settings.players, settings.goldenMinPlayers))}</td>`).join("")}</tr>`;
+    const golden = `<tr><td>Golden</td>${lucks.map((l) => `<td>${formatPercent(goldenChance(settings.goldenChance, l))}</td>`).join("")}</tr>`;
     $("luck-table").innerHTML = `<thead><tr><th>Chance</th>${head}</tr></thead><tbody>${body}${golden}</tbody>`;
   }
   function tile(label, value, note) {
@@ -625,13 +643,14 @@
     const rolledSamples = result.counts.reduce((sum, n, i) => sum + n * samplesPerCow[i], 0);
     const expectedPerCow = chances.reduce((sum, c, i) => sum + c * samplesPerCow[i], 0);
     const goldenRolled = result.golden.reduce((a, b) => a + b, 0);
-    const goldChance = goldenChance(settings.goldenChance, settings.luck, settings.players, settings.goldenMinPlayers);
+    const goldChance = goldenChance(settings.goldenChance, settings.luck);
     const allKinds = expectedToCollectAll(chances);
     const allGolden = expectedToCollectAll(chances.map((c) => c * goldChance));
     const rarest = chances.reduce((best, c, i) => c > 0 && (best < 0 || c < chances[best]) ? i : best, -1);
     $("tiles").innerHTML = [
       tile("Samples from these rolls", formatInt(rolledSamples), `each player, ${formatNumber(rolledSamples / Math.max(1, settings.rolls), 2)} per cow`),
-      tile("Expected samples per cow", formatNumber(expectedPerCow, 2), `at luck ${formatNumber(settings.luck, 3)}`),
+      tile("Rarity multiplier", `x${formatNumber(settings.luck, 2)}`, `${playersText(settings.players)}, max x${formatNumber(settings.luckMax, 2)}`),
+      tile("Expected samples per cow", formatNumber(expectedPerCow, 2), `each player, ${playersText(settings.players)}`),
       tile("Golden cows rolled", formatInt(goldenRolled), `chance ${formatPercent(goldChance)} per cow`),
       tile(
         "Cows to find the rarest",
@@ -650,14 +669,15 @@
       return;
     }
     status.textContent = rows.some(cowSpawns) ? "" : "No row spawns: turn on Spawns and give it a weight above 0.";
-    const key = JSON.stringify([rows, settings.rolls, settings.luck, settings.players, settings.goldenChance, settings.goldenMinPlayers]);
+    $("luck").textContent = `x${formatNumber(settings.luck, 2)}`;
+    const key = JSON.stringify([rows, settings.rolls, settings.luck, settings.goldenChance]);
     if (reroll || last === null || key !== lastKey) {
       last = roll(settings);
       lastKey = key;
     }
     const result = last;
     const chances = cowChances(rows, settings.luck);
-    const probes = rows.map((_, i) => cowProbeCount(rows, i, settings.scaling));
+    const probes = rows.map((_, i) => cowProbeCount(rows, i, settings.scaling, settings.players));
     const perProbe = rows.map((_, i) => cowSamplesPerProbe(rows, i, settings.scaling));
     const samplesPerCow = probes.map((p, i) => p * perProbe[i]);
     rows.forEach((row, i) => {
@@ -696,12 +716,13 @@
       "export const COW_SAMPLE_SCALING: CowSampleScaling = {",
       `  probesBase: ${settings.scaling.probesBase},`,
       `  probesExponent: ${settings.scaling.probesExponent},`,
+      `  probesPerPlayer: ${settings.scaling.probesPerPlayer},`,
       `  perProbeBase: ${settings.scaling.perProbeBase},`,
       `  perProbeExponent: ${settings.scaling.perProbeExponent}`,
       "}",
-      `export const COW_LUCK_BASE = ${settings.luck}`,
-      `export const COW_GOLDEN_CHANCE = ${settings.goldenChance}`,
-      `export const COW_GOLDEN_MIN_PLAYERS = ${settings.goldenMinPlayers}`
+      `export const COW_LUCK_PER_EXTRA_PLAYER = ${settings.luckPerPlayer}`,
+      `export const COW_LUCK_MAX = ${settings.luckMax}`,
+      `export const COW_GOLDEN_CHANCE = ${settings.goldenChance}`
     ];
     const text = lines.join("\n");
     navigator.clipboard.writeText(text).then(
@@ -712,7 +733,7 @@
       }
     );
   }
-  $("build-info").textContent = `Rolls with the scene's own code: COW_TYPES, constants and rarity.ts as of ${"commit c5192d1, built 2026-12-09 09:56 UTC"}. Edit any field to try other values; nothing here changes the project.`;
+  $("build-info").textContent = `Rolls with the scene's own code: COW_TYPES, constants and rarity.ts as of ${"commit 4a2477c, built 2026-12-09 10:40 UTC"}. Edit any field to try other values; nothing here changes the project.`;
   resetFields();
   for (const id of Object.keys(settingFields)) $(id).addEventListener("input", () => update());
   $("roll").addEventListener("click", () => update(true));

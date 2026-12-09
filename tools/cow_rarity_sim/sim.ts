@@ -5,8 +5,8 @@
  */
 import {
   COW_GOLDEN_CHANCE,
-  COW_GOLDEN_MIN_PLAYERS,
-  COW_LUCK_BASE,
+  COW_LUCK_MAX,
+  COW_LUCK_PER_EXTRA_PLAYER,
   COW_SAMPLE_SCALING,
   COW_TYPES,
   type CowSampleScaling
@@ -17,8 +17,8 @@ import {
   cowProbeCount,
   cowSamplesPerProbe,
   cowSpawns,
+  crewLuck,
   goldenChance,
-  normalizeLuck,
   pickCowIndex,
   type CowRarity
 } from '../../src/abduction/rarity'
@@ -29,10 +29,12 @@ type Row = CowRarity & { id: string; name: string }
 
 type Settings = {
   rolls: number
-  luck: number
   players: number
+  luckPerPlayer: number
+  luckMax: number
+  /** From the three above, through the project's `crewLuck`. */
+  luck: number
   goldenChance: number
-  goldenMinPlayers: number
   scaling: CowSampleScaling
   minutesPerCow: number
 }
@@ -41,8 +43,8 @@ type Result = { counts: number[]; golden: number[] }
 
 const DEFAULT_ROLLS = 100
 const DEFAULT_MINUTES_PER_COW = 1.5
-/** Luck values compared in the luck table, besides the current one. */
-const LUCK_COLUMNS = [0.5, 1, 1.5, 2, 3, 5, 10]
+/** Crew sizes compared in the crew table, besides the current one. */
+const PLAYER_COLUMNS = [1, 2, 3, 4, 5, 6]
 /** More rolls than this make the page sluggish to type into. */
 const MAX_ROLLS = 5_000_000
 
@@ -59,12 +61,13 @@ let lastKey = ''
 
 const settingFields: Record<string, { value: () => string; min: number; max: number; integer?: boolean }> = {
   rolls: { value: () => String(DEFAULT_ROLLS), min: 1, max: MAX_ROLLS, integer: true },
-  luck: { value: () => String(COW_LUCK_BASE), min: 0.001, max: 1e6 },
-  players: { value: () => String(COW_GOLDEN_MIN_PLAYERS), min: 0, max: 1000, integer: true },
+  players: { value: () => '1', min: 0, max: 1000, integer: true },
+  luckPerPlayer: { value: () => String(COW_LUCK_PER_EXTRA_PLAYER), min: 0, max: 1e6 },
+  luckMax: { value: () => String(COW_LUCK_MAX), min: 1, max: 1e6 },
   goldenChance: { value: () => String(COW_GOLDEN_CHANCE), min: 0, max: 1 },
-  goldenMinPlayers: { value: () => String(COW_GOLDEN_MIN_PLAYERS), min: 0, max: 1000, integer: true },
   probesBase: { value: () => String(COW_SAMPLE_SCALING.probesBase), min: 0, max: 1e6 },
   probesExponent: { value: () => String(COW_SAMPLE_SCALING.probesExponent), min: -10, max: 10 },
+  probesPerPlayer: { value: () => String(COW_SAMPLE_SCALING.probesPerPlayer), min: 0, max: 1e6 },
   perProbeBase: { value: () => String(COW_SAMPLE_SCALING.perProbeBase), min: 0, max: 1e6 },
   perProbeExponent: { value: () => String(COW_SAMPLE_SCALING.perProbeExponent), min: -10, max: 10 },
   minutesPerCow: { value: () => String(DEFAULT_MINUTES_PER_COW), min: 0, max: 1e6 }
@@ -97,13 +100,15 @@ function readSettings(): Settings | null {
   if (!ok) return null
   return {
     rolls: values.rolls,
-    luck: values.luck,
     players: values.players,
+    luckPerPlayer: values.luckPerPlayer,
+    luckMax: values.luckMax,
+    luck: crewLuck(values.players, values.luckPerPlayer, values.luckMax),
     goldenChance: values.goldenChance,
-    goldenMinPlayers: values.goldenMinPlayers,
     scaling: {
       probesBase: values.probesBase,
       probesExponent: values.probesExponent,
+      probesPerPlayer: values.probesPerPlayer,
       perProbeBase: values.perProbeBase,
       perProbeExponent: values.perProbeExponent
     },
@@ -123,7 +128,7 @@ function resetFields(): void {
 function roll(settings: Settings): Result {
   const counts = rows.map(() => 0)
   const golden = rows.map(() => 0)
-  const goldChance = goldenChance(settings.goldenChance, settings.luck, settings.players, settings.goldenMinPlayers)
+  const goldChance = goldenChance(settings.goldenChance, settings.luck)
   if (!rows.some(cowSpawns)) return { counts, golden }
   for (let i = 0; i < settings.rolls; i++) {
     const index = pickCowIndex(rows, settings.luck)
@@ -345,15 +350,23 @@ function drawChart(settings: Settings, result: Result, chances: number[]): void 
     root.appendChild(hit)
   })
   host.appendChild(root)
-  $('chart-title').textContent = `Cows rolled: ${formatInt(settings.rolls)} rolls at luck ${formatNumber(settings.luck, 3)}`
+  $('chart-title').textContent = `Cows rolled: ${formatInt(settings.rolls)} rolls, ${playersText(settings.players)} (rarity x${formatNumber(settings.luck, 2)})`
 }
 
-// MARK: Luck table
+function playersText(players: number): string {
+  return `${formatInt(players)} ${players === 1 ? 'player' : 'players'}`
+}
+
+// MARK: Crew table
 
 function drawLuckTable(settings: Settings): void {
-  const lucks = [...new Set([...LUCK_COLUMNS, settings.luck])].sort((a, b) => a - b)
-  const head = lucks
-    .map((l) => `<th>${l === settings.luck ? '<u>' : ''}Luck ${formatNumber(l, 3)}${l === settings.luck ? '</u>' : ''}</th>`)
+  const crews = [...new Set([...PLAYER_COLUMNS, Math.max(1, settings.players)])].sort((a, b) => a - b)
+  const lucks = crews.map((p) => crewLuck(p, settings.luckPerPlayer, settings.luckMax))
+  const head = crews
+    .map((p, i) => {
+      const current = p === Math.max(1, settings.players)
+      return `<th>${current ? '<u>' : ''}${playersText(p)}<br>x${formatNumber(lucks[i], 2)}${current ? '</u>' : ''}</th>`
+    })
     .join('')
   const perLuck = lucks.map((l) => cowChances(rows, l))
   const body = rows
@@ -363,8 +376,8 @@ function drawLuckTable(settings: Settings): void {
         : ''
     )
     .join('')
-  const golden = `<tr><td>Golden (${formatInt(settings.players)} players)</td>${lucks
-    .map((l) => `<td>${formatPercent(goldenChance(settings.goldenChance, l, settings.players, settings.goldenMinPlayers))}</td>`)
+  const golden = `<tr><td>Golden</td>${lucks
+    .map((l) => `<td>${formatPercent(goldenChance(settings.goldenChance, l))}</td>`)
     .join('')}</tr>`
   $<HTMLTableElement>('luck-table').innerHTML = `<thead><tr><th>Chance</th>${head}</tr></thead><tbody>${body}${golden}</tbody>`
 }
@@ -379,13 +392,14 @@ function drawTiles(settings: Settings, result: Result, chances: number[], sample
   const rolledSamples = result.counts.reduce((sum, n, i) => sum + n * samplesPerCow[i], 0)
   const expectedPerCow = chances.reduce((sum, c, i) => sum + c * samplesPerCow[i], 0)
   const goldenRolled = result.golden.reduce((a, b) => a + b, 0)
-  const goldChance = goldenChance(settings.goldenChance, settings.luck, settings.players, settings.goldenMinPlayers)
+  const goldChance = goldenChance(settings.goldenChance, settings.luck)
   const allKinds = expectedToCollectAll(chances)
   const allGolden = expectedToCollectAll(chances.map((c) => c * goldChance))
   const rarest = chances.reduce((best, c, i) => (c > 0 && (best < 0 || c < chances[best]) ? i : best), -1)
   $('tiles').innerHTML = [
     tile('Samples from these rolls', formatInt(rolledSamples), `each player, ${formatNumber(rolledSamples / Math.max(1, settings.rolls), 2)} per cow`),
-    tile('Expected samples per cow', formatNumber(expectedPerCow, 2), `at luck ${formatNumber(settings.luck, 3)}`),
+    tile('Rarity multiplier', `x${formatNumber(settings.luck, 2)}`, `${playersText(settings.players)}, max x${formatNumber(settings.luckMax, 2)}`),
+    tile('Expected samples per cow', formatNumber(expectedPerCow, 2), `each player, ${playersText(settings.players)}`),
     tile('Golden cows rolled', formatInt(goldenRolled), `chance ${formatPercent(goldChance)} per cow`),
     tile(
       'Cows to find the rarest',
@@ -408,14 +422,15 @@ function update(reroll = false): void {
     return
   }
   status.textContent = rows.some(cowSpawns) ? '' : 'No row spawns: turn on Spawns and give it a weight above 0.'
-  const key = JSON.stringify([rows, settings.rolls, settings.luck, settings.players, settings.goldenChance, settings.goldenMinPlayers])
+  $('luck').textContent = `x${formatNumber(settings.luck, 2)}`
+  const key = JSON.stringify([rows, settings.rolls, settings.luck, settings.goldenChance])
   if (reroll || last === null || key !== lastKey) {
     last = roll(settings)
     lastKey = key
   }
   const result = last
   const chances = cowChances(rows, settings.luck)
-  const probes = rows.map((_, i) => cowProbeCount(rows, i, settings.scaling))
+  const probes = rows.map((_, i) => cowProbeCount(rows, i, settings.scaling, settings.players))
   const perProbe = rows.map((_, i) => cowSamplesPerProbe(rows, i, settings.scaling))
   const samplesPerCow = probes.map((p, i) => p * perProbe[i])
 
@@ -459,12 +474,13 @@ function copyAsTypeScript(): void {
     'export const COW_SAMPLE_SCALING: CowSampleScaling = {',
     `  probesBase: ${settings.scaling.probesBase},`,
     `  probesExponent: ${settings.scaling.probesExponent},`,
+    `  probesPerPlayer: ${settings.scaling.probesPerPlayer},`,
     `  perProbeBase: ${settings.scaling.perProbeBase},`,
     `  perProbeExponent: ${settings.scaling.perProbeExponent}`,
     '}',
-    `export const COW_LUCK_BASE = ${settings.luck}`,
-    `export const COW_GOLDEN_CHANCE = ${settings.goldenChance}`,
-    `export const COW_GOLDEN_MIN_PLAYERS = ${settings.goldenMinPlayers}`
+    `export const COW_LUCK_PER_EXTRA_PLAYER = ${settings.luckPerPlayer}`,
+    `export const COW_LUCK_MAX = ${settings.luckMax}`,
+    `export const COW_GOLDEN_CHANCE = ${settings.goldenChance}`
   ]
   const text = lines.join('\n')
   navigator.clipboard.writeText(text).then(

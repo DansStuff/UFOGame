@@ -56,6 +56,7 @@
   .controls { display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: flex-end; }
   .field { display: flex; flex-direction: column; gap: 4px; }
   .field label { font-size: 12px; color: var(--text-secondary); }
+  .field output { display: block; padding: 6px 0; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
   .field-group { display: flex; flex-wrap: wrap; gap: 14px 18px; padding-left: 18px; border-left: 1px solid var(--grid); }
   input[type="text"] {
     width: 96px;
@@ -129,15 +130,17 @@
   <section class="card">
     <div class="controls">
       <div class="field"><label for="rolls">Rolls</label><input type="text" id="rolls" inputmode="numeric"></div>
-      <div class="field"><label for="luck">Luck multiplier</label><input type="text" id="luck" inputmode="decimal"></div>
       <div class="field"><label for="players">Players in scene</label><input type="text" id="players" inputmode="numeric"></div>
       <div class="field-group">
-        <div class="field"><label for="goldenChance">Golden chance (luck 1)</label><input type="text" id="goldenChance" inputmode="decimal"></div>
-        <div class="field"><label for="goldenMinPlayers">Golden min players</label><input type="text" id="goldenMinPlayers" inputmode="numeric"></div>
+        <div class="field"><label for="luckPerPlayer">Luck per extra player</label><input type="text" id="luckPerPlayer" inputmode="decimal"></div>
+        <div class="field"><label for="luckMax">Max luck</label><input type="text" id="luckMax" inputmode="decimal"></div>
+        <div class="field"><label>Rarity multiplier</label><output id="luck"></output></div>
       </div>
+      <div class="field"><label for="goldenChance">Golden chance (luck 1)</label><input type="text" id="goldenChance" inputmode="decimal"></div>
       <div class="field-group">
         <div class="field"><label for="probesBase">Probes base</label><input type="text" id="probesBase" inputmode="decimal"></div>
         <div class="field"><label for="probesExponent">Probes exponent</label><input type="text" id="probesExponent" inputmode="decimal"></div>
+        <div class="field"><label for="probesPerPlayer">Probes per player</label><input type="text" id="probesPerPlayer" inputmode="decimal"></div>
         <div class="field"><label for="perProbeBase">Samples/probe base</label><input type="text" id="perProbeBase" inputmode="decimal"></div>
         <div class="field"><label for="perProbeExponent">Samples/probe exponent</label><input type="text" id="perProbeExponent" inputmode="decimal"></div>
       </div>
@@ -169,15 +172,15 @@
   </section>
 
   <section class="card">
-    <h2>How luck moves each chance</h2>
+    <h2>How the crew moves each chance</h2>
     <div class="scroll"><table id="luck-table"></table></div>
   </section>
 
   <section class="card notes">
     <h2>How it works</h2>
     <p>Each row's <b>weight</b> is relative: at luck 1 a cow is that kind <code>weight / (sum of spawning weights)</code> of the time. A row whose Spawns box is off (a placeholder) never rolls, but its card still shows its "1 in N" as if it did.</p>
-    <p><b>Luck L</b> works like rolling L times and keeping the rarest cow, for any real L (1 is the base table, below 1 is bad luck). A rare cow's chance goes up about L times, the commonest cow's goes down, nothing goes past 100%, and the rarer kinds always stay rarer. A golden cow takes the same luck: <code>1 - (1 - chance)^L</code>, and needs at least the golden min players in the scene.</p>
-    <p>A cow r times rarer than the commonest takes <code>probes base x r^exponent</code> probes, and each probe gives every player <code>samples/probe base x r^exponent</code> samples, both rounded and at least 1.</p>
+    <p><b>Rarity multiplier (luck) L</b> comes from the crew: 1 for a solo player, plus the luck per extra player for each other player, up to the max. It works like rolling L times and keeping the rarest cow, for any real L. A rare cow's chance goes up about L times, the commonest cow's goes down, nothing goes past 100%, and the rarer kinds always stay rarer. A golden cow takes the same luck: <code>1 - (1 - chance)^L</code>, so every player up to the cap raises it.</p>
+    <p>A cow r times rarer than the commonest takes <code>probes base x r^exponent</code> probes, rounded, plus the probes per player for each player in the scene when it spawns. Each probe gives every player <code>samples/probe base x r^exponent</code> samples, rounded and at least 1.</p>
     <p>"Cows to find all kinds" is the expected number of cows until every spawning kind has come up once (the coupon collector problem with unequal chances). "Every kind golden" is the same for the golden version of each kind. Hours multiply those counts by minutes per cow.</p>
   </section>
 </main>
