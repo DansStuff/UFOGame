@@ -25,6 +25,7 @@ import { playProbePose } from './pose'
 import { playSfx } from '../sfx'
 import { SHIP_CENTER_X, SHIP_CENTER_Z, SHIP_TILT_SAFE_RADIUS } from '../ship/constants'
 import { PROBE_MINIGAME_EXIT_MARGIN_METERS, PROBE_MINIGAME_MAX_BELOW_SHIP_METERS } from './constants'
+import { setupGuideBeam } from './guideBeam'
 import { startProbeTargets, stopProbeTargets, takeProbeTarget, updateProbeTargets, type ProbeTarget } from './targets'
 
 export { getProbeTargets, probeTargetProgress, type ProbeTarget } from './targets'
@@ -128,4 +129,5 @@ export function setupProbing(): void {
   stopProbeTargets()
   if (isServer()) return
   engine.addSystem(ProbeMinigameSystem)
+  setupGuideBeam()
 }

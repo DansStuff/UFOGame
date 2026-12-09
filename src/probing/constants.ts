@@ -13,6 +13,29 @@ export const PROBE_MINIGAME_EXIT_MARGIN_METERS = 2
 /** The player counts as on the deck while no more than this far below the ship origin. */
 export const PROBE_MINIGAME_MAX_BELOW_SHIP_METERS = 2
 
+// MARK: Guide beam (client)
+
+/**
+ * Guide beam: a strip of chevrons on the deck from the player's waist to the nearest point on the safe zone's edge
+ * (SHIP_TILT_SAFE_RADIUS), shown while the cow can be probed and this player is on the deck outside the safe zone.
+ * Ported from GiantMonsterGame's ring guide (itself the VirtualSpace project's tutorial beam): one plane stretched
+ * every frame, its texture repeated along it so the chevrons keep their size.
+ */
+export const GUIDE_BEAM_TEXTURE = 'assets/images/guide_beam.png'
+/** Ship-local meters above the player's feet where the beam starts. */
+export const GUIDE_BEAM_WAIST_HEIGHT = 0.5
+/** Ship-local meters above the deck where the beam ends, on the safe zone's edge. */
+export const GUIDE_BEAM_TARGET_HEIGHT = 0.15
+/** Width of the beam plane, in meters. */
+export const GUIDE_BEAM_WIDTH = 0.9
+/** One tile of the texture along the beam, in meters: the texture is 4 times as tall as it is wide. */
+export const GUIDE_BEAM_TILE_LENGTH = GUIDE_BEAM_WIDTH * 4
+export const GUIDE_BEAM_EMISSIVE_COLOR = { r: 1, g: 1, b: 0 }
+export const GUIDE_BEAM_EMISSIVE_INTENSITY = 1
+/** The player counts as aboard while their feet are within these ship-local heights of the deck. */
+export const GUIDE_BEAM_MIN_LOCAL_Y = -PROBE_MINIGAME_MAX_BELOW_SHIP_METERS
+export const GUIDE_BEAM_MAX_LOCAL_Y = 10
+
 // MARK: Claims (server)
 
 /**
