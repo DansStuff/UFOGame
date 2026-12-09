@@ -226,7 +226,7 @@
       ...portraits("mini"),
       id: "mini",
       name: "Mini Cow",
-      weight: 20,
+      weight: 6,
       src: "assets/scene/Models/Abductable/cow.glb",
       scale: COW.scale * MINI_COW_SIZE,
       originHeight: COW.originHeight * MINI_COW_SIZE,
@@ -256,7 +256,7 @@
       ...portraits("cowboy"),
       id: "cowboy",
       name: "Cowboy Cow",
-      weight: 6,
+      weight: 20,
       src: "assets/scene/Models/Abductable/cow_cowboy.glb"
     },
     // Blender collection Cow_Tinfoil (cow_variants.py): a crumpled tinfoil hat.
@@ -745,7 +745,7 @@
       }
     );
   }
-  $("build-info").textContent = `Rolls with the scene's own code: COW_TYPES, constants and rarity.ts as of ${"commit c804690, built 2026-12-09 10:59 UTC"}. Edit any field to try other values; nothing here changes the project.`;
+  $("build-info").textContent = `Rolls with the scene's own code: COW_TYPES, constants and rarity.ts as of ${"commit e429935, built 2026-12-09 12:20 UTC"}. Edit any field to try other values; nothing here changes the project.`;
   resetFields();
   for (const id of Object.keys(settingFields)) $(id).addEventListener("input", () => update());
   $("roll").addEventListener("click", () => update(true));
