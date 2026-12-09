@@ -101,7 +101,7 @@ function portraits(id: string): Pick<CowType, 'portrait' | 'portraitGolden'> {
  * Append new rows: GameState syncs the index, and the first row is the fallback for an index a client does not
  * know. The Cows tab lists them by rarity, not by this order.
  *
- * Weights follow design/gdd.md: four commons (the first four), three uncommons and one rare, which at luck 1 should
+ * Weights follow design/gdd.md: four commons (Cow, Cute Cow, Cowboy Cow, Gentlecow), three uncommons and one rare, which at luck 1 should
  * take a solo player around 60 cows (5-10 sessions). The spawning rows add up to 120 and each divides it, so every
  * card's "1 in N" is a whole number (1 in 3, 5, 6, 8, 12, 20, 24; the placeholder 1 in 61). Keep that when retuning:
  * tools/cow_rarity_sim shows the exact values. Making the placeholder spawn changes the total, so retune them all then.
@@ -123,7 +123,7 @@ export const COW_TYPES: CowType[] = [
     ...portraits('mini'),
     id: 'mini',
     name: 'Mini Cow',
-    weight: 20,
+    weight: 6,
     src: 'assets/scene/Models/Abductable/cow.glb',
     scale: COW.scale * MINI_COW_SIZE,
     originHeight: COW.originHeight * MINI_COW_SIZE,
@@ -153,7 +153,7 @@ export const COW_TYPES: CowType[] = [
     ...portraits('cowboy'),
     id: 'cowboy',
     name: 'Cowboy Cow',
-    weight: 6,
+    weight: 20,
     src: 'assets/scene/Models/Abductable/cow_cowboy.glb'
   },
   // Blender collection Cow_Tinfoil (cow_variants.py): a crumpled tinfoil hat.
@@ -198,7 +198,7 @@ export type CowSampleScaling = {
  * Every cow takes 5 probes plus one per player, so everyone has circles to hit; rarity shows in the "+N" each probe
  * pops instead. Samples per probe grow a little slower than rarity, so a rare cow is a jackpot without making samples
  * mostly a matter of luck. With the weights above (relative rarity 1 to 8, the placeholder 20): +1 for the cow and
- * Cute Cow, +2 Mini Cow and Gentlecow, +3 Science Cow, +4 Cowboy Cow, +5 Tinfoil Cow, +9 the placeholder; golden
+ * Cute Cow, +2 Cowboy Cow and Gentlecow, +3 Science Cow, +4 Mini Cow, +5 Tinfoil Cow, +9 the placeholder; golden
  * doubles each.
  */
 export const COW_SAMPLE_SCALING: CowSampleScaling = {
