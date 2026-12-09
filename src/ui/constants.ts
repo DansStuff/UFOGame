@@ -137,11 +137,16 @@ export const REDEEM_MARKER_SIZE = 84
 
 /**
  * The daily bonus card under the track (`samples/daily.ts`): status on the left, a chip per streak day (+10 to +50)
- * in the middle, the countdown to 00:00 UTC on the right. Virtual pixels, width in percent of the tab.
+ * in the middle, the countdown to 00:00 UTC on the right. As tall as its text (the kit scales fonts up on big screens),
+ * at least REDEEM_DAILY_MIN_HEIGHT. Virtual pixels, width in percent of the tab.
  */
 export const REDEEM_DAILY_WIDTH_PERCENT = 88
-export const REDEEM_DAILY_HEIGHT = 104
+export const REDEEM_DAILY_MIN_HEIGHT = 120
 export const REDEEM_DAILY_PADDING = 18
+export const REDEEM_DAILY_PADDING_Y = 16
+/** Gap between the status lines, and between the status and the chips. */
+export const REDEEM_DAILY_LINE_GAP = 6
+export const REDEEM_DAILY_SECTION_GAP = 24
 export const REDEEM_DAILY_CHIP_WIDTH = 62
 export const REDEEM_DAILY_CHIP_HEIGHT = 34
 export const REDEEM_DAILY_CHIP_GAP = 8

@@ -52,8 +52,11 @@ import {
   REDEEM_DAILY_CHIP_GAP,
   REDEEM_DAILY_CHIP_HEIGHT,
   REDEEM_DAILY_CHIP_WIDTH,
-  REDEEM_DAILY_HEIGHT,
+  REDEEM_DAILY_LINE_GAP,
+  REDEEM_DAILY_MIN_HEIGHT,
   REDEEM_DAILY_PADDING,
+  REDEEM_DAILY_PADDING_Y,
+  REDEEM_DAILY_SECTION_GAP,
   REDEEM_DAILY_TIMER_FONT_SIZE,
   REDEEM_DAILY_TITLE_FONT_SIZE,
   REDEEM_DAILY_WIDTH_PERCENT,
@@ -338,9 +341,15 @@ function DailyBonusCard() {
       key="daily_card"
       uiTransform={{
         width: `${REDEEM_DAILY_WIDTH_PERCENT}%`,
-        height: REDEEM_DAILY_HEIGHT,
+        height: 'auto',
+        minHeight: REDEEM_DAILY_MIN_HEIGHT,
         margin: { top: REDEEM_CARD_GAP },
-        padding: { left: REDEEM_DAILY_PADDING, right: REDEEM_DAILY_PADDING },
+        padding: {
+          left: REDEEM_DAILY_PADDING,
+          right: REDEEM_DAILY_PADDING,
+          top: REDEEM_DAILY_PADDING_Y,
+          bottom: REDEEM_DAILY_PADDING_Y
+        },
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -351,7 +360,14 @@ function DailyBonusCard() {
       }}
       uiBackground={{ color: POPUP_COLOR_CARD }}
     >
-      <Column key="daily_status" width="auto" height="auto" spacing={4} alignItems="flex-start">
+      <Column
+        key="daily_status"
+        width="auto"
+        height="auto"
+        spacing={REDEEM_DAILY_LINE_GAP}
+        alignItems="flex-start"
+        uiTransform={{ flexShrink: 0, margin: { right: REDEEM_DAILY_SECTION_GAP } }}
+      >
         <DailyText
           id="daily_title"
           value={title}
@@ -364,13 +380,27 @@ function DailyBonusCard() {
         ) : null}
       </Column>
       {daily !== null ? (
-        <Row key="daily_chips" width="auto" height="auto" spacing={REDEEM_DAILY_CHIP_GAP} alignItems="center">
+        <Row
+          key="daily_chips"
+          width="auto"
+          height="auto"
+          spacing={REDEEM_DAILY_CHIP_GAP}
+          alignItems="center"
+          uiTransform={{ flexShrink: 0, margin: { right: REDEEM_DAILY_SECTION_GAP } }}
+        >
           {Array.from({ length: DAILY_CHIP_DAYS }, (_, i) => (
             <DailyChip key={`daily_chip_${i + 1}`} day={i + 1} state={dailyChipState(i + 1, daily)} />
           ))}
         </Row>
       ) : null}
-      <Column key="daily_timer" width="auto" height="auto" spacing={2} alignItems="flex-end">
+      <Column
+        key="daily_timer"
+        width="auto"
+        height="auto"
+        spacing={REDEEM_DAILY_LINE_GAP}
+        alignItems="flex-end"
+        uiTransform={{ flexShrink: 0 }}
+      >
         <Text
           key="daily_timer_label"
           value="Resets in"
