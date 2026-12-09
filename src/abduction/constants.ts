@@ -28,8 +28,8 @@ export const ABDUCTABLE_SHIP_SPAWN_CLEAR_DEGREES = 20
 
 /**
  * One kind of cow. A new cow is one row of COW_TYPES, picked by `weight` (rarity.ts); GameState syncs the row's index.
- * Everything a kind needs lives in its row: model, size, clips, rarity, name and portraits. Its probes and samples
- * per probe come from its rarity through COW_SAMPLE_SCALING.
+ * Everything a kind needs lives in its row: model, size, clips, rarity, name and portraits. Its samples per probe
+ * come from its rarity through COW_SAMPLE_SCALING; its probes come from the crew.
  */
 export type CowType = {
   /** Stable key saved in each player's found-cows record (`samples/`). Never rename one that has shipped. */
@@ -39,7 +39,7 @@ export type CowType = {
   /**
    * Rarity, relative to the other rows: at luck 1 a new cow is this kind `weight` / (sum of every spawning row's
    * `weight`) of the time, so 20 is twice as common as 10 and the numbers need not add up to anything. Its card shows
-   * that as "1 in N" (`cowOneIn`). Rarer kinds hold more samples (COW_SAMPLE_SCALING). Preview a table with
+   * that as "1 in N" (`cowOneIn`). Rarer kinds give more samples per probe (COW_SAMPLE_SCALING). Preview a table with
    * tools/cow_rarity_sim.
    */
   weight: number
@@ -179,12 +179,13 @@ export const COW_TYPES: CowType[] = [
 
 // MARK: Cow samples
 
-/** How a cow's probes and samples per probe grow with its rarity (`cowProbeCount`, `cowSamplesPerProbe`). */
+/**
+ * How many probes a cow takes (`cowProbeCount`: the same for every kind, growing with the crew) and how many samples
+ * each gives (`cowSamplesPerProbe`: growing with the cow's rarity).
+ */
 export type CowSampleScaling = {
-  /** Probes the commonest cow takes before its last sample is gone, before the per-player probes. */
+  /** Probes every cow takes before its last sample is gone, before the per-player probes. */
   probesBase: number
-  /** A cow r times rarer than the commonest takes `probesBase` x r^this probes, rounded. 0 gives every cow the same. */
-  probesExponent: number
   /** Probes added for each player in the scene when the cow spawns (at least one player counted). */
   probesPerPlayer: number
   /** Samples each probe of the commonest cow gives every player in the scene. */
@@ -194,16 +195,17 @@ export type CowSampleScaling = {
 }
 
 /**
- * A cow's samples grow slower than its rarity, so a rare cow is a jackpot without making samples mostly a matter of
- * luck: a cow 20 times rarer has about twice the base probes and gives 3 samples per probe. A bigger crew gets more
- * probes, one per player, so everyone has circles to hit.
+ * Every cow takes 5 probes plus one per player, so everyone has circles to hit; rarity shows in the "+N" each probe
+ * pops instead. Samples per probe grow a little slower than rarity, so a rare cow is a jackpot without making samples
+ * mostly a matter of luck. With the weights above (relative rarity 1 to 8, the placeholder 20): +1 for the cow and
+ * Cute Cow, +2 Mini Cow and Gentlecow, +3 Science Cow, +4 Cowboy Cow, +5 Tinfoil Cow, +9 the placeholder; golden
+ * doubles each.
  */
 export const COW_SAMPLE_SCALING: CowSampleScaling = {
   probesBase: 5,
-  probesExponent: 0.25,
   probesPerPlayer: 1,
   perProbeBase: 1,
-  perProbeExponent: 0.4
+  perProbeExponent: 0.75
 }
 
 // MARK: Luck

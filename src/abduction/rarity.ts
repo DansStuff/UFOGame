@@ -111,19 +111,11 @@ export function cowRelativeRarity(rows: readonly CowRarity[], index: number): nu
 }
 
 /**
- * Probes a row's cow takes before its last sample is gone, with `players` in the scene when it spawns:
- * `probesBase` x rarity^`probesExponent`, rounded, plus `probesPerPlayer` for each player (at least one counted),
- * and at least 1 in all.
+ * Probes any cow takes before its last sample is gone, with `players` in the scene when it spawns: `probesBase` plus
+ * `probesPerPlayer` for each player (at least one counted), rounded, and at least 1. Rarity does not change it.
  */
-export function cowProbeCount(
-  rows: readonly CowRarity[],
-  index: number,
-  scaling: CowSampleScaling,
-  players: number
-): number {
-  const rarity = cowRelativeRarity(rows, index)
-  const base = Math.round(scaling.probesBase * Math.pow(rarity, scaling.probesExponent))
-  return Math.max(1, base + Math.round(scaling.probesPerPlayer * Math.max(1, players)))
+export function cowProbeCount(scaling: CowSampleScaling, players: number): number {
+  return Math.max(1, Math.round(scaling.probesBase + scaling.probesPerPlayer * Math.max(1, players)))
 }
 
 /** Samples each probe of a row's cow gives every player: `perProbeBase` x rarity^`perProbeExponent`, at least 1. */

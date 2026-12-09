@@ -40,9 +40,9 @@ export function cowTypeOneIn(index: number): number {
   return cowOneIn(COW_TYPES, index)
 }
 
-/** Probes a cow of this row takes before it is replaced, when it spawns with this many players in the crew. */
-export function cowTypeProbes(index: number, players: number): number {
-  return cowProbeCount(COW_TYPES, index, COW_SAMPLE_SCALING, players)
+/** Probes a new cow takes before it is replaced, when it spawns with this many players in the crew. */
+export function cowProbes(players: number): number {
+  return cowProbeCount(COW_SAMPLE_SCALING, players)
 }
 
 /** Samples each probe of a normal cow of this row gives every player in the scene. */

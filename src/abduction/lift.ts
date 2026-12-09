@@ -17,7 +17,7 @@ import { applyAbductableDirection, applyAbductableOnShip, applyAbductablePlaceme
 import { abductionBeamOn } from '../ship/speed'
 import { hasPlacement, outwardDirection, sameDirection } from './geometry'
 import { findNamed, findPlanet } from './sceneLookup'
-import { cowLuck, cowTypeProbes, pickCowTypeIndex, rollGolden } from './models'
+import { cowLuck, cowProbes, pickCowTypeIndex, rollGolden } from './models'
 import { landmarkZones } from '../planetProps/landmarks'
 import { shipSpawnDirection } from '../ship/spawn'
 import { crewPlayerCount } from '../player/crew'
@@ -44,7 +44,7 @@ export function replaceAbductable(): void {
   const players = crewPlayerCount()
   const luck = cowLuck(players)
   const model = pickCowTypeIndex(luck)
-  applyAbductablePlacement(direction, cowTypeProbes(model, players), model, rollGolden(luck))
+  applyAbductablePlacement(direction, cowProbes(players), model, rollGolden(luck))
 }
 
 export function AbductableAngleSystem(): void {
