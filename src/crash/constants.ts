@@ -210,6 +210,13 @@ export const CUTSCENE_COW_ORIGIN_HEIGHT_METERS = 1.128
 /** Where its walk starts (in the corridor) and ends (its muzzle just past the foot of the table). It faces -Z. */
 export const CUTSCENE_COW_START = Vector3.create(0, CUTSCENE_COW_ORIGIN_HEIGHT_METERS, 10.3)
 export const CUTSCENE_COW_END = Vector3.create(0, CUTSCENE_COW_ORIGIN_HEIGHT_METERS, 3.05)
+/**
+ * A flat black backing just behind the doorway's plastic strips (`strips_z` 6.65 in LAYOUT, the corridor starting at
+ * 6.8), so the cow waiting in the corridor is not seen through them and steps out of shadow. Center and size, meters;
+ * a little wider and taller than the 3.2 x 3.2 doorway, inside the 3.6 x 3.4 corridor.
+ */
+export const CUTSCENE_DOORWAY_SHADOW_CENTER = Vector3.create(0, 1.65, 6.85)
+export const CUTSCENE_DOORWAY_SHADOW_SIZE = Vector3.create(3.4, 3.3, 1)
 /** Playback speed of the cow's one-second Walk clip, matched to the walk's pace. */
 export const CUTSCENE_COW_WALK_CLIP_SPEED = 1.5
 

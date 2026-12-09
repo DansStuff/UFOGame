@@ -27,10 +27,12 @@ import {
   GltfContainer,
   InputModifier,
   LightSource,
+  Material,
+  MeshRenderer,
   removeEntityWithChildren,
   Transform
 } from '@dcl/sdk/ecs'
-import { Quaternion, Vector3 } from '@dcl/sdk/math'
+import { Color3, Color4, Quaternion, Vector3 } from '@dcl/sdk/math'
 import { getPlayer } from '@dcl/sdk/src/players'
 import { movePlayerTo } from '~system/RestrictedActions'
 import { EntityNames } from '../../assets/scene/entity-names'
@@ -67,6 +69,8 @@ import {
   CUTSCENE_COW_START,
   CUTSCENE_COW_WALK_CLIP_SPEED,
   CUTSCENE_COW_WALK_SECONDS,
+  CUTSCENE_DOORWAY_SHADOW_CENTER,
+  CUTSCENE_DOORWAY_SHADOW_SIZE,
   CUTSCENE_FILL_LIGHT_COLOR,
   CUTSCENE_FILL_LIGHT_INTENSITY,
   CUTSCENE_FILL_LIGHT_POSITION,
@@ -416,6 +420,24 @@ function spawnCow(): void {
   spawned.push(cow, probeCart)
 }
 
+/** Flat black behind the doorway's plastic strips, so the cow waiting in the corridor reads as in shadow. */
+function spawnDoorwayShadow(): void {
+  const shadow = engine.addEntity()
+  Transform.create(shadow, { position: bunkerPoint(CUTSCENE_DOORWAY_SHADOW_CENTER), scale: CUTSCENE_DOORWAY_SHADOW_SIZE })
+  MeshRenderer.setPlane(shadow)
+  // Black and unlit-looking: no albedo, no shine, black emission, so the lamps do not pick it out.
+  Material.setPbrMaterial(shadow, {
+    albedoColor: Color4.Black(),
+    emissiveColor: Color3.Black(),
+    emissiveIntensity: 1,
+    metallic: 0,
+    roughness: 1,
+    specularIntensity: 0,
+    reflectivityColor: Color3.Black()
+  })
+  spawned.push(shadow)
+}
+
 function spawnLights(): void {
   const lamp = engine.addEntity()
   Transform.create(lamp, {
@@ -490,6 +512,7 @@ function setUp(): void {
   }
   spawnPatient()
   spawnCow()
+  spawnDoorwayShadow()
   spawnLights()
 }
 
