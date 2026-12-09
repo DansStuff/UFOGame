@@ -16,7 +16,7 @@ const OUTLINE_DIRECTIONS = [
 /**
  * Text with an outline, for text drawn straight over the 3D view. UI text has no outline
  * setting, so the outline is eight copies offset `outlinePixels` around the main one.
- * Fills its parent; the text is centered in it.
+ * Fills its parent; the text sits in it by `textAlign` (centered by default).
  */
 export function OutlinedText(props: {
   key?: string
@@ -27,6 +27,7 @@ export function OutlinedText(props: {
   outline: Color4
   outlinePixels: number
   font?: 'serif' | 'sans-serif' | 'monospace'
+  textAlign?: 'middle-left' | 'middle-center' | 'middle-right'
 }) {
   const layer = (key: string, dx: number, dy: number, color: Color4) => (
     <UiEntity
@@ -38,7 +39,14 @@ export function OutlinedText(props: {
         height: '100%',
         pointerFilter: 'none'
       }}
-      uiText={{ value: props.value, fontSize: props.fontSize, color, textAlign: 'middle-center', font: props.font }}
+      uiText={{
+        value: props.value,
+        fontSize: props.fontSize,
+        color,
+        textAlign: props.textAlign ?? 'middle-center',
+        textWrap: 'nowrap',
+        font: props.font
+      }}
     />
   )
   return (

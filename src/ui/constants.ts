@@ -74,12 +74,17 @@ export const HUD_BUTTON_GAP = 12
 export const HUD_ZONE_INSET = 8
 
 /**
- * The crew label left of the top-right buttons: players in the crew and the rarity multiplier they give. As tall as
- * the buttons; virtual pixels otherwise.
+ * The crew label left of the top-right buttons: floating outlined text, right-aligned, no box. The rarity multiplier
+ * on top (gold once the crew boosts it), the player count under it. As tall as the buttons; virtual pixels otherwise.
+ * When the multiplier changes, its line pops HUD_CREW_PULSE_SCALE times bigger and eases back over
+ * HUD_CREW_PULSE_SECONDS.
  */
-export const HUD_CREW_PADDING_X = 18
-export const HUD_CREW_FONT_SIZE = 24
-export const HUD_CREW_ICON_SIZE = 30
+export const HUD_CREW_WIDTH = 340
+export const HUD_CREW_RARITY_FONT_SIZE = 40
+export const HUD_CREW_PLAYERS_FONT_SIZE = 26
+export const HUD_CREW_OUTLINE_PIXELS = 2
+export const HUD_CREW_PULSE_SCALE = 1.3
+export const HUD_CREW_PULSE_SECONDS = 0.6
 
 /**
  * The payout "+N" under the Redeem Samples button whenever this player's sample total goes up, from anyone's probe or

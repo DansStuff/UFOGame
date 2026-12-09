@@ -2,18 +2,7 @@ import { engine, UiCanvasInformation } from '@dcl/sdk/ecs'
 import { Color4 } from '@dcl/sdk/math'
 import { isMobile } from '@dcl/sdk/platform'
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
-import {
-  ButtonText,
-  Icon,
-  Layer,
-  Row,
-  Text,
-  ZoneType,
-  atlasIconsFontAwesome,
-  easingFunctions,
-  getTheme,
-  lerp
-} from '@stom66/dcl-ui-component-kit'
+import { Icon, Layer, Row, ZoneType, atlasIconsFontAwesome, easingFunctions, lerp } from '@stom66/dcl-ui-component-kit'
 import { cowLuck } from '../../abduction/models'
 import { crewPlayerCount } from '../../player/crew'
 import { getLocalPlayerSamples } from '../../samples'
@@ -24,9 +13,12 @@ import {
   HUD_BUTTON_ICON_SIZE,
   HUD_BUTTON_SIZE,
   HUD_BUTTON_SIZE_VH,
-  HUD_CREW_FONT_SIZE,
-  HUD_CREW_ICON_SIZE,
-  HUD_CREW_PADDING_X,
+  HUD_CREW_OUTLINE_PIXELS,
+  HUD_CREW_PLAYERS_FONT_SIZE,
+  HUD_CREW_PULSE_SCALE,
+  HUD_CREW_PULSE_SECONDS,
+  HUD_CREW_RARITY_FONT_SIZE,
+  HUD_CREW_WIDTH,
   HUD_PAYOUT_FADE_FRACTION,
   HUD_PAYOUT_FONT_SIZE,
   HUD_PAYOUT_GAP,
@@ -37,24 +29,55 @@ import {
   HUD_PAYOUT_SECONDS,
   HUD_PAYOUT_WIDTH,
   HUD_ZONE_INSET,
+  POPUP_COLOR_ACCENT,
+  POPUP_COLOR_CARD,
+  POPUP_COLOR_EDGE,
   POPUP_COLOR_GOLD,
+  POPUP_COLOR_PANEL,
+  POPUP_COLOR_TEXT,
   PROBE_REWARD_COLOR,
   PROBE_REWARD_OUTLINE_COLOR
 } from '../constants'
 import { redeemLayer } from './redeem.layer'
 import { settingsLayer } from './settings.layer'
 
-/** One square top-right HUD button showing an icon from the stock Font Awesome atlas. */
+const hudHovered = new Map<string, boolean>()
+
+/**
+ * One round top-right HUD button with an icon from the stock Font Awesome atlas, in the popup palette like the popups'
+ * close button: indigo with a violet edge, the edge and icon alien lime on hover. Plays the click and calls `onClick`
+ * (on press on mobile, on release on desktop, like the close button).
+ */
 function HudIconButton(props: { key?: string; id: string; uvs: number[]; onClick: () => void }) {
-  const theme = getTheme()
+  const hovered = hudHovered.get(props.id) === true
+  const click = withClick(props.onClick)
   return (
-    <ButtonText
-      id={props.id}
-      textLabel=""
-      height={HUD_BUTTON_SIZE}
-      aspectRatio={1}
-      borderColor={theme.colors.secondary}
-      callback={withClick(props.onClick)}
+    <UiEntity
+      key={props.id}
+      uiTransform={{
+        width: HUD_BUTTON_SIZE,
+        height: HUD_BUTTON_SIZE,
+        borderRadius: `${HUD_BUTTON_SIZE_VH / 2}vh`,
+        borderWidth: 2,
+        borderColor: hovered ? POPUP_COLOR_ACCENT : POPUP_COLOR_EDGE,
+        alignItems: 'center',
+        justifyContent: 'center',
+        flexShrink: 0,
+        pointerFilter: 'block'
+      }}
+      uiBackground={{ color: hovered ? POPUP_COLOR_CARD : POPUP_COLOR_PANEL }}
+      onMouseEnter={() => {
+        hudHovered.set(props.id, true)
+      }}
+      onMouseLeave={() => {
+        hudHovered.set(props.id, false)
+      }}
+      onMouseDown={() => {
+        if (isMobile()) click()
+      }}
+      onMouseUp={() => {
+        if (!isMobile()) click()
+      }}
     >
       <Icon
         key={`${props.id}_icon`}
@@ -62,10 +85,10 @@ function HudIconButton(props: { key?: string; id: string; uvs: number[]; onClick
         uvs={props.uvs}
         width={HUD_BUTTON_ICON_SIZE}
         height={HUD_BUTTON_ICON_SIZE}
-        iconColor={theme.colors.light}
+        iconColor={hovered ? POPUP_COLOR_ACCENT : POPUP_COLOR_TEXT}
         pointerFilter="none"
       />
-    </ButtonText>
+    </UiEntity>
   )
 }
 
@@ -74,58 +97,68 @@ function formatMultiplier(luck: number): string {
   return `x${Math.round(luck * 100) / 100}`
 }
 
+/** The multiplier last shown, and Date.now() when it last changed, for the pulse. */
+let shownLuck: number | null = null
+let luckChangedAt = 0
+
+/** How much bigger the rarity line is drawn now: HUD_CREW_PULSE_SCALE just after a change, easing back to 1. */
+function luckPulse(luck: number, now: number): number {
+  if (shownLuck !== null && luck !== shownLuck) luckChangedAt = now
+  shownLuck = luck
+  const t = (now - luckChangedAt) / (HUD_CREW_PULSE_SECONDS * 1000)
+  if (t >= 1) return 1
+  return lerp(HUD_CREW_PULSE_SCALE, 1, easingFunctions.easeOutCubic(t))
+}
+
+/** One right-aligned outlined line of the crew label. */
+function CrewLine(props: { key?: string; id: string; value: string; fontSize: number; color: Color4 }) {
+  return (
+    <UiEntity key={props.id} uiTransform={{ width: '100%', height: '50%', pointerFilter: 'none' }}>
+      <OutlinedText
+        key={`${props.id}_text`}
+        id={props.id}
+        value={props.value}
+        fontSize={props.fontSize}
+        color={props.color}
+        outline={PROBE_REWARD_OUTLINE_COLOR}
+        outlinePixels={HUD_CREW_OUTLINE_PIXELS}
+        textAlign="middle-right"
+      />
+    </UiEntity>
+  )
+}
+
 /**
- * The crew label: players in the crew (with an admin's pretend players) and the rarity multiplier they give the next
- * cow (`cowLuck`). Styled like the buttons beside it; the multiplier turns gold once the crew boosts it.
+ * The crew label: floating outlined text left of the buttons, the rarity multiplier the crew gives the next cow
+ * (`cowLuck`, gold once above x1, popping when it changes) over the players in the crew (with an admin's pretend
+ * players).
  */
-function CrewLabel() {
-  const theme = getTheme()
+function CrewLabel(props: { now: number }) {
   const players = crewPlayerCount()
   const luck = cowLuck(players)
+  const pulse = luckPulse(luck, props.now)
   return (
     <UiEntity
       key="hud_crew"
       uiTransform={{
+        width: HUD_CREW_WIDTH,
         height: HUD_BUTTON_SIZE,
         flexDirection: 'column',
-        justifyContent: 'center',
-        alignItems: 'flex-start',
-        padding: { left: HUD_CREW_PADDING_X, right: HUD_CREW_PADDING_X },
-        borderRadius: theme.border.radiusSmall,
-        borderWidth: theme.buttons.borderWidth,
-        borderColor: theme.colors.secondary,
-        flexShrink: 0
+        flexShrink: 0,
+        pointerFilter: 'none'
       }}
-      uiBackground={{ color: theme.colors.primary }}
     >
-      <Row key="hud_crew_players" width="auto" height="auto" spacing={8} alignItems="center">
-        <Icon
-          key="hud_crew_icon"
-          src={atlasIconsFontAwesome.source}
-          uvs={atlasIconsFontAwesome.uv.users}
-          width={HUD_CREW_ICON_SIZE}
-          height={HUD_CREW_ICON_SIZE}
-          iconColor={theme.colors.light}
-          pointerFilter="none"
-        />
-        <Text
-          key="hud_crew_count"
-          value={`${players} ${players === 1 ? 'player' : 'players'}`}
-          fontSize={HUD_CREW_FONT_SIZE}
-          fontColor={theme.colors.light}
-          textAlign="middle-left"
-          textWrap="nowrap"
-          uiTransform={{ width: 'auto' }}
-        />
-      </Row>
-      <Text
-        key="hud_crew_luck"
+      <CrewLine
+        id="hud_crew_rarity"
         value={`Rarity ${formatMultiplier(luck)}`}
-        fontSize={HUD_CREW_FONT_SIZE}
-        fontColor={luck > 1 ? POPUP_COLOR_GOLD : theme.colors.light}
-        textAlign="middle-left"
-        textWrap="nowrap"
-        uiTransform={{ width: 'auto' }}
+        fontSize={Math.round(HUD_CREW_RARITY_FONT_SIZE * pulse)}
+        color={luck > 1 ? POPUP_COLOR_GOLD : POPUP_COLOR_TEXT}
+      />
+      <CrewLine
+        id="hud_crew_players"
+        value={`${players} ${players === 1 ? 'player' : 'players'}`}
+        fontSize={HUD_CREW_PLAYERS_FONT_SIZE}
+        color={POPUP_COLOR_TEXT}
       />
     </UiEntity>
   )
@@ -199,7 +232,7 @@ function PayoutText(props: { now: number; payout: { amount: number; startedAt: n
 
 // MARK: HudButtonsLayer
 /**
- * Top-right square icon buttons, after the crew label (`CrewLabel`): the cow opens the redeem samples window, the gear
+ * Top-right round icon buttons in the popup palette, after the crew label (`CrewLabel`): the cow opens the redeem samples window, the gear
  * opens settings (which also replays the tutorial). Under the cow, a small "+N" shows every payout this player gets
  * (`PayoutText`), so a player who is not probing still sees the crew earning for them. Both icons are placeholders from the stock
  * atlas; the atlas has no cow, so the redeem button uses its horse for now.
@@ -214,7 +247,7 @@ class HudButtonsLayer extends Layer {
     const now = Date.now()
     return (
       <Row key="hud_buttons" spacing={HUD_BUTTON_GAP} width="auto" height="auto" alignItems="flex-start">
-        <CrewLabel />
+        <CrewLabel now={now} />
         <UiEntity key="hud_redeem_slot" uiTransform={{ flexDirection: 'column', flexShrink: 0 }}>
           <HudIconButton
             key="hud_redeem"
