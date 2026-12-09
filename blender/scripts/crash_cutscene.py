@@ -795,22 +795,30 @@ def _door(coll):
     coll.objects.link(sign)
 
     # Plastic strips: overlapping, slightly bowed, alternately a hair in front and behind, hanging to just off the floor.
-    count, strip_w = 12, 0.3
+    # Each is a closed slab, not a single plane, so it shows from both sides even where the renderer culls back faces.
+    count, strip_w, thick = 12, 0.3, 0.006
     pitch = (2 * hw - strip_w) / (count - 1)
     top, bottom = L["strips_top"], 0.04
     strips = []
     for i in range(count):
         cx = -hw + strip_w / 2 + i * pitch
-        cz = L["strips_z"] + (0.008 if i % 2 else -0.008)
+        cz = L["strips_z"] + (0.01 if i % 2 else -0.01)
         bm = bmesh.new()
-        cols = []
-        for k in range(7):
-            f = k / 6
-            bow = 0.012 * math.sin(math.pi * f)
-            x = cx - strip_w / 2 + strip_w * f
-            cols.append((bm.verts.new(bl(x, bottom, cz - bow)), bm.verts.new(bl(x, top, cz - bow))))
-        for (b0, t0), (b1, t1) in zip(cols, cols[1:]):
-            bm.faces.new((b0, b1, t1, t0))
+        # Cross-section around the slab: along the front (room side, -Z) then back along the rear.
+        ring = []
+        for side, ks in ((-1, range(7)), (1, range(6, -1, -1))):
+            for k in ks:
+                f = k / 6
+                bow = 0.012 * math.sin(math.pi * f)
+                ring.append((cx - strip_w / 2 + strip_w * f, cz - bow + side * thick / 2))
+        lo = [bm.verts.new(bl(x, bottom, z)) for x, z in ring]
+        hi = [bm.verts.new(bl(x, top, z)) for x, z in ring]
+        n = len(ring)
+        for k in range(n):
+            bm.faces.new((lo[k], lo[(k + 1) % n], hi[(k + 1) % n], hi[k]))
+        bm.faces.new(lo)
+        bm.faces.new(hi)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
         strips.append(_new_object("_strip", bm, coll, "A51_SignWhite"))
     curtain = join("Bunker_DoorStrips", strips)
     curtain.data.materials.clear()
