@@ -43,6 +43,11 @@ let lastSecondsLeft = -1
 let lastPhase: CrashPhase = 'none'
 /** 0 clear, 1 black. */
 let blackness = 0
+/**
+ * Seconds the PROBED card has been up, or null when it is not. It goes up with the cutscene's black hold and stays
+ * after the cutscene ends, fading with the black as the view comes back.
+ */
+let probedSeconds: number | null = null
 
 function CrashOverlayClockSystem(dt: number): void {
   clock += dt
@@ -64,6 +69,10 @@ function CrashOverlayClockSystem(dt: number): void {
   } else {
     blackness = CRASH_FADE_IN_SECONDS <= 0 ? 0 : Math.max(0, blackness - dt / CRASH_FADE_IN_SECONDS)
   }
+
+  const held = cutsceneProbedSeconds()
+  if (held !== null) probedSeconds = held
+  else if (probedSeconds !== null && scripted === null) probedSeconds = blackness > 0 ? probedSeconds + dt : null
 }
 
 function easeOutCubic(t: number): number {
@@ -111,9 +120,10 @@ function Countdown(props: { secondsLeft: number; landmark: string }) {
   )
 }
 
-/** The PROBED card: the word slamming down in the middle of the black screen. */
-function Probed(props: { seconds: number }) {
+/** The PROBED card: the word slamming down in the middle of the black screen, as opaque as the black under it. */
+function Probed(props: { seconds: number; opacity: number }) {
   const pop = 1 + CUTSCENE_PROBED_POP_SCALE * (1 - easeOutCubic(props.seconds / CUTSCENE_PROBED_POP_SECONDS))
+  const fade = (color: Color4) => Color4.create(color.r, color.g, color.b, color.a * props.opacity)
   return (
     // Fills the screen; OutlinedText fills it too and centers the word both ways.
     <UiEntity
@@ -129,8 +139,8 @@ function Probed(props: { seconds: number }) {
         id="crashProbed"
         value={CUTSCENE_PROBED_TEXT}
         fontSize={Math.round(CUTSCENE_PROBED_FONT_SIZE * pop)}
-        color={CUTSCENE_PROBED_COLOR}
-        outline={CUTSCENE_PROBED_OUTLINE}
+        color={fade(CUTSCENE_PROBED_COLOR)}
+        outline={fade(CUTSCENE_PROBED_OUTLINE)}
         outlinePixels={CUTSCENE_PROBED_OUTLINE_PIXELS}
         font="serif"
       />
@@ -140,7 +150,6 @@ function Probed(props: { seconds: number }) {
 
 function CrashOverlay() {
   const state = getCrashState()
-  const probedSeconds = cutsceneProbedSeconds()
   return (
     <UiEntity
       uiTransform={{
@@ -167,7 +176,7 @@ function CrashOverlay() {
           uiBackground={{ color: Color4.create(0, 0, 0, blackness) }}
         />
       ) : null}
-      {probedSeconds !== null ? <Probed seconds={probedSeconds} /> : null}
+      {probedSeconds !== null && blackness > 0 ? <Probed seconds={probedSeconds} opacity={blackness} /> : null}
     </UiEntity>
   )
 }
@@ -178,6 +187,7 @@ export function setupCrashOverlay(): void {
   lastSecondsLeft = -1
   lastPhase = 'none'
   blackness = 0
+  probedSeconds = null
   engine.addSystem(CrashOverlayClockSystem)
   ReactEcsRenderer.addUiRenderer(engine.addEntity(), CrashOverlay, {
     screenInset: 'none',
