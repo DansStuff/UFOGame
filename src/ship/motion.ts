@@ -17,6 +17,7 @@ import {
   SHIP_CENTER_Z,
   SHIP_TILT_EDGE_RADIUS,
   SHIP_TILT_SAFE_RADIUS,
+  SHIP_TILT_DEADZONE_DEGREES,
   SHIP_TILT_DISPLAY_BLEND_SECONDS,
   SHIP_TILT_MAX_DEGREES,
   SHIP_TILT_SMOOTH_SECONDS,
@@ -55,6 +56,11 @@ let displayedShipTilt: { pitch: number; roll: number } | null = null
  */
 let sampledShipPitch = 0
 let sampledShipRoll = 0
+/**
+ * Server-only. The tilt the ship is easing toward. It follows the sampled tilt only once that
+ * has moved more than SHIP_TILT_DEADZONE_DEGREES away, so small shuffles leave the deck still.
+ */
+let shipTiltTarget = { pitch: 0, roll: 0 }
 
 function smoothToward(
   current: number,
@@ -200,8 +206,23 @@ function integrateRotation(
   return { x: spun.x, y: spun.y, z: spun.z, w: spun.w }
 }
 
+/**
+ * Moves the tilt target to the sampled tilt when it is outside the deadzone around it.
+ * A level sample always gets through, so the ship ends exactly level when everyone steps inside the safe radius.
+ */
+function updateShipTiltTarget(): void {
+  if (sampledShipPitch === 0 && sampledShipRoll === 0) {
+    shipTiltTarget = { pitch: 0, roll: 0 }
+    return
+  }
+  const offset = Math.hypot(sampledShipPitch - shipTiltTarget.pitch, sampledShipRoll - shipTiltTarget.roll)
+  if (offset <= SHIP_TILT_DEADZONE_DEGREES) return
+  shipTiltTarget = { pitch: sampledShipPitch, roll: sampledShipRoll }
+}
+
 /** While the ship is grounded by a crash: the planet stops at once and the tilt eases level. */
 function holdShipStill(step: number): void {
+  shipTiltTarget = { pitch: 0, roll: 0 }
   const state = getGameState()
   const pitch = smoothToward(state.shipPitch, 0, step, SHIP_TILT_SNAP_DEGREES)
   const roll = smoothToward(state.shipRoll, 0, step, SHIP_TILT_SNAP_DEGREES)
@@ -219,8 +240,9 @@ function ShipMotionServerSystem(dt: number): void {
   }
   const state = getGameState()
   const targetSpeed = Math.min(normalizedShipSpeed(), speedFractionLimit(state.abductableOnShip))
-  const pitch = smoothToward(state.shipPitch, sampledShipPitch, step, SHIP_TILT_SNAP_DEGREES)
-  const roll = smoothToward(state.shipRoll, sampledShipRoll, step, SHIP_TILT_SNAP_DEGREES)
+  updateShipTiltTarget()
+  const pitch = smoothToward(state.shipPitch, shipTiltTarget.pitch, step, SHIP_TILT_SNAP_DEGREES)
+  const roll = smoothToward(state.shipRoll, shipTiltTarget.roll, step, SHIP_TILT_SNAP_DEGREES)
   const speed = smoothToward(syncedSpeedFraction(state.planetAngularVelocity), targetSpeed, step, SHIP_SPEED_SNAP)
   const angularVelocity = planetAngularVelocity(pitch, roll, speed)
   const planetRotation = integrateRotation(state.planetRotation, angularVelocity, step)
@@ -334,6 +356,7 @@ export function setupShipMotion(): void {
   displayedShipTilt = null
   sampledShipPitch = 0
   sampledShipRoll = 0
+  shipTiltTarget = { pitch: 0, roll: 0 }
   if (isServer()) {
     engine.addSystem(ShipMotionServerSystem)
     return

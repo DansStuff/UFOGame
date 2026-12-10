@@ -33,6 +33,13 @@ export const SHIP_TILT_EDGE_RADIUS = SHIP_DISC_DIAMETER_METERS / 2
 /** Largest pitch or roll. Steep enough to read, shallow enough to walk back up. */
 export const SHIP_TILT_MAX_DEGREES = 15
 
+/**
+ * The ship keeps its tilt until the tilt implied by the players moves more than this away from it,
+ * so a settled deck holds exactly still while people shuffle. With one player on the deck, this is
+ * about 9cm of stepping outward.
+ */
+export const SHIP_TILT_DEADZONE_DEGREES = 0.1
+
 /** How quickly the ship eases toward the tilt implied by the players. */
 export const SHIP_TILT_SMOOTH_SECONDS = 0.4
 
