@@ -1,8 +1,9 @@
 /**
  * Players standing off the ship center set its speed and tilt. The server
  * reads them in normalizedShipSpeed, eases that into GameState, and spins the
- * planet as if the ship were flying that way over the surface. Clients apply
- * the tilt directly and ease the planet toward the synced spin.
+ * planet as if the ship were flying that way over the surface. Clients ease
+ * both the tilt and the planet toward the synced values every frame, because
+ * updates arrive in uneven bursts and a stepping deck shakes the avatars on it.
  */
 import { engine, Entity, Name, PlayerIdentityData, Transform } from '@dcl/sdk/ecs'
 import { Quaternion, Vector3 } from '@dcl/sdk/math'
@@ -16,6 +17,7 @@ import {
   SHIP_CENTER_Z,
   SHIP_TILT_EDGE_RADIUS,
   SHIP_TILT_SAFE_RADIUS,
+  SHIP_TILT_DISPLAY_BLEND_SECONDS,
   SHIP_TILT_MAX_DEGREES,
   SHIP_TILT_SMOOTH_SECONDS,
   SIMULATION_MAX_DELTA_SECONDS
@@ -45,6 +47,8 @@ let shipEntity: Entity | null = null
 let planetEntity: Entity | null = null
 /** Client-only display pose. Seeded from the first synced orientation, then eased. */
 let displayedPlanetRotation: PlanetRotationSnapshot | null = null
+/** Client-only display tilt, in degrees. Seeded from the first synced tilt, then eased. */
+let displayedShipTilt: { pitch: number; roll: number } | null = null
 /**
  * Lean, in degrees, from the same player sample as the last normalizedShipSpeed() call.
  * Positive pitch dips +Z. Negative roll dips +X.
@@ -52,10 +56,16 @@ let displayedPlanetRotation: PlanetRotationSnapshot | null = null
 let sampledShipPitch = 0
 let sampledShipRoll = 0
 
-function smoothToward(current: number, target: number, dt: number, snap: number): number {
+function smoothToward(
+  current: number,
+  target: number,
+  dt: number,
+  snap: number,
+  seconds: number = SHIP_TILT_SMOOTH_SECONDS
+): number {
   const delta = target - current
   if (Math.abs(delta) <= snap) return target
-  const blend = 1 - Math.exp(-dt / SHIP_TILT_SMOOTH_SECONDS)
+  const blend = 1 - Math.exp(-dt / seconds)
   return current + delta * blend
 }
 
@@ -283,15 +293,37 @@ function smoothPlanetRotation(
   return displayedPlanetRotation
 }
 
+/**
+ * Ease the shown tilt toward the synced one. The server eases smoothly, but its updates reach
+ * clients in uneven bursts, so applying them directly steps the deck, and the rim moves a lot
+ * for a small angle.
+ */
+function smoothShipTilt(targetPitch: number, targetRoll: number, dt: number): { pitch: number; roll: number } {
+  if (!displayedShipTilt) {
+    displayedShipTilt = { pitch: targetPitch, roll: targetRoll }
+    return displayedShipTilt
+  }
+  const step = Math.min(Math.max(dt, 0), SIMULATION_MAX_DELTA_SECONDS)
+  const ease = (current: number, target: number): number =>
+    smoothToward(current, target, step, SHIP_TILT_SNAP_DEGREES, SHIP_TILT_DISPLAY_BLEND_SECONDS)
+  displayedShipTilt = {
+    pitch: ease(displayedShipTilt.pitch, targetPitch),
+    roll: ease(displayedShipTilt.roll, targetRoll)
+  }
+  return displayedShipTilt
+}
+
 function ShipMotionClientSystem(dt: number): void {
   if (!findSceneBodies() || shipEntity === null || planetEntity === null) return
   if (!hasBoundGameState()) {
     displayedPlanetRotation = null
+    displayedShipTilt = null
     return
   }
 
   const state = getGameState()
-  applyRotation(shipEntity, shipTiltQuaternion(state.shipPitch, state.shipRoll))
+  const tilt = smoothShipTilt(state.shipPitch, state.shipRoll, dt)
+  applyRotation(shipEntity, shipTiltQuaternion(tilt.pitch, tilt.roll))
   applyRotation(planetEntity, smoothPlanetRotation(state.planetRotation, state.planetAngularVelocity, dt))
 }
 
@@ -299,6 +331,7 @@ export function setupShipMotion(): void {
   shipEntity = null
   planetEntity = null
   displayedPlanetRotation = null
+  displayedShipTilt = null
   sampledShipPitch = 0
   sampledShipRoll = 0
   if (isServer()) {

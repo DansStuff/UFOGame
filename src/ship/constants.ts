@@ -37,6 +37,13 @@ export const SHIP_TILT_MAX_DEGREES = 15
 export const SHIP_TILT_SMOOTH_SECONDS = 0.4
 
 /**
+ * Client only. How quickly the shown tilt catches the synced one.
+ * Synced tilt arrives in uneven bursts; this hides the steps so avatars on the deck do not shake.
+ * Short next to SHIP_TILT_SMOOTH_SECONDS, so it adds little lag.
+ */
+export const SHIP_TILT_DISPLAY_BLEND_SECONDS = 0.15
+
+/**
  * Planet spin at full steering influence, in degrees per second.
  * The planet radius is about 97m, so this is roughly 10 m/s of surface travel.
  */
