@@ -44,6 +44,13 @@ export const SHIP_TILT_DEADZONE_DEGREES = 0.1
 export const SHIP_TILT_SMOOTH_SECONDS = 0.4
 
 /**
+ * Slowest the tilt ever eases, in degrees per second, on the server and in each client's display.
+ * Easing is exponential, so without a floor it would end by crawling through tiny steps. With this
+ * floor the server's ease turns linear for its last 0.8 degrees and finishes within about 0.4s.
+ */
+export const SHIP_TILT_MIN_EASE_DEGREES_PER_SECOND = 2
+
+/**
  * Client only. How quickly the shown tilt catches the synced one.
  * Synced tilt arrives in uneven bursts; this hides the steps so avatars on the deck do not shake.
  * Short next to SHIP_TILT_SMOOTH_SECONDS, so it adds little lag.

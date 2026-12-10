@@ -20,6 +20,7 @@ import {
   SHIP_TILT_DEADZONE_DEGREES,
   SHIP_TILT_DISPLAY_BLEND_SECONDS,
   SHIP_TILT_MAX_DEGREES,
+  SHIP_TILT_MIN_EASE_DEGREES_PER_SECOND,
   SHIP_TILT_SMOOTH_SECONDS,
   SIMULATION_MAX_DELTA_SECONDS
 } from './constants'
@@ -62,17 +63,26 @@ let sampledShipRoll = 0
  */
 let shipTiltTarget = { pitch: 0, roll: 0 }
 
-function smoothToward(
-  current: number,
-  target: number,
-  dt: number,
-  snap: number,
-  seconds: number = SHIP_TILT_SMOOTH_SECONDS
-): number {
+function smoothToward(current: number, target: number, dt: number, snap: number): number {
   const delta = target - current
   if (Math.abs(delta) <= snap) return target
-  const blend = 1 - Math.exp(-dt / seconds)
+  const blend = 1 - Math.exp(-dt / SHIP_TILT_SMOOTH_SECONDS)
   return current + delta * blend
+}
+
+/**
+ * Eases a tilt angle like smoothToward, but never by less than SHIP_TILT_MIN_EASE_DEGREES_PER_SECOND.
+ * The exponential tail would otherwise crawl the last fraction of a degree in tiny steps, and each
+ * tiny step moves the deck under the players. With the floor it ends in a few larger steps.
+ */
+function easeTilt(current: number, target: number, dt: number, seconds: number): number {
+  const delta = target - current
+  const distance = Math.abs(delta)
+  if (distance <= SHIP_TILT_SNAP_DEGREES) return target
+  const blend = 1 - Math.exp(-dt / seconds)
+  const step = Math.max(distance * blend, SHIP_TILT_MIN_EASE_DEGREES_PER_SECOND * dt)
+  if (step >= distance) return target
+  return current + Math.sign(delta) * step
 }
 
 /**
@@ -224,8 +234,8 @@ function updateShipTiltTarget(): void {
 function holdShipStill(step: number): void {
   shipTiltTarget = { pitch: 0, roll: 0 }
   const state = getGameState()
-  const pitch = smoothToward(state.shipPitch, 0, step, SHIP_TILT_SNAP_DEGREES)
-  const roll = smoothToward(state.shipRoll, 0, step, SHIP_TILT_SNAP_DEGREES)
+  const pitch = easeTilt(state.shipPitch, 0, step, SHIP_TILT_SMOOTH_SECONDS)
+  const roll = easeTilt(state.shipRoll, 0, step, SHIP_TILT_SMOOTH_SECONDS)
   const velocity = state.planetAngularVelocity
   const stopped = velocity.x === 0 && velocity.y === 0 && velocity.z === 0
   if (stopped && pitch === state.shipPitch && roll === state.shipRoll) return
@@ -241,8 +251,8 @@ function ShipMotionServerSystem(dt: number): void {
   const state = getGameState()
   const targetSpeed = Math.min(normalizedShipSpeed(), speedFractionLimit(state.abductableOnShip))
   updateShipTiltTarget()
-  const pitch = smoothToward(state.shipPitch, shipTiltTarget.pitch, step, SHIP_TILT_SNAP_DEGREES)
-  const roll = smoothToward(state.shipRoll, shipTiltTarget.roll, step, SHIP_TILT_SNAP_DEGREES)
+  const pitch = easeTilt(state.shipPitch, shipTiltTarget.pitch, step, SHIP_TILT_SMOOTH_SECONDS)
+  const roll = easeTilt(state.shipRoll, shipTiltTarget.roll, step, SHIP_TILT_SMOOTH_SECONDS)
   const speed = smoothToward(syncedSpeedFraction(state.planetAngularVelocity), targetSpeed, step, SHIP_SPEED_SNAP)
   const angularVelocity = planetAngularVelocity(pitch, roll, speed)
   const planetRotation = integrateRotation(state.planetRotation, angularVelocity, step)
@@ -327,7 +337,7 @@ function smoothShipTilt(targetPitch: number, targetRoll: number, dt: number): { 
   }
   const step = Math.min(Math.max(dt, 0), SIMULATION_MAX_DELTA_SECONDS)
   const ease = (current: number, target: number): number =>
-    smoothToward(current, target, step, SHIP_TILT_SNAP_DEGREES, SHIP_TILT_DISPLAY_BLEND_SECONDS)
+    easeTilt(current, target, step, SHIP_TILT_DISPLAY_BLEND_SECONDS)
   displayedShipTilt = {
     pitch: ease(displayedShipTilt.pitch, targetPitch),
     roll: ease(displayedShipTilt.roll, targetRoll)
