@@ -22,7 +22,7 @@ MODELS_DIR = os.path.normpath(bpy.path.abspath("//../assets/scene/Models"))
 
 # path under assets/scene/Models: collection or object list, objects left out, offset
 TARGETS = {
-    "Cosmetics/alien_head.glb": {"objects": ["AlienHead"]},
+    # Cosmetics/alien_head.glb now comes from wearables4.blend's AlienHead collection (dcl_export.py).
     "Cargo/lube_barrel.glb": {"objects": ["LubeBarrel"]},
     "Cargo/corn_cob.glb": {"objects": ["CornCob"], "to_origin": True},
     # Green kiosk with NEWSSTAND bands on all four sides; signs and magazine covers come from

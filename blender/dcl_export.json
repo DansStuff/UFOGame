@@ -6,7 +6,8 @@
     "Cow_Scientist": "Abductable/cow_scientist.glb",
     "Cow_Gentle": "Abductable/cow_gentle.glb",
     "Cow_Tinfoil": "Abductable/cow_tinfoil.glb",
-    "Cow_Cowboy": "Abductable/cow_cowboy.glb"
+    "Cow_Cowboy": "Abductable/cow_cowboy.glb",
+    "AlienHead": "Cosmetics/alien_head.glb"
   },
   "only_listed": true
 }

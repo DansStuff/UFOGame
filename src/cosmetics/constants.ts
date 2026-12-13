@@ -3,7 +3,7 @@
  * Prefix names so they still make sense away from the module that uses them.
  */
 import { AvatarAnchorPointType } from '@dcl/sdk/ecs'
-import { Color4, Vector3 } from '@dcl/sdk/math'
+import { Color4, Quaternion, Vector3 } from '@dcl/sdk/math'
 
 // MARK: Roster
 
@@ -36,7 +36,10 @@ export const AVATAR_AREA_CENTER_Y = 4
 
 // MARK: Alien head
 
-/** Grey alien head worn by every player. Source: `blender/mcp_models.blend`, AlienHead collection. */
+/**
+ * Grey alien head worn by every player. Source: `blender/wearables4.blend`, AlienHead collection,
+ * exported by `blender/scripts/dcl_export.py` (the `_`-prefixed high-poly sculpt is left out).
+ */
 export const ALIEN_HEAD_MODEL_SRC = 'assets/scene/Models/Cosmetics/alien_head.glb'
 
 /** Head bone, so the model follows head turns and the walk cycle. */
@@ -44,12 +47,15 @@ export const ALIEN_HEAD_ANCHOR = AvatarAnchorPointType.AAPT_HEAD
 
 /**
  * Model offset from the head anchor, in the anchor's frame.
- * The model origin sits 0.27 m above its chin. Tune this in-world.
+ * The model origin sits at its chin, so this drops it to where the old head's chin was. Tune this in-world.
  */
-export const ALIEN_HEAD_OFFSET = Vector3.create(0, 0, 0.125)
+export const ALIEN_HEAD_OFFSET = Vector3.create(0, -0.3, 0.125)
 
-/** Uniform model scale. The native model is 0.87 m wide and 1.07 m tall. */
-export const ALIEN_HEAD_SCALE = 1
+/** Uniform model scale. The native model is 1.57 m wide and 1.95 m tall; this makes it about 0.86 x 1.07 m. */
+export const ALIEN_HEAD_SCALE = 0.55
+
+/** The model's face points along -Z (Blender +Y), so turn it to face the avatar's forward, +Z. */
+export const ALIEN_HEAD_ROTATION = Quaternion.fromEulerDegrees(0, 180, 0)
 
 // MARK: Nameplate
 

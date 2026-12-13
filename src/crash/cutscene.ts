@@ -40,7 +40,7 @@ import { PLANET_SURFACE_RADIUS_METERS } from '../abduction/constants'
 import { findNamed, findPlanet } from '../abduction/sceneLookup'
 import { setCameraOverride } from '../camera'
 import { CameraTransform, DEG_TO_RAD, lerp, lookAtTransform, orbitTransform, smoothstep } from '../camera/rig'
-import { ALIEN_HEAD_MODEL_SRC, ALIEN_HEAD_OFFSET, ALIEN_HEAD_SCALE } from '../cosmetics/constants'
+import { ALIEN_HEAD_MODEL_SRC, ALIEN_HEAD_OFFSET, ALIEN_HEAD_ROTATION, ALIEN_HEAD_SCALE } from '../cosmetics/constants'
 import { ACTIVITY_RECALL_HEIGHT_METERS } from '../player/constants'
 import { playSfx } from '../sfx'
 import { shownPropDirection } from '../planetProps'
@@ -387,7 +387,12 @@ function spawnPatient(): void {
     emotes: []
   })
   addModel(copy, ALIEN_HEAD_MODEL_SRC, {
-    position: Vector3.create(ALIEN_HEAD_OFFSET.x, CUTSCENE_PATIENT_ALIEN_HEAD_HEIGHT_METERS, ALIEN_HEAD_OFFSET.z),
+    position: Vector3.create(
+      ALIEN_HEAD_OFFSET.x,
+      CUTSCENE_PATIENT_ALIEN_HEAD_HEIGHT_METERS + ALIEN_HEAD_OFFSET.y,
+      ALIEN_HEAD_OFFSET.z
+    ),
+    rotation: ALIEN_HEAD_ROTATION,
     scale: Vector3.create(ALIEN_HEAD_SCALE, ALIEN_HEAD_SCALE, ALIEN_HEAD_SCALE)
   })
   spawned.push(copy)
