@@ -1,7 +1,7 @@
 """Renders the alien head model to a square UI icon with a transparent background.
 
 Run headless; the .blend is opened read-only and never saved:
-  "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b blender/wearables4.blend --python tools/render_ui_alien_head.py
+  "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b blender/wearables5.blend --python tools/render_ui_alien_head.py
 Renders the AlienHead collection as the game exports it: its visible objects, minus "_"-prefixed ones (the
 high-poly sculpt). Writes references/ui/alien_head.png (256 px); shrink it into assets/images/ui/ with
   python tools/shrink_ui_image.py references/ui/alien_head.png --width 256

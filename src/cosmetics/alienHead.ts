@@ -1,4 +1,4 @@
-/** The grey alien head worn by every player. Source: `blender/wearables4.blend`, AlienHead collection. */
+/** The grey alien head worn by every player. Source: `blender/wearables5.blend`, AlienHead collection. */
 import { GltfContainer, Transform } from '@dcl/sdk/ecs'
 import { Vector3 } from '@dcl/sdk/math'
 import {

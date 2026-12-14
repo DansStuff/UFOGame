@@ -37,7 +37,7 @@ export const AVATAR_AREA_CENTER_Y = 4
 // MARK: Alien head
 
 /**
- * Grey alien head worn by every player. Source: `blender/wearables4.blend`, AlienHead collection,
+ * Grey alien head worn by every player. Source: `blender/wearables5.blend`, AlienHead collection,
  * exported by `blender/scripts/dcl_export.py` (the `_`-prefixed high-poly sculpt is left out).
  */
 export const ALIEN_HEAD_MODEL_SRC = 'assets/scene/Models/Cosmetics/alien_head.glb'
