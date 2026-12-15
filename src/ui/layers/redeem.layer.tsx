@@ -23,6 +23,7 @@ import {
   type LocalDailyBonus
 } from '../../samples'
 import { DAILY_BONUS_FIRST, DAILY_BONUS_MAX, DAILY_BONUS_STEP, SAMPLE_REWARD_TIERS } from '../../samples/constants'
+import type { CowTally } from '../../samples/state'
 import { dailyBonusAmount } from '../../samples/daily'
 import { playSfx } from '../../sfx'
 import {
@@ -431,9 +432,14 @@ function DailyBonusCard() {
 
 // MARK: Cows tab
 
-/** Every kind of cow, commonest first. */
-function cowsByRarity(): CowType[] {
-  return [...COW_TYPES].sort((a, b) => b.weight - a.weight)
+/** The kinds on the Cows tab: every kind but the seasonal ones. */
+const REGULAR_COWS = COW_TYPES.filter((cow) => cow.seasonal !== true)
+/** The kinds on the Special tab. The tab is left out while there are none. */
+const SEASONAL_COWS = COW_TYPES.filter((cow) => cow.seasonal === true)
+
+/** `cows`, commonest first. */
+function cowsByRarity(cows: CowType[]): CowType[] {
+  return [...cows].sort((a, b) => b.weight - a.weight)
 }
 
 /** A row's rarity on its card, like "1 in 8" (`cowTypeOneIn`, at luck 1). */
@@ -443,10 +449,10 @@ function oneInText(cow: CowType): string {
 
 /**
  * One kind of cow: its portrait (golden once found golden, a silhouette until found), its name ("???" until
- * found) and how rare it is.
+ * found) and how rare it is; on the Special tab also how many this player has abducted (`abducted`).
  */
-function CowCard(props: { key?: string; cow: CowType; found: boolean; golden: boolean }) {
-  const { cow, found, golden } = props
+function CowCard(props: { key?: string; cow: CowType; found: boolean; golden: boolean; abducted?: number }) {
+  const { cow, found, golden, abducted } = props
   const id = `cow_card_${cow.id}`
   const trim = golden ? POPUP_COLOR_GOLD : found ? POPUP_COLOR_ACCENT : POPUP_COLOR_EDGE
   return (
@@ -499,13 +505,20 @@ function CowCard(props: { key?: string; cow: CowType; found: boolean; golden: bo
         value={golden ? `${oneInText(cow)} · Golden` : oneInText(cow)}
         fontColor={golden ? POPUP_COLOR_GOLD : found ? POPUP_COLOR_ACCENT : POPUP_COLOR_MUTED}
       />
+      {abducted !== undefined ? (
+        <Pill
+          id={`${id}_abducted`}
+          value={`${abducted} abducted`}
+          fontColor={found ? POPUP_COLOR_TEXT : POPUP_COLOR_MUTED}
+        />
+      ) : null}
     </Column>
   )
 }
 
-/** The cards in rows of COWS_PER_ROW, commonest first. */
-function cowRows(): CowType[][] {
-  const cows = cowsByRarity()
+/** `kinds` as cards in rows of COWS_PER_ROW, commonest first. */
+function cowRows(kinds: CowType[]): CowType[][] {
+  const cows = cowsByRarity(kinds)
   const rows: CowType[][] = []
   for (let i = 0; i < cows.length; i += COWS_PER_ROW) rows.push(cows.slice(i, i + COWS_PER_ROW))
   return rows
@@ -558,15 +571,19 @@ function StatCard(props: { key?: string; id: string; label: string; value: numbe
 
 // MARK: Tabs
 
-type RedeemTab = 'rewards' | 'cows' | 'stats'
+type RedeemTab = 'rewards' | 'cows' | 'special' | 'stats'
 
 const TABS_ID = 'redeem_tabs'
 
-const TABS: Array<{ tab: RedeemTab; label: string }> = [
-  { tab: 'rewards', label: 'Rewards' },
-  { tab: 'cows', label: 'Cows' },
-  { tab: 'stats', label: 'Stats' }
-]
+/** Special (seasonal cows) only while COW_TYPES has a seasonal kind. */
+const TABS: Array<{ tab: RedeemTab; label: string }> = (
+  [
+    { tab: 'rewards', label: 'Rewards' },
+    { tab: 'cows', label: 'Cows' },
+    { tab: 'special', label: 'Special' },
+    { tab: 'stats', label: 'Stats' }
+  ] as Array<{ tab: RedeemTab; label: string }>
+).filter((entry) => entry.tab !== 'special' || SEASONAL_COWS.length > 0)
 
 // MARK: RedeemLayer
 /**
@@ -576,8 +593,10 @@ const TABS: Array<{ tab: RedeemTab; label: string }> = [
  * Rewards, laid out like a battle pass: a reward card per tier above a track, with the alien head marking this
  * player's progress along it (`samples/`), and the daily bonus card under it (`DailyBonusCard`: ready or claimed,
  * the streak, the countdown to 00:00 UTC); the cards are placeholders, and redeeming is not built yet. Cows: a
- * card per kind of cow (`COW_TYPES`) with its portrait, name and rarity, golden once this player has found it
- * golden, a silhouette until found (`getLocalPlayerCows`). Stats: a card per lifetime count from this player's save
+ * card per kind of cow (`COW_TYPES`, less the seasonal ones) with its portrait, name and rarity, golden once this
+ * player has found it golden, a silhouette until found (`getLocalPlayerCows`). Special, only while there is a
+ * seasonal kind (`seasonal`): how many seasonal cows this player has abducted in all, and the same cards for the
+ * seasonal kinds with how many of each. Stats: a card per lifetime count from this player's save
  * (`getLocalPlayerStats`): gifts eaten, corn eaten, tabloids read, cows probed and times crashed.
  */
 class RedeemLayer extends Layer {
@@ -649,6 +668,7 @@ class RedeemLayer extends Layer {
 
   private tabBody(tab: RedeemTab) {
     if (tab === 'cows') return this.cowsBody()
+    if (tab === 'special') return this.specialBody()
     if (tab === 'stats') return this.statsBody()
     return this.rewardsBody()
   }
@@ -684,10 +704,60 @@ class RedeemLayer extends Layer {
     )
   }
 
+  /** The cards for `kinds` in rows; `withCounts` adds how many of each this player has abducted. */
+  private cowGrid(id: string, kinds: CowType[], cows: ReadonlyMap<string, CowTally> | null, withCounts: boolean) {
+    return (
+      <Column key={id} width="100%" height="auto" spacing={0} alignItems="center">
+        {cowRows(kinds).map((row, index) => (
+          <Row key={`${id}_row_${index}`} width="auto" height="auto" spacing={0} justifyContent="center">
+            {row.map((cow) => {
+              const tally = cow.placeholder === true ? undefined : cows?.get(cow.id)
+              return (
+                <CowCard
+                  key={`cow_${cow.id}`}
+                  cow={cow}
+                  found={tally !== undefined && tally.count > 0}
+                  golden={tally !== undefined && tally.golden > 0}
+                  abducted={withCounts ? tally?.count ?? 0 : undefined}
+                />
+              )
+            })}
+          </Row>
+        ))}
+      </Column>
+    )
+  }
+
+  /** Seasonal cows: how many this player has abducted in all, then a card for each kind with its own count. */
+  private specialBody() {
+    const cows = getLocalPlayerCows()
+    const total = SEASONAL_COWS.reduce((sum, cow) => sum + (cows?.get(cow.id)?.count ?? 0), 0)
+    return (
+      <Column key="special_body" width="100%" flexGrow={1} spacing={8} justifyContent="center" alignItems="center">
+        {cows === null ? (
+          <CenteredText
+            key="special_loading"
+            value="Loading cows..."
+            fontSize={REDEEM_SUMMARY_FONT_SIZE}
+            fontColor={POPUP_COLOR_MUTED}
+          />
+        ) : (
+          <Summary
+            id="special_total"
+            count={`${total}`}
+            label={total === 1 ? 'seasonal cow abducted' : 'seasonal cows abducted'}
+            countColor={POPUP_COLOR_ACCENT}
+          />
+        )}
+        {this.cowGrid('special_cards', SEASONAL_COWS, cows, true)}
+      </Column>
+    )
+  }
+
   private cowsBody() {
     const cows = getLocalPlayerCows()
-    const kinds = COW_TYPES.filter((cow) => cows?.has(cow.id) === true && cow.placeholder !== true)
-    const golden = kinds.filter((cow) => cows?.get(cow.id) === true).length
+    const kinds = REGULAR_COWS.filter((cow) => (cows?.get(cow.id)?.count ?? 0) > 0 && cow.placeholder !== true)
+    const golden = kinds.filter((cow) => (cows?.get(cow.id)?.golden ?? 0) > 0).length
     return (
       <Column key="cows_body" width="100%" flexGrow={1} spacing={8} justifyContent="center" alignItems="center">
         {cows === null ? (
@@ -700,25 +770,12 @@ class RedeemLayer extends Layer {
         ) : (
           <Summary
             id="cows_total"
-            count={`${kinds.length} / ${COW_TYPES.length}`}
+            count={`${kinds.length} / ${REGULAR_COWS.length}`}
             label={golden > 0 ? `cows found, ${golden} golden` : 'cows found'}
             countColor={POPUP_COLOR_ACCENT}
           />
         )}
-        <Column key="cows_cards" width="100%" height="auto" spacing={0} alignItems="center">
-          {cowRows().map((row, index) => (
-            <Row key={`cows_row_${index}`} width="auto" height="auto" spacing={0} justifyContent="center">
-              {row.map((cow) => (
-                <CowCard
-                  key={`cow_${cow.id}`}
-                  cow={cow}
-                  found={cows?.has(cow.id) === true && cow.placeholder !== true}
-                  golden={cows?.get(cow.id) === true && cow.placeholder !== true}
-                />
-              ))}
-            </Row>
-          ))}
-        </Column>
+        {this.cowGrid('cows_cards', REGULAR_COWS, cows, false)}
       </Column>
     )
   }

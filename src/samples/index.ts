@@ -2,7 +2,8 @@
  * Per-player samples, successful probes and found cows. When the crew probes a cow, every player in the
  * scene earns the sample at once, and each keeps their own total across visits. The player
  * whose probe landed also gets a probe counted (`recordProbe`). When the crew takes a cow's last
- * sample, every player in the scene has found that kind of cow, golden or not (`recordCowFound`). A player's first
+ * sample, every player in the scene has abducted one more of that kind of cow, golden or not (`recordCowFound`), and the
+ * save counts them per kind. A player's first
  * successful probe each UTC day also gives them the daily bonus (`claimDailyBonus`, math in `daily.ts`).
  *
  * Server: keeps each player's stats in memory, keyed by lower-cased address. A player's save
@@ -44,6 +45,7 @@ import {
   getPlayerTutorialSeen,
   resetPlayerSamplesState,
   writePlayerSamples,
+  type CowTally,
   type FoundCows,
   type PlayerCounts,
   type PlayerSamplesEntry
@@ -66,7 +68,7 @@ type PlayerStats = {
   tabloidsRead: number
   /** Crashes while this player was in the scene ("Times crashed" on the Stats tab). */
   crashes: number
-  /** Kinds found, by COW_TYPES id; true once found golden. No prototype (see `stats`). */
+  /** Kinds abducted, by COW_TYPES id, with how many of each and how many golden. No prototype (see `stats`). */
   cows: FoundCows
   /** UTC day number of the last daily bonus claim (-1 for never), and the streak day it was. Not added by `addStats`. */
   dailyDay: number
@@ -97,40 +99,42 @@ function emptyStats(): PlayerStats {
   }
 }
 
-/** Adds `from`'s found cows into `into`. Golden sticks once set. */
+/** Adds `from`'s abducted cows into `into`, kind by kind. True when anything was added. */
 function mergeCows(into: FoundCows, from: FoundCows): boolean {
   let changed = false
   for (const id of Object.keys(from)) {
-    const golden = into[id] === true || from[id] === true
-    if (into[id] !== golden) {
-      into[id] = golden
-      changed = true
-    }
+    const add = from[id]
+    if (add.count <= 0 && add.golden <= 0) continue
+    const tally = into[id] ?? { count: 0, golden: 0 }
+    into[id] = { count: tally.count + add.count, golden: tally.golden + add.golden }
+    changed = true
   }
   return changed
 }
 
-/** The stored shape: id -> { golden }. */
-function cowsForStorage(cows: FoundCows): Record<string, { golden: boolean }> {
-  const out: Record<string, { golden: boolean }> = {}
-  for (const id of Object.keys(cows).sort()) out[id] = { golden: cows[id] === true }
+/** The stored shape: id -> { count, golden }, sorted by id. */
+function cowsForStorage(cows: FoundCows): Record<string, CowTally> {
+  const out: Record<string, CowTally> = {}
+  for (const id of Object.keys(cows).sort()) out[id] = { count: cows[id].count, golden: cows[id].golden }
   return out
-}
-
-function parseStoredCows(value: unknown): FoundCows {
-  const cows = noCows()
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) return cows
-  for (const [id, entry] of Object.entries(value as Record<string, unknown>)) {
-    if (id.length === 0) continue
-    const golden = typeof entry === 'object' && entry !== null && (entry as { golden?: unknown }).golden === true
-    cows[id] = golden
-  }
-  return cows
 }
 
 function parseStoredCount(value: unknown): number {
   if (typeof value === 'number' && Number.isInteger(value) && value >= 0) return value
   return 0
+}
+
+/** Reads the stored tallies; a kind with no valid count is left out. */
+function parseStoredCows(value: unknown): FoundCows {
+  const cows = noCows()
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return cows
+  for (const [id, entry] of Object.entries(value as Record<string, unknown>)) {
+    if (id.length === 0 || typeof entry !== 'object' || entry === null) continue
+    const count = parseStoredCount((entry as { count?: unknown }).count)
+    if (count < 1) continue
+    cows[id] = { count, golden: Math.min(parseStoredCount((entry as { golden?: unknown }).golden), count) }
+  }
+  return cows
 }
 
 /** The save as stored under SAVE_STORAGE_KEY (see constants.ts). */
@@ -141,7 +145,7 @@ type StoredSave = {
   giftsEaten: number
   tabloidsRead: number
   crashes: number
-  cows: Record<string, { golden: boolean }>
+  cows: Record<string, CowTally>
   daily: { day: number; streak: number }
   tutorialSeen: boolean
 }
@@ -209,7 +213,7 @@ function publish(): void {
       giftsEaten: entry.giftsEaten,
       tabloidsRead: entry.tabloidsRead,
       crashes: entry.crashes,
-      cows: Object.keys(entry.cows).map((id) => ({ id, golden: entry.cows[id] === true })),
+      cows: Object.keys(entry.cows).map((id) => ({ id, count: entry.cows[id].count, golden: entry.cows[id].golden })),
       dailyDay: entry.dailyDay,
       dailyStreak: entry.dailyStreak,
       tutorialSeen: entry.tutorialSeen
@@ -374,13 +378,13 @@ export function recordCrash(): void {
   publish()
 }
 
-/** Server-only. Every player in the scene has found this kind of cow (COW_TYPES `id`), golden or not. */
+/** Server-only. Every player in the scene has abducted one more of this kind of cow (COW_TYPES `id`). */
 export function recordCowFound(cowId: string, golden: boolean): void {
   if (cowId.length === 0) return
   pollRoster()
   for (const address of present) {
     const cows = noCows()
-    cows[cowId] = golden
+    cows[cowId] = { count: 1, golden: golden ? 1 : 0 }
     addStats(address, { ...emptyStats(), cows })
   }
   publish()
@@ -427,10 +431,10 @@ export function getLocalPlayerSamples(): number | null {
 }
 
 /**
- * The cows this player has found, by COW_TYPES id (true once found golden), or null until the server has loaded
- * them.
+ * The cows this player has abducted, by COW_TYPES id (how many, and how many golden), or null until the server has
+ * loaded them.
  */
-export function getLocalPlayerCows(): ReadonlyMap<string, boolean> | null {
+export function getLocalPlayerCows(): ReadonlyMap<string, CowTally> | null {
   const address = getPlayer()?.userId
   if (!address) return null
   return getPlayerCows(address)

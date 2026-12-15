@@ -64,6 +64,11 @@ export type CowType = {
   portraitGolden: string
   /** A slot for a kind not designed yet: it never spawns, and its card stays "???". */
   placeholder?: boolean
+  /**
+   * A seasonal kind (a holiday cow): its card is on the cow window's Special tab, which counts how many seasonal cows
+   * this player has abducted, instead of the Cows tab. It spawns like any other kind.
+   */
+  seasonal?: boolean
 }
 
 /** Playback volume for a probe clip. 1 is the loudest an AudioSource will play. */
