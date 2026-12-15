@@ -59,6 +59,9 @@ TARGETS = {
     "PlanetProps/cornField.glb": {"objects": ["CornField"], "to_origin": True},
     "PlanetProps/cornField_picked.glb": {"objects": ["CornField_Picked"], "to_origin": True},
     "Planet.gltf": {"objects": ["SoccerBall_GP7_7"], "gltf_separate": True},
+    # festive_planet.py: the same planet (its inputs are driven from SoccerBall_GP7_7's, so PLANET_FRAME and
+    # PLANET_INPUTS reach it too) in snow, with Christmas trees, candy canes, snow patches and snow clumps.
+    "PlanetFestive.gltf": {"objects": ["Planet_Festive"], "gltf_separate": True},
     # crash_cutscene.py: the lab hidden inside the planet; origin at the room floor center
     "Bunker/bunker.glb": {"collection": "Bunker"},
     # The probe cart the scientist cow wheels in; shown in the .blend beside the table (LAYOUT probe_cart), origin

@@ -7,10 +7,12 @@ materials were falling back to an unlit look), and it keeps one material per mod
 Flat-colored models use a palette; a model whose surface needs real detail gets its
 own texture map instead (the corn models: corn_field.py).
 
-There are two palettes, each its own material and textures:
-  Palette         (SWATCHES): ship cargo, cows, landmark signs, newsstand, bunker.
-  Palette_Planet  (PLANET_SWATCHES): the planet terrain and the decorations its
-                  Planet_Terrain geometry nodes scatter (Planet_Decorations collection).
+There are three palettes, each its own material and textures:
+  Palette                (SWATCHES): ship cargo, cows, landmark signs, newsstand, bunker.
+  Palette_Planet         (PLANET_SWATCHES): the planet terrain and the decorations its
+                         Planet_Terrain geometry nodes scatter (Planet_Decorations collection).
+  Palette_PlanetFestive  (PLANET_FESTIVE_SWATCHES): the Christmas planet (festive_planet.py):
+                         snowy terrain and the Planet_Decorations_Festive collection.
 Swatch names are unique across palettes, so a swatch name says which palette, and so
 which material, a face uses; one object takes all its swatches from one palette.
 
@@ -25,7 +27,9 @@ channel order). Palette_Transparent is Palette at 35% alpha (the Roswell sign be
 
 The planet terrain is not UV-mapped by apply_palette: Planet_Terrain's "Palette UV Green",
 "Palette UV Tan" and "Palette UV Bevel" nodes store swatch_uv("Planet_Green"),
-("Planet_Tan") and ("Planet_GreenDark"), so update them if those cells ever move.
+("Planet_Tan") and ("Planet_GreenDark"), so update them if those cells ever move. Both planet
+palettes keep their terrain colors in those cells (TERRAIN_CELLS), so one node tree draws
+either planet: only the material changes.
 
 Usage inside Blender (scripts are loaded relative to the open .blend in blender/):
     import sys; sys.path.insert(0, bpy.path.abspath("//scripts")); import palette
@@ -129,11 +133,33 @@ PLANET_SWATCHES = [
     ("Planet_CactusSpine", (0.9, 0.88, 0.82), (0, 0, 0), 0, 0.8),
 ]
 
+# The Christmas planet. Cells 0-2 are the terrain cells of PLANET_SWATCHES (TERRAIN_CELLS): snow where the
+# desert was, the forest floor a little darker, its edge bevel darker still.
+PLANET_FESTIVE_SWATCHES = [
+    ("Festive_Snow", (0.8, 0.85, 0.9), (0, 0, 0), 0, 0.9),
+    ("Festive_Grass", (0.04, 0.16, 0.055), (0, 0, 0), 0, 1),
+    ("Festive_GrassDark", (0.03, 0.075, 0.021), (0, 0, 0), 0, 1),
+    ("Festive_TreeNeedles", (0.025, 0.17, 0.06), (0, 0, 0), 0, 1),
+    ("Festive_TreeTrunk", (0.28, 0.17, 0.09), (0, 0, 0), 0, 1),
+    ("Festive_OrnamentRed", (0.8, 0.03, 0.03), (0, 0, 0), 0.25, 0.25),
+    ("Festive_OrnamentGold", (1, 0.6, 0.05), (0, 0, 0), 0.25, 0.25),
+    ("Festive_OrnamentBlue", (0.04, 0.2, 0.9), (0, 0, 0), 0.25, 0.25),
+    ("Festive_OrnamentSilver", (0.75, 0.77, 0.82), (0, 0, 0), 0.25, 0.25),
+    ("Festive_Star", (1, 0.68, 0.06), (0.75, 0.45, 0.02), 0, 0.4),
+    ("Festive_CandyRed", (0.8, 0.02, 0.03), (0, 0, 0), 0, 0.35),
+    ("Festive_CandyWhite", (0.92, 0.92, 0.9), (0, 0, 0), 0, 0.35),
+    ("Festive_SnowClump", (0.88, 0.92, 0.97), (0, 0, 0), 0, 0.9),
+]
+
 # material name: (swatches, texture file prefix)
 PALETTES = {
     "Palette": (SWATCHES, "palette"),
     "Palette_Planet": (PLANET_SWATCHES, "palette_planet"),
+    "Palette_PlanetFestive": (PLANET_FESTIVE_SWATCHES, "palette_planet_festive"),
 }
+
+# Cells the planet's Planet_Terrain nodes sample (see the module docstring): ground, grass, grass edge bevel.
+TERRAIN_CELLS = 3
 # Old material names that share another swatch's color.
 ALIASES = {"Sign_Beam": "Sign_TextGlow"}
 # Old materials that were see-through: their objects get Palette_Transparent.
@@ -146,6 +172,7 @@ for _material_name, (_swatches, _prefix) in PALETTES.items():
         if _swatch:
             assert _swatch[0] not in _WHERE, _swatch[0]
             _WHERE[_swatch[0]] = (_material_name, _i)
+assert all(PLANET_FESTIVE_SWATCHES[i] for i in range(TERRAIN_CELLS))
 
 
 def palette_of(name):
