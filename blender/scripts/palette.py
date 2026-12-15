@@ -12,8 +12,8 @@ There are three palettes, each its own material and textures:
   Palette_Planet         (PLANET_SWATCHES): the planet terrain and the decorations its
                          Planet_Terrain geometry nodes scatter (Planet_Decorations collection).
   Palette_PlanetFestive  (PLANET_FESTIVE_SWATCHES): the Christmas planet (festive_planet.py):
-                         snowy terrain and the Planet_Decorations_Festive collection; and
-                         the holiday present (present.py).
+                         snowy terrain and the Planet_Decorations_Festive collection; the
+                         holiday present (present.py); the ship's lights (christmas_lights.py).
 Swatch names are unique across palettes, so a swatch name says which palette, and so
 which material, a face uses; one object takes all its swatches from one palette.
 
@@ -153,6 +153,12 @@ PLANET_FESTIVE_SWATCHES = [
     # The holiday present (present.py): wrapping paper and ribbon.
     ("Festive_GiftWrap", (0.03, 0.32, 0.08), (0, 0, 0), 0, 0.55),
     ("Festive_GiftRibbon", (0.55, 0.008, 0.015), (0, 0, 0), 0.1, 0.35),
+    # The ship's Christmas lights (christmas_lights.py): glowing bulbs on a dark green wire.
+    ("Festive_BulbRed", (1, 0.08, 0.05), (1, 0.06, 0.04), 0, 0.3),
+    ("Festive_BulbYellow", (1, 0.7, 0.1), (1, 0.6, 0.08), 0, 0.3),
+    ("Festive_BulbGreen", (0.1, 1, 0.2), (0.08, 0.9, 0.15), 0, 0.3),
+    ("Festive_BulbBlue", (0.1, 0.3, 1), (0.08, 0.25, 1), 0, 0.3),
+    ("Festive_LightWire", (0.01, 0.05, 0.02), (0, 0, 0), 0, 0.6),
 ]
 
 # material name: (swatches, texture file prefix)

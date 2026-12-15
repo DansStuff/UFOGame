@@ -38,6 +38,8 @@ TARGETS = {
     # The abduction beam (white-fade.png) and the ring that runs up it.
     "Beam.gltf": {"objects": ["Cylinder.005"], "gltf_separate": True},
     "BeamRing.gltf": {"objects": ["Torus"], "gltf_separate": True},
+    # christmas_lights.py: strands of bulbs across the gaps in the glass wall, in the ship's space like Base.gltf.
+    "ChristmasLights.glb": {"objects": ["ChristmasLights"]},
     # Cosmetics/alien_head.glb now comes from wearables5.blend's headModel (scripts/export_alien_head.py).
     "Cargo/lube_barrel.glb": {"objects": ["LubeBarrel"]},
     "Cargo/corn_cob.glb": {"objects": ["CornCob"], "to_origin": True},

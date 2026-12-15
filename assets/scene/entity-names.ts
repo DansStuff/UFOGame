@@ -8,6 +8,7 @@ export enum EntityNames {
   AbductableArrow = "AbductableArrow",
   Beam = "Beam",
   BeamRing = "BeamRing",
+  ChristmasLights = "ChristmasLights",
   CompassArrow = "CompassArrow",
   InnerLights = "InnerLights",
   OuterLights = "OuterLights",
