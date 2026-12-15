@@ -76,14 +76,19 @@ CANE_SEGMENT = 0.0095  # about one tube segment per this length
 CANE_TWIST = 0.5
 CANE_STRIPE_PERIOD = 3
 
-# Snow patch (the sticks it replaces cover about 0.047 x 0.074): a lumpy dome, its rim sunk into the ground.
-PATCH_POINTS = 10
-PATCH_RADIUS = 0.028
-PATCH_STRETCH = 1.3  # along X
-PATCH_LUMP = (0.75, 1.1)  # random rim radius factors
-PATCH_RIM_Z, PATCH_MID_Z, PATCH_TOP_Z = -0.002, 0.0028, 0.0042
-PATCH_MID = 0.7  # the middle ring's share of the rim radius
-PATCH_SEED = 7
+# Snow patch (the sticks it replaces cover about 0.047 x 0.074): a low dome with a lobed, uneven outline, its rim
+# sunk into the ground. The rim radius around it is 1 plus a few broad lobes (PATCH_LOBES: waves per turn and their
+# amplitude, at random phases) plus a little jitter per point, never under PATCH_MIN_LUMP.
+PATCH_POINTS = 16
+PATCH_RADIUS = 0.03
+PATCH_STRETCH = 1.25  # along X
+PATCH_LOBES = ((2, 0.22), (3, 0.18), (5, 0.08))
+PATCH_JITTER = 0.08
+PATCH_MIN_LUMP = 0.5
+PATCH_RIM_Z, PATCH_MID_Z, PATCH_TOP_Z = -0.002, 0.003, 0.0048
+PATCH_MID = 0.65  # the middle ring's share of the rim radius
+PATCH_TOP_SHIFT = (0.12, -0.08)  # the middle ring and top lean off center by these shares of the radius, x and y
+PATCH_SEED = 11
 
 # The modifier inputs the festive planet sets itself; every other input is driven from the normal planet.
 FESTIVE_INPUTS = {
@@ -224,21 +229,26 @@ def candy_cane():
 
 def snow_patch():
     rng = random.Random(PATCH_SEED)
-    lumps = [rng.uniform(*PATCH_LUMP) for _ in range(PATCH_POINTS)]
-    # soften the outline: each rim point averaged with its neighbours
-    lumps = [(lumps[i - 1] + 2 * lumps[i] + lumps[(i + 1) % PATCH_POINTS]) / 4 for i in range(PATCH_POINTS)]
+    lobes = [(waves, amplitude, rng.uniform(0, 2 * math.pi)) for waves, amplitude in PATCH_LOBES]
+    lumps = []
+    for i in range(PATCH_POINTS):
+        a = 2 * math.pi * i / PATCH_POINTS
+        lump = 1 + sum(amp * math.cos(waves * a + phase) for waves, amp, phase in lobes)
+        lumps.append(max(PATCH_MIN_LUMP, lump + rng.uniform(-PATCH_JITTER, PATCH_JITTER)))
     p = _Painter()
 
-    def ring(share, z):
+    sx, sy = (PATCH_RADIUS * s for s in PATCH_TOP_SHIFT)
+
+    def ring(share, z, dx=0.0, dy=0.0):
         verts = []
         for i, lump in enumerate(lumps):
             a = 2 * math.pi * i / PATCH_POINTS
             r = PATCH_RADIUS * lump * share
-            verts.append(p.bm.verts.new((PATCH_STRETCH * r * math.cos(a), r * math.sin(a), z)))
+            verts.append(p.bm.verts.new((PATCH_STRETCH * r * math.cos(a) + dx, r * math.sin(a) + dy, z)))
         return verts
 
-    rim, mid = ring(1, PATCH_RIM_Z), ring(PATCH_MID, PATCH_MID_Z)
-    top = p.bm.verts.new((0, 0, PATCH_TOP_Z))
+    rim, mid = ring(1, PATCH_RIM_Z), ring(PATCH_MID, PATCH_MID_Z, sx, sy)
+    top = p.bm.verts.new((sx, sy, PATCH_TOP_Z))
     for i in range(PATCH_POINTS):
         j = (i + 1) % PATCH_POINTS
         p.face((rim[i], rim[j], mid[j], mid[i]), "Festive_Snow")
