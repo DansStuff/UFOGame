@@ -56,6 +56,12 @@ export const CRASH_SKIP_OUTLINE_PIXELS = 2
 /** Seconds between tries to send the vote while the room is not ready. */
 export const CRASH_SKIP_RETRY_SECONDS = 1
 
+/** Shown in the middle of the black to a player who joined during a crash, while the others watch the cutscene. */
+export const CRASH_WATCHING_TEXT = 'Players watching cutscene'
+export const CRASH_WATCHING_FONT_SIZE = 36
+export const CRASH_WATCHING_COLOR = Color4.create(0.85, 0.85, 0.9, 1)
+export const CRASH_WATCHING_OUTLINE_PIXELS = 2
+
 /** Size of the countdown number, in pixels, at rest. Each new number pops bigger and shrinks back. */
 export const CRASH_COUNTDOWN_FONT_SIZE = 140
 /** The number starts this much bigger each second (0.4 = 40%) and shrinks to rest over `CRASH_COUNTDOWN_POP_SECONDS`. */

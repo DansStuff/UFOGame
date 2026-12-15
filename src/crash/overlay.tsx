@@ -5,7 +5,8 @@
  * the phase, so a late joiner lands in the right place without reading the server's clock.
  * While this client plays the crash cutscene it also shows the Skip button, which votes to end the cutscene early
  * (`index.ts`). Through a crash this client did not see start (it joined late, or was loading when the countdown hit
- * zero) it votes on its own and shows no button: it has only black to skip, and must not hold the crew up.
+ * zero) it votes on its own and shows no button: it has only black to skip, and must not hold the crew up. It shows
+ * "Players watching cutscene" over the black instead.
  */
 import { engine } from '@dcl/sdk/ecs'
 import { Color4 } from '@dcl/sdk/math'
@@ -43,6 +44,10 @@ import {
   CRASH_SKIP_OUTLINE_PIXELS,
   CRASH_SKIP_RETRY_SECONDS,
   CRASH_SKIP_WIDTH,
+  CRASH_WATCHING_COLOR,
+  CRASH_WATCHING_FONT_SIZE,
+  CRASH_WATCHING_OUTLINE_PIXELS,
+  CRASH_WATCHING_TEXT,
   CRASH_WARNING_FONT_SIZE,
   CUTSCENE_PROBED_COLOR,
   CUTSCENE_PROBED_FONT_SIZE,
@@ -261,6 +266,31 @@ function SkipButton(props: { votes: number; needed: number }) {
   )
 }
 
+/** Mid-screen over the black, for a player with no cutscene of their own to watch. As opaque as the black. */
+function Watching(props: { opacity: number }) {
+  const fade = (color: Color4) => Color4.create(color.r, color.g, color.b, color.a * props.opacity)
+  return (
+    <UiEntity
+      uiTransform={{
+        positionType: 'absolute',
+        position: { left: 0, top: 0 },
+        width: '100%',
+        height: '100%',
+        pointerFilter: 'none'
+      }}
+    >
+      <OutlinedText
+        id="crashWatching"
+        value={CRASH_WATCHING_TEXT}
+        fontSize={CRASH_WATCHING_FONT_SIZE}
+        color={fade(CRASH_WATCHING_COLOR)}
+        outline={fade(PROBE_REWARD_OUTLINE_COLOR)}
+        outlinePixels={CRASH_WATCHING_OUTLINE_PIXELS}
+      />
+    </UiEntity>
+  )
+}
+
 function CrashOverlay() {
   const state = getCrashState()
   return (
@@ -290,6 +320,7 @@ function CrashOverlay() {
         />
       ) : null}
       {probedSeconds !== null && blackness > 0 ? <Probed seconds={probedSeconds} opacity={blackness} /> : null}
+      {state.phase === 'crash' && !sawCrashStart && blackness > 0 ? <Watching opacity={blackness} /> : null}
       {state.phase === 'crash' && !state.skipped && isCutscenePlaying() ? <SkipButton votes={state.skipVotes} needed={state.skipNeeded} /> : null}
     </UiEntity>
   )
