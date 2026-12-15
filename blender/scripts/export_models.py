@@ -20,8 +20,24 @@ from mathutils import Vector
 
 MODELS_DIR = os.path.normpath(bpy.path.abspath("//../assets/scene/Models"))
 
-# path under assets/scene/Models: collection or object list, objects left out, offset
+# path under assets/scene/Models: collection or object list, objects left out, offset. "animations" exports the
+# objects' own actions: the active one and NLA stashes, not every armature action in the file (the cow clips), each
+# slid to start at 0; "fps" sets the scene frame rate for that export only (this file runs at 24 for the cows).
 TARGETS = {
+    # The ship, from the Ship collection's children (merged in from Probe.blend). The saucer body is Ship.gltf, which
+    # has no source in this file yet. All .gltf with the .bin beside them, at the paths main.composite loads.
+    # Hull, rim lights, deck and its honeycomb, glass dome and the invisible floor collider.
+    "Base.gltf": {"collection": "_Base", "gltf_separate": True},
+    # The probe arms: bones with the parts parented to them (not skinned), and the 0TPose, Idle and Probe1 clips,
+    # keyed at 30 fps (Probe.blend's rate).
+    "Probe1.gltf": {"objects": ["Armature", "Cube", "Cylinder.001", "Cylinder.002", "Cylinder.003", "Cylinder.004"],
+                    "gltf_separate": True, "animations": True, "fps": 30},
+    # Light rings: each light is arrayed around its Pivot empty (applied on export); the pivot is exported too.
+    "OuterLights.gltf": {"objects": ["OuterLight", "Pivot"], "gltf_separate": True},
+    "InnerLights.gltf": {"objects": ["InnerLight", "Pivot.001"], "gltf_separate": True},
+    # The abduction beam (white-fade.png) and the ring that runs up it.
+    "Beam.gltf": {"objects": ["Cylinder.005"], "gltf_separate": True},
+    "BeamRing.gltf": {"objects": ["Torus"], "gltf_separate": True},
     # Cosmetics/alien_head.glb now comes from wearables5.blend's AlienHead collection (dcl_export.py).
     "Cargo/lube_barrel.glb": {"objects": ["LubeBarrel"]},
     "Cargo/corn_cob.glb": {"objects": ["CornCob"], "to_origin": True},
@@ -125,6 +141,7 @@ def export_models(only=None):
     planet = _planet_inputs()
     saved_planet = {k: s.value for k, s in planet.items()}
     saved_frame = scene.frame_current
+    saved_fps = (scene.render.fps, scene.render.fps_base)
     done = []
     try:
         scene.frame_set(PLANET_FRAME)
@@ -144,10 +161,14 @@ def export_models(only=None):
             vl.objects.active = objs[0]
             for o in roots:
                 o.location += offset
+            if "fps" in t:
+                scene.render.fps, scene.render.fps_base = t["fps"], 1.0
             try:
                 kw = dict(filepath=os.path.join(MODELS_DIR, *rel.split("/")), use_selection=True,
                           export_apply=True, export_yup=True, export_cameras=False,
-                          export_lights=False, export_animations=False)
+                          export_lights=False, export_animations=bool(t.get("animations")))
+                if t.get("animations"):
+                    kw.update(export_anim_single_armature=False, export_anim_slide_to_zero=True)
                 if t.get("gltf_separate"):
                     kw.update(export_format="GLTF_SEPARATE", export_texture_dir="tex")
                 else:
@@ -156,6 +177,7 @@ def export_models(only=None):
                 if t.get("gltf_separate"):
                     _embed_images(kw["filepath"])
             finally:
+                scene.render.fps, scene.render.fps_base = saved_fps
                 for o in roots:
                     o.location -= offset
             done.append((rel, len(objs)))
