@@ -105,6 +105,8 @@ function portraits(id: string): Pick<CowType, 'portrait' | 'portraitGolden'> {
  * take a solo player around 60 cows (5-10 sessions). The spawning rows add up to 120 and each divides it, so every
  * card's "1 in N" is a whole number (1 in 3, 5, 6, 8, 12, 20, 24; the placeholder 1 in 61). Keep that when retuning:
  * tools/cow_rarity_sim shows the exact values. Making the placeholder spawn changes the total, so retune them all then.
+ * On the holiday branch the Christmas cow spawns in the placeholder's slot: the total is 122, and the cards (rounded)
+ * still read 1 in 3, 5, 6, 8, 12, 20, 24 and 61.
  */
 export const COW_TYPES: CowType[] = [
   { ...COW, ...portraits('cow'), id: 'cow', name: 'Cow', weight: 40, src: 'assets/scene/Models/Abductable/cow.glb' },
@@ -165,15 +167,15 @@ export const COW_TYPES: CowType[] = [
     weight: 5,
     src: 'assets/scene/Models/Abductable/cow_tinfoil.glb'
   },
-  // The eighth cow, not designed yet. Give it its real id, name, model and portraits before it ships.
+  // For the holidays, the eighth cow's slot holds the Christmas cow (holiday branch only; main keeps the placeholder).
+  // Blender collection Cow_Christmas (cow_variants.py): a Santa hat whose tip flops over. Spawns at the slot's weight.
   {
     ...COW,
-    ...portraits('cow'),
-    id: 'placeholder',
-    name: 'Placeholder Cow',
+    ...portraits('christmas'),
+    id: 'christmas',
+    name: 'Christmas Cow',
     weight: 2,
-    src: 'assets/scene/Models/Abductable/cow.glb',
-    placeholder: true
+    src: 'assets/scene/Models/Abductable/cow_christmas.glb'
   }
 ]
 

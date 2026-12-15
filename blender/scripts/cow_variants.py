@@ -14,6 +14,9 @@ Builds the cow variants that are the base cow plus extras, in mcp_models.blend.
               the head through every clip, and CowboyBandana (a red band around the neck with a
               triangle hanging at the throat), skinned from the nearest cow vertices so it bends with the neck.
               Exported to Abductable/cow_cowboy.glb.
+  Cow_Christmas collection: the cow plus ChristmasHat, a red Santa hat whose tip flops over to the cow's
+              right, with a lumpy white fur brim and a white pom-pom, skinned like the crown under it.
+              Exported to Abductable/cow_christmas.glb (the holiday branch's Christmas cow).
 
 The mini cow has no collection: it is cow.glb at a quarter of the scale (COW_TYPES in
 src/abduction/constants.ts), and tools/render_cow_portraits.py shrinks the Cow collection for its portrait.
@@ -68,6 +71,20 @@ COWBOY_CROWN_RADIUS = (0.5, 0.36)
 COWBOY_CROWN_HEIGHT = 0.56
 COWBOY_CREASE = 0.22  # how far the top's center dips
 COWBOY_BAND_HEIGHT = 0.12
+
+SANTA_BASE = Vector((0.0, -3.15, 2.44))
+SANTA_RADIUS = 0.6  # at the brim
+SANTA_TIP_RADIUS = 0.07
+SANTA_LENGTH = 1.9  # along the hat's bent middle, brim to tip
+SANTA_RINGS = 14
+SANTA_SEGMENTS = 18
+SANTA_BEND_DEGREES = 150  # how far the tip has turned from straight up when it ends
+SANTA_BEND_FROM = 0.3  # of the length, where the bend starts
+SANTA_FLOP = Vector((-1.0, 0.45, 0.0))  # the way the tip falls: toward the cow's right (-X), where the portraits look from, and a little back (+Y)
+SANTA_BRIM_RADIUS = 0.15  # thickness of the fur roll
+SANTA_BRIM_LUMPS = 0.035
+SANTA_POMPOM_RADIUS = 0.2
+SANTA_SEED = 12
 
 # The bandana rings the neck where the Neck bone is BANDANA_AT of the way from its head to its tail.
 BANDANA_AT = 0.5
@@ -369,6 +386,69 @@ def _bandana(coll, tree):
     return _new_mesh_object(coll, "CowboyBandana", bm, "News_Red")
 
 
+def _santa_hat(coll):
+    """The cone as rings around a bent middle line, so the tip flops over; then the fur roll and the pom-pom."""
+    rng = random.Random(SANTA_SEED)
+    up = Vector((0, 0, 1))
+    flop = SANTA_FLOP.normalized()
+    hinge = up.cross(flop).normalized()
+    step = SANTA_LENGTH / SANTA_RINGS
+    bm = bmesh.new()
+    point = Vector((0, 0, SANTA_BRIM_RADIUS * 0.6))
+    rows = []
+    for i in range(SANTA_RINGS + 1):
+        t = i / SANTA_RINGS
+        bend = max(0.0, (t - SANTA_BEND_FROM) / (1 - SANTA_BEND_FROM))
+        turn = Matrix.Rotation(math.radians(SANTA_BEND_DEGREES) * bend * bend * (3 - 2 * bend), 3, hinge)
+        direction = turn @ up
+        if i:
+            point = point + direction * step
+        radius = SANTA_RADIUS * (1 - t) ** 0.85 + SANTA_TIP_RADIUS * t
+        rows.append([bm.verts.new(point + turn @ Vector((radius * math.cos(a), radius * math.sin(a), 0)))
+                     for a in (2 * math.pi * j / SANTA_SEGMENTS for j in range(SANTA_SEGMENTS))])
+        tip, tip_direction = point, direction
+    for i in range(SANTA_RINGS):
+        for j in range(SANTA_SEGMENTS):
+            k = (j + 1) % SANTA_SEGMENTS
+            bm.faces.new((rows[i][j], rows[i][k], rows[i + 1][k], rows[i + 1][j]))
+    bm.faces.new(list(reversed(rows[0])))
+    bm.faces.new(rows[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bmesh.ops.translate(bm, vec=SANTA_BASE, verts=bm.verts)
+    cone = _new_mesh_object(coll, "_cone", bm, "Santa_Red")
+
+    # The fur roll: a torus round the brim, its tube lumpy so it reads as fur.
+    bm = bmesh.new()
+    segments, sides = 28, 8
+    lumps = [rng.uniform(-SANTA_BRIM_LUMPS, SANTA_BRIM_LUMPS) for _ in range(segments)]
+    ring_rows = []
+    for i in range(segments):
+        a = 2 * math.pi * i / segments
+        minor = SANTA_BRIM_RADIUS + lumps[i]
+        ring_rows.append([bm.verts.new(((SANTA_RADIUS + minor * 0.55 * math.cos(b)) * math.cos(a),
+                                        (SANTA_RADIUS + minor * 0.55 * math.cos(b)) * math.sin(a),
+                                        minor * math.sin(b) + SANTA_BRIM_RADIUS * 0.6))
+                          for b in (2 * math.pi * j / sides for j in range(sides))])
+    for i in range(segments):
+        for j in range(sides):
+            n, k = (i + 1) % segments, (j + 1) % sides
+            bm.faces.new((ring_rows[i][j], ring_rows[n][j], ring_rows[n][k], ring_rows[i][k]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bmesh.ops.translate(bm, vec=SANTA_BASE, verts=bm.verts)
+    brim = _new_mesh_object(coll, "_brim", bm, "Santa_Fur")
+
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=2, radius=SANTA_POMPOM_RADIUS)
+    for v in bm.verts:
+        v.co *= 1 + rng.uniform(-0.08, 0.08)
+    bmesh.ops.translate(bm, vec=SANTA_BASE + tip + tip_direction * SANTA_POMPOM_RADIUS * 0.5, verts=bm.verts)
+    pompom = _new_mesh_object(coll, "_pompom", bm, "Santa_Fur")
+    for obj in (cone, brim, pompom):
+        for poly in obj.data.polygons:
+            poly.use_smooth = True
+    return join("ChristmasHat", [cone, brim, pompom])
+
+
 def build_gentle_cow():
     coll = fresh_collection("Cow_Gentle")
     # Joining parts needs them in the view layer.
@@ -414,7 +494,14 @@ def build_cowboy_cow():
     return _variant("Cow_Cowboy", make)
 
 
+def build_christmas_cow():
+    def make(coll):
+        _skin_rigid(_santa_hat(coll), _scalp_weights(SANTA_BASE, SCALP_RADIUS))
+
+    return _variant("Cow_Christmas", make)
+
+
 def build():
     return {name: [o.name for o in build_fn().objects]
             for name, build_fn in (("gentle", build_gentle_cow), ("tinfoil", build_tinfoil_cow),
-                                   ("cowboy", build_cowboy_cow))}
+                                   ("cowboy", build_cowboy_cow), ("christmas", build_christmas_cow))}

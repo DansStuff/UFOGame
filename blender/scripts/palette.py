@@ -81,8 +81,8 @@ SWATCHES = [
     ("Lube_Text", (0.85, 0.08, 0.45), (0, 0, 0), 0, 0.5),
     # Landmark-sign colors that came from the planet's (Kecksburg crater and pines, Shag Harbour dock posts).
     ("Sign_Dirt", (0.4792, 0.3232, 0.1921), (0, 0, 0), 0, 1),
-    None,  # free
-    None,  # free
+    ("Santa_Red", (0.62, 0.02, 0.03), (0, 0, 0), 0, 0.95),  # the Christmas cow's Santa hat: matte velvet
+    ("Santa_Fur", (0.9, 0.9, 0.88), (0, 0, 0), 0, 1),  # its fur brim and pom-pom
     ("Sign_PineNeedles", (0.07, 0.24, 0.1), (0, 0, 0), 0, 1),
     ("Sign_Bark", (0.28, 0.17, 0.09), (0, 0, 0), 0, 1),
     None,  # free

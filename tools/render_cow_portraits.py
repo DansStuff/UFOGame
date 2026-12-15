@@ -33,6 +33,7 @@ PORTRAITS = [
     ("scientist", "Cow_Scientist", 1.0, "head"),
     ("tinfoil", "Cow_Tinfoil", 1.0, "head"),
     ("cowboy", "Cow_Cowboy", 1.0, "head"),
+    ("christmas", "Cow_Christmas", 1.0, "head"),
 ]
 
 PORTRAIT_SIZE = 256
