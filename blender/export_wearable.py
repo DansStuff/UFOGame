@@ -24,6 +24,22 @@ TRI_LIMITS = {
 }
 
 
+# Joint order the Decentraland Explorer accepts (from the Blender 4.5 exporter; verified in-world
+# 2026-12-15). The Explorer appears to bind JOINTS_0 by index against this fixed order instead of
+# resolving the skin's joint list by name. Blender 5.3 writes Neck/Head right after the left hand,
+# so a head weighted to "Avatar_Head" rendered on the right shoulder in-world.
+EXPECTED_JOINTS = [
+    "Avatar_Hips", "Avatar_LeftUpLeg", "Avatar_LeftLeg", "Avatar_LeftFoot", "Avatar_LeftToeBase",
+    "Avatar_RightUpLeg", "Avatar_RightLeg", "Avatar_RightFoot", "Avatar_RightToeBase",
+    "Avatar_Spine", "Avatar_Spine1", "Avatar_Spine2",
+    "Avatar_LeftShoulder", "Avatar_LeftArm", "Avatar_LeftForeArm", "Avatar_LeftHand",
+    *[f"Avatar_LeftHand{f}{i}" for f in ("Thumb", "Index", "Middle", "Ring", "Pinky") for i in range(1, 5)],
+    "Avatar_RightShoulder", "Avatar_RightArm", "Avatar_RightForeArm", "Avatar_RightHand",
+    *[f"Avatar_RightHand{f}{i}" for f in ("Thumb", "Index", "Middle", "Ring", "Pinky") for i in range(1, 5)],
+    "Avatar_Neck", "Avatar_Head",
+]
+
+
 def fail(msg):
     print(f"EXPORT FAILED: {msg}")
     sys.exit(1)
@@ -145,6 +161,11 @@ problems = []
 if nodes != 64: problems.append(f"{nodes} nodes (expected 64: Armature + 62 bones + 1 mesh)")
 if roots != ['Armature']: problems.append(f"scene roots {roots} (expected ['Armature'])")
 if joints != 62: problems.append(f"skin has {joints} joints (expected 62)")
+joint_names = [g['nodes'][i]['name'] for i in g['skins'][0]['joints']] if joints else []
+if joint_names and joint_names != EXPECTED_JOINTS:
+    first = next(i for i, (a, b) in enumerate(zip(joint_names, EXPECTED_JOINTS)) if a != b)
+    problems.append(f"joint order differs from what the Explorer expects at slot {first} "
+                    f"({joint_names[first]} vs {EXPECTED_JOINTS[first]}); export with Blender 4.5")
 if len(mesh_nodes) != 1 or 'skin' not in mesh_nodes[0]: problems.append("mesh is not a single skinned node")
 if any(k in mesh_nodes[0] for k in ('translation', 'rotation', 'scale', 'matrix')):
     problems.append("mesh node carries its own transform")
