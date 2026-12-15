@@ -1,21 +1,17 @@
 import ReactEcs from '@dcl/sdk/react-ecs'
-import { Background, ButtonText, Column, Layer, Row, Text, Toggle, ZoneType } from '@stom66/dcl-ui-component-kit'
+import { Background, Column, Layer, Row, Text, Toggle, ZoneType } from '@stom66/dcl-ui-component-kit'
 import { getSettings, updateSettings } from '../../settings'
-import { playSfx, withClick } from '../../sfx'
-import { tutorialLayer } from './tutorial.layer'
+import { playSfx } from '../../sfx'
 import { popupBackdropLayer } from './popupBackdrop.layer'
 import { CloseButton } from './popupParts'
 import {
   POPUP_COLOR_ACCENT,
   POPUP_COLOR_CARD,
   POPUP_COLOR_EDGE,
-  POPUP_COLOR_ON_ACCENT,
   POPUP_COLOR_PANEL,
   POPUP_COLOR_TEXT,
   POPUP_COLOR_WELL,
   POPUP_RADIUS,
-  SETTINGS_BUTTON_HEIGHT,
-  SETTINGS_BUTTON_WIDTH,
   SETTINGS_HEADER_HEIGHT,
   SETTINGS_PADDING,
   SETTINGS_PANEL_WIDTH,
@@ -74,8 +70,7 @@ function SettingRow(props: {
 /**
  * Settings popup in the popup palette, centered on the FullScreen zone over the dimmed popup backdrop
  * (`popupBackdropLayer`; clicking it closes this popup), opened from the top-right gear button. Each toggle row
- * writes straight into `src/settings`, and the domains react from there. Replay tutorial closes this popup and opens the tutorial
- * from its first page.
+ * writes straight into `src/settings`, and the domains react from there.
  */
 class SettingsLayer extends Layer {
   constructor() {
@@ -166,30 +161,6 @@ class SettingsLayer extends Layer {
           value={settings.lmaoMode}
           onChange={(value) => updateSettings({ lmaoMode: value })}
         />
-        <Row
-          key="settings_footer"
-          height="auto"
-          spacing={0}
-          justifyContent="center"
-          uiTransform={{ flexShrink: 0, margin: { top: SETTINGS_ROW_GAP } }}
-        >
-          <ButtonText
-            key="btn_tutorial_replay"
-            id="btn_tutorial_replay"
-            textLabel="Replay tutorial"
-            width={SETTINGS_BUTTON_WIDTH}
-            height={SETTINGS_BUTTON_HEIGHT}
-            fontSize={SETTINGS_ROW_FONT_SIZE}
-            backgroundColor={POPUP_COLOR_ACCENT}
-            borderColor={POPUP_COLOR_ACCENT}
-            borderRadius={SETTINGS_BUTTON_HEIGHT / 2}
-            fontColor={POPUP_COLOR_ON_ACCENT}
-            callback={withClick(() => {
-              this.close()
-              tutorialLayer.open()
-            })}
-          />
-        </Row>
       </Column>
     )
   }

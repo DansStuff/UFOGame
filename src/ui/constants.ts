@@ -60,7 +60,7 @@ export const POPUP_RADIUS = 16
 
 // MARK: HUD buttons
 
-/** Side of each square top-right icon button (Redeem Samples, Settings), in percent of screen height. */
+/** Side of each square top-right icon button (Replay tutorial, Redeem Samples, Settings), in percent of screen height. */
 export const HUD_BUTTON_SIZE_VH = 12
 export const HUD_BUTTON_SIZE = `${HUD_BUTTON_SIZE_VH}vh` as const
 
@@ -73,6 +73,14 @@ export const HUD_BUTTON_ICON_SIZE = '9vh'
  */
 export const HUD_REDEEM_ICON = 'assets/images/ui/icon_cow.png'
 export const HUD_SETTINGS_ICON = 'assets/images/ui/icon_gear.png'
+
+/**
+ * The Replay tutorial button, left of the cow: no cartoon icon for it yet, so a "?" in the theme font, alien lime with
+ * a dark outline like the crew label. Font size and outline in virtual pixels.
+ */
+export const HUD_TUTORIAL_GLYPH = '?'
+export const HUD_TUTORIAL_GLYPH_FONT_SIZE = 84
+export const HUD_TUTORIAL_GLYPH_OUTLINE_PIXELS = 3
 
 /** Gap between the top-right buttons, in virtual pixels. */
 export const HUD_BUTTON_GAP = 12
@@ -275,10 +283,6 @@ export const SETTINGS_PADDING = 28
 /** Title row height inside the settings popup, and the title's kit font size. */
 export const SETTINGS_HEADER_HEIGHT = POPUP_CLOSE_SIZE
 export const SETTINGS_TITLE_FONT_SIZE = 28
-
-/** Replay tutorial button in the settings popup, in virtual pixels. */
-export const SETTINGS_BUTTON_WIDTH = 320
-export const SETTINGS_BUTTON_HEIGHT = 60
 
 /** Each setting row (a card): height, gap between rows, label size and toggle track height, in virtual pixels. */
 export const SETTINGS_ROW_HEIGHT = 72

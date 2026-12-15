@@ -43,6 +43,9 @@ import {
   HUD_SPOTLIGHT_RING_PULSE,
   HUD_SPOTLIGHT_RING_WIDTH,
   HUD_SPOTLIGHT_Z_INDEX,
+  HUD_TUTORIAL_GLYPH,
+  HUD_TUTORIAL_GLYPH_FONT_SIZE,
+  HUD_TUTORIAL_GLYPH_OUTLINE_PIXELS,
   HUD_Z_INDEX,
   HUD_ZONE_INSET,
   POPUP_BACKDROP_OPACITY,
@@ -58,6 +61,7 @@ import {
 } from '../constants'
 import { redeemLayer } from './redeem.layer'
 import { settingsLayer } from './settings.layer'
+import { tutorialLayer } from './tutorial.layer'
 
 const hudHovered = new Map<string, boolean>()
 
@@ -71,7 +75,8 @@ function dimmed(color: Color4): Color4 {
 }
 
 /**
- * One rounded-square top-right HUD button with a full-color icon image, in the popup palette like the popups'
+ * One rounded-square top-right HUD button with a full-color icon image (or, with `glyph`, outlined lime text in the
+ * theme font instead), in the popup palette like the popups'
  * panels: indigo with a violet edge, corners rounded like the popup panels (POPUP_RADIUS), the edge alien lime and
  * the panel lighter on hover. Plays the click and calls `onClick`
  * (on press on mobile, on release on desktop, like the close button). `lit` draws it hovered; `dim` draws it as if
@@ -80,7 +85,8 @@ function dimmed(color: Color4): Color4 {
 function HudIconButton(props: {
   key?: string
   id: string
-  icon: string
+  icon?: string
+  glyph?: string
   onClick: () => void
   lit?: boolean
   dim?: boolean
@@ -119,11 +125,28 @@ function HudIconButton(props: {
         if (!isMobile()) click()
       }}
     >
-      <UiEntity
-        key={`${props.id}_icon`}
-        uiTransform={{ width: HUD_BUTTON_ICON_SIZE, height: HUD_BUTTON_ICON_SIZE, flexShrink: 0, pointerFilter: 'none' }}
-        uiBackground={{ textureMode: 'stretch', texture: { src: props.icon }, color: shade(ICON_TINT) }}
-      />
+      {props.glyph !== undefined ? (
+        <UiEntity
+          key={`${props.id}_glyph`}
+          uiTransform={{ width: HUD_BUTTON_ICON_SIZE, height: HUD_BUTTON_ICON_SIZE, flexShrink: 0, pointerFilter: 'none' }}
+        >
+          <OutlinedText
+            key={`${props.id}_glyph_text`}
+            id={`${props.id}_glyph_text`}
+            value={props.glyph}
+            fontSize={HUD_TUTORIAL_GLYPH_FONT_SIZE}
+            color={shade(POPUP_COLOR_ACCENT)}
+            outline={shade(PROBE_REWARD_OUTLINE_COLOR)}
+            outlinePixels={HUD_TUTORIAL_GLYPH_OUTLINE_PIXELS}
+          />
+        </UiEntity>
+      ) : (
+        <UiEntity
+          key={`${props.id}_icon`}
+          uiTransform={{ width: HUD_BUTTON_ICON_SIZE, height: HUD_BUTTON_ICON_SIZE, flexShrink: 0, pointerFilter: 'none' }}
+          uiBackground={{ textureMode: 'stretch', texture: { src: props.icon ?? '' }, color: shade(ICON_TINT) }}
+        />
+      )}
     </UiEntity>
   )
 }
@@ -316,16 +339,16 @@ function RedeemSpotlight(props: { now: number }) {
 
 // MARK: HudButtonsLayer
 /**
- * Top-right round icon buttons in the popup palette, after the crew label (`CrewLabel`), all three in one panel
- * (HUD_PANEL_*): the cow opens the redeem samples window, the gear
- * opens settings (which also replays the tutorial). Under the cow, a small "+N" shows every payout this player gets
+ * Top-right round icon buttons in the popup palette, after the crew label (`CrewLabel`), all in one panel
+ * (HUD_PANEL_*): the "?" replays the tutorial from its first page, the cow opens the redeem samples window, the gear
+ * opens settings. Under the cow, a small "+N" shows every payout this player gets
  * (`PayoutText`), so a player who is not probing still sees the crew earning for them. The icons are full-color images
  * (HUD_REDEEM_ICON, HUD_SETTINGS_ICON).
  * src/ui/behaviors.ts slides the row away while any popup is open.
  *
  * For the tutorial's last step, `setRedeemSpotlight(true)` lifts the row over the popup backdrop and spotlights the
- * cow button (`RedeemSpotlight`), drawing the crew label and the gear as if still under the backdrop, where the gear
- * cannot be clicked. `onRedeemClicked` listeners hear every click on the cow button, before the cow window opens.
+ * cow button (`RedeemSpotlight`), drawing the crew label, the "?" and the gear as if still under the backdrop, where
+ * they cannot be clicked. `onRedeemClicked` listeners hear every click on the cow button, before the cow window opens.
  */
 class HudButtonsLayer extends Layer {
   private redeemSpotlit = false
@@ -366,6 +389,13 @@ class HudButtonsLayer extends Layer {
       >
         <Row key="hud_buttons" spacing={HUD_BUTTON_GAP} width="auto" height="auto" alignItems="flex-start">
           <CrewLabel now={now} dim={spotlit} />
+          <HudIconButton
+            key="hud_tutorial"
+            id="btn_tutorial_replay"
+            glyph={HUD_TUTORIAL_GLYPH}
+            dim={spotlit}
+            onClick={() => tutorialLayer.open()}
+          />
           <UiEntity key="hud_redeem_slot" uiTransform={{ flexDirection: 'column', flexShrink: 0 }}>
             {spotlit ? RedeemSpotlight({ now }) : null}
             <HudIconButton
@@ -402,7 +432,7 @@ function virtualCanvasHeight(): number {
 
 /**
  * Center of the Redeem Samples button, in percent of the screen from the left and the top,
- * worked out from this layer's layout: [crew label][gap][Redeem][gap][Settings] inside the panel's edge and padding,
+ * worked out from this layer's layout: [crew label][gap][Tutorial][gap][Redeem][gap][Settings] inside the panel's edge and padding,
  * against the zone's top-right inset, buttons HUD_BUTTON_SIZE_VH square. Pixel insets assume the canvas is scaled to fit
  * its height, which holds on screens at least as wide as the virtual canvas.
  */
