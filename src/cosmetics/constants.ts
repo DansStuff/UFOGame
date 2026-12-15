@@ -16,6 +16,17 @@ export const COSMETICS_ROSTER_POLL_SECONDS = 0.5
 // MARK: Avatar area
 
 /**
+ * TEMPORARY: hides every player's name across the whole scene. The native nametags
+ * are hidden by a scene-wide box instead of the ship box, whatever LMAO Mode says,
+ * and the custom nameplate is not attached. Set to false to restore the normal behavior.
+ */
+export const NAMEPLATES_DISABLED = true
+
+/** Size and center of the scene-wide box used while `NAMEPLATES_DISABLED` is on: all 15×15 parcels, ground to 150m (inside the ~156m height limit; the ship sits at ~65m). */
+export const SCENE_WIDE_AREA_SIZE = Vector3.create(240, 150, 240)
+export const SCENE_WIDE_AREA_CENTER = Vector3.create(120, 75, 120)
+
+/**
  * Width and depth of the box where native nametags are hidden while LMAO Mode is on.
  * The saucer is about 40m across and the floor collider reaches about 43m,
  * so this leaves room for someone standing at the rim.

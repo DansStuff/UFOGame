@@ -8,7 +8,14 @@ import { AvatarModifierArea, AvatarModifierType, engine, Entity, Transform } fro
 import { Vector3 } from '@dcl/sdk/math'
 import { EntityNames } from '../../assets/scene/entity-names'
 import { getSettings, onSettingsChanged } from '../settings'
-import { AVATAR_AREA_CENTER_Y, AVATAR_AREA_HEIGHT_METERS, AVATAR_AREA_WIDTH_METERS } from './constants'
+import {
+  AVATAR_AREA_CENTER_Y,
+  AVATAR_AREA_HEIGHT_METERS,
+  AVATAR_AREA_WIDTH_METERS,
+  NAMEPLATES_DISABLED,
+  SCENE_WIDE_AREA_CENTER,
+  SCENE_WIDE_AREA_SIZE
+} from './constants'
 
 const AREA_SIZE = Vector3.create(AVATAR_AREA_WIDTH_METERS, AVATAR_AREA_HEIGHT_METERS, AVATAR_AREA_WIDTH_METERS)
 
@@ -25,6 +32,17 @@ function applyModifiers(avatarArea: Entity, lmaoMode: boolean): void {
 }
 
 export function setupAvatarArea(): void {
+  if (NAMEPLATES_DISABLED) {
+    const sceneArea = engine.addEntity()
+    Transform.create(sceneArea, { position: SCENE_WIDE_AREA_CENTER, scale: SCENE_WIDE_AREA_SIZE })
+    AvatarModifierArea.create(sceneArea, {
+      area: SCENE_WIDE_AREA_SIZE,
+      modifiers: [AvatarModifierType.AMT_HIDE_NAMETAGS],
+      excludeIds: []
+    })
+    return
+  }
+
   const ship = engine.getEntityOrNullByName(EntityNames.Ship)
   if (ship === null) {
     console.error('[cosmetics] entity Ship missing from main.composite')

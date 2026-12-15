@@ -8,6 +8,7 @@
 import { isServer } from '@dcl/sdk/network'
 import { alienHead } from './alienHead'
 import { setupAvatarArea } from './avatarArea'
+import { NAMEPLATES_DISABLED } from './constants'
 import { nameplate } from './nameplate'
 import { registerPlayerCosmetic, setupPlayerAttachments } from './playerAttachments'
 import { setupPlayerHighlight } from './playerHighlight'
@@ -20,7 +21,7 @@ export function setupCosmetics(): void {
   registerPlayerCosmetic(alienHead)
   // Holiday branch: a Santa hat on top of the alien head.
   registerPlayerCosmetic(santaHat)
-  registerPlayerCosmetic(nameplate)
+  if (!NAMEPLATES_DISABLED) registerPlayerCosmetic(nameplate)
   setupPlayerAttachments()
   setupPlayerHighlight()
 }
