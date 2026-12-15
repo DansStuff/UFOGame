@@ -22,8 +22,8 @@ export const PlayerSamplesState = engine.defineComponent('samples:PlayerState', 
       cornEaten: Schemas.Int,
       tabloidsRead: Schemas.Int,
       crashes: Schemas.Int,
-      /** Kinds of cow found, by COW_TYPES id; `golden` once found golden. */
-      cows: Schemas.Array(Schemas.Map({ id: Schemas.String, golden: Schemas.Boolean })),
+      /** Kinds of cow abducted, by COW_TYPES id: how many times, and how many of those were golden. */
+      cows: Schemas.Array(Schemas.Map({ id: Schemas.String, count: Schemas.Int, golden: Schemas.Int })),
       /** UTC day number of this player's last daily bonus claim (-1 for never), and the streak day it was. */
       dailyDay: Schemas.Int,
       dailyStreak: Schemas.Int,
@@ -33,8 +33,11 @@ export const PlayerSamplesState = engine.defineComponent('samples:PlayerState', 
   )
 })
 
-/** Kinds of cow found, by COW_TYPES id: true once found golden. */
-export type FoundCows = Record<string, boolean>
+/** One kind of cow in a player's save: how many they have abducted, and how many of those were golden. */
+export type CowTally = { count: number; golden: number }
+
+/** Kinds of cow abducted, by COW_TYPES id. A kind is found once its count is at least 1. */
+export type FoundCows = Record<string, CowTally>
 
 export type PlayerSamplesEntry = {
   address: string
@@ -43,7 +46,7 @@ export type PlayerSamplesEntry = {
   cornEaten: number
   tabloidsRead: number
   crashes: number
-  cows: Array<{ id: string; golden: boolean }>
+  cows: Array<{ id: string } & CowTally>
   dailyDay: number
   dailyStreak: number
   tutorialSeen: boolean
@@ -81,14 +84,14 @@ export function getPlayerSamples(address: string): number | null {
   return entry === undefined ? null : entry.samples
 }
 
-/** This player's found cows (id -> golden), or null until the server has loaded them and the state has synced. */
-export function getPlayerCows(address: string): ReadonlyMap<string, boolean> | null {
+/** This player's abducted cows (id -> tally), or null until the server has loaded them and the state has synced. */
+export function getPlayerCows(address: string): ReadonlyMap<string, CowTally> | null {
   stateEntity = findSyncedSingleton(PlayerSamplesState, stateEntity)
   if (stateEntity === null) return null
   const key = address.toLowerCase()
   const entry = PlayerSamplesState.get(stateEntity).players.find((player) => player.address === key)
   if (entry === undefined) return null
-  return new Map(entry.cows.map((cow) => [cow.id, cow.golden]))
+  return new Map(entry.cows.map((cow) => [cow.id, { count: cow.count, golden: cow.golden }]))
 }
 
 /** This player's daily bonus record, or null until the server has loaded it and the state has synced. */
