@@ -17,8 +17,8 @@ import bmesh
 import bpy
 
 NAME = "Skybox"
-# A darker sky blue, #2E6DB4 (was #87CEEB).
-COLOR_SRGB = (0x2E / 255, 0x6D / 255, 0xB4 / 255)
+# A deep sky blue, #285F9D (was #2E6DB4, and #87CEEB before that).
+COLOR_SRGB = (0x28 / 255, 0x5F / 255, 0x9D / 255)
 EMISSION_STRENGTH = 1.0
 # The scene's bounds (src/scene/constants.ts: SCENE_SIZE_METERS 240, SCENE_HEIGHT_LIMIT_METERS 156) less
 # INSET_METERS on every side: the Explorer hides a model that crosses the scene's edge. Change them together.
