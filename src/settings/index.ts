@@ -9,7 +9,10 @@ export type Settings = {
   defaultCameraControl: boolean
   /** Background music. Off until the player turns it on in settings. */
   musicEnabled: boolean
-  /** "LMAO Mode": nameplates show the alienized names ('AYY' / 'LMAO' in color). Off shows plain names. */
+  /**
+   * "LMAO Mode": the native nametags are hidden around the ship and custom nameplates show the alienized names
+   * ('AYY' / 'LMAO' in color). Off shows Decentraland's own nametags.
+   */
   lmaoMode: boolean
 }
 
