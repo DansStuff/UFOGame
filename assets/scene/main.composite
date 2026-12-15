@@ -532,7 +532,7 @@
       "data": {
         "512": {
           "json": {
-            "src": "assets/scene/Models/Planet.gltf",
+            "src": "assets/scene/Models/PlanetFestive.gltf",
             "visibleMeshesCollisionMask": 0,
             "invisibleMeshesCollisionMask": 3
           }

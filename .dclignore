@@ -35,3 +35,8 @@ assets/fonts/LICENSE-game-icons.md
 assets/images/ui-component-kit/sprites-progress-radial-*.png
 assets/images/ui-component-kit/sprites-progress-square*.png
 assets/images/ui-component-kit/colorPicker-*.png
+
+# The normal planet, not deployed while the festive one (PlanetFestive.gltf, main.composite) is the default.
+# Remove these lines when Planet.gltf goes back into main.composite.
+assets/scene/Models/Planet.gltf
+assets/scene/Models/Planet.bin
