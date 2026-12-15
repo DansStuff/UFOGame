@@ -1,7 +1,7 @@
 import { engine, UiCanvasInformation } from '@dcl/sdk/ecs'
 import { Color4 } from '@dcl/sdk/math'
 import { isMobile } from '@dcl/sdk/platform'
-import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
+import ReactEcs, { PositionUnit, UiEntity } from '@dcl/sdk/react-ecs'
 import { Layer, Row, ZoneType, easingFunctions, lerp } from '@stom66/dcl-ui-component-kit'
 import { cowLuck } from '../../abduction/models'
 import { crewPlayerCount } from '../../player/crew'
@@ -43,9 +43,10 @@ import {
   HUD_SPOTLIGHT_RING_PULSE,
   HUD_SPOTLIGHT_RING_WIDTH,
   HUD_SPOTLIGHT_Z_INDEX,
-  HUD_TUTORIAL_GLYPH,
-  HUD_TUTORIAL_GLYPH_FONT_SIZE,
-  HUD_TUTORIAL_GLYPH_OUTLINE_PIXELS,
+  HUD_TUTORIAL_BUTTON_WIDTH,
+  HUD_TUTORIAL_LABEL,
+  HUD_TUTORIAL_LABEL_FONT_SIZE,
+  HUD_TUTORIAL_LABEL_OUTLINE_PIXELS,
   HUD_Z_INDEX,
   HUD_ZONE_INSET,
   POPUP_BACKDROP_OPACITY,
@@ -75,8 +76,8 @@ function dimmed(color: Color4): Color4 {
 }
 
 /**
- * One rounded-square top-right HUD button with a full-color icon image (or, with `glyph`, outlined lime text in the
- * theme font instead), in the popup palette like the popups'
+ * One rounded-square top-right HUD button with a full-color icon image (or, with `label`, outlined text in the theme
+ * font instead, on a button `width` wide), in the popup palette like the popups'
  * panels: indigo with a violet edge, corners rounded like the popup panels (POPUP_RADIUS), the edge alien lime and
  * the panel lighter on hover. Plays the click and calls `onClick`
  * (on press on mobile, on release on desktop, like the close button). `lit` draws it hovered; `dim` draws it as if
@@ -86,7 +87,8 @@ function HudIconButton(props: {
   key?: string
   id: string
   icon?: string
-  glyph?: string
+  label?: string
+  width?: PositionUnit
   onClick: () => void
   lit?: boolean
   dim?: boolean
@@ -101,7 +103,7 @@ function HudIconButton(props: {
     <UiEntity
       key={props.id}
       uiTransform={{
-        width: HUD_BUTTON_SIZE,
+        width: props.width ?? HUD_BUTTON_SIZE,
         height: HUD_BUTTON_SIZE,
         borderRadius: POPUP_RADIUS,
         borderWidth: 2,
@@ -125,19 +127,19 @@ function HudIconButton(props: {
         if (!isMobile()) click()
       }}
     >
-      {props.glyph !== undefined ? (
+      {props.label !== undefined ? (
         <UiEntity
-          key={`${props.id}_glyph`}
-          uiTransform={{ width: HUD_BUTTON_ICON_SIZE, height: HUD_BUTTON_ICON_SIZE, flexShrink: 0, pointerFilter: 'none' }}
+          key={`${props.id}_label`}
+          uiTransform={{ width: '100%', height: '100%', flexShrink: 0, pointerFilter: 'none' }}
         >
           <OutlinedText
-            key={`${props.id}_glyph_text`}
-            id={`${props.id}_glyph_text`}
-            value={props.glyph}
-            fontSize={HUD_TUTORIAL_GLYPH_FONT_SIZE}
-            color={shade(POPUP_COLOR_ACCENT)}
+            key={`${props.id}_label_text`}
+            id={`${props.id}_label_text`}
+            value={props.label}
+            fontSize={HUD_TUTORIAL_LABEL_FONT_SIZE}
+            color={shade(hovered ? POPUP_COLOR_ACCENT : POPUP_COLOR_TEXT)}
             outline={shade(PROBE_REWARD_OUTLINE_COLOR)}
-            outlinePixels={HUD_TUTORIAL_GLYPH_OUTLINE_PIXELS}
+            outlinePixels={HUD_TUTORIAL_LABEL_OUTLINE_PIXELS}
           />
         </UiEntity>
       ) : (
@@ -340,14 +342,14 @@ function RedeemSpotlight(props: { now: number }) {
 // MARK: HudButtonsLayer
 /**
  * Top-right round icon buttons in the popup palette, after the crew label (`CrewLabel`), all in one panel
- * (HUD_PANEL_*): the "?" replays the tutorial from its first page, the cow opens the redeem samples window, the gear
+ * (HUD_PANEL_*): Replay Tutorial (a text button) replays the tutorial from its first page, the cow opens the redeem samples window, the gear
  * opens settings. Under the cow, a small "+N" shows every payout this player gets
  * (`PayoutText`), so a player who is not probing still sees the crew earning for them. The icons are full-color images
  * (HUD_REDEEM_ICON, HUD_SETTINGS_ICON).
  * src/ui/behaviors.ts slides the row away while any popup is open.
  *
  * For the tutorial's last step, `setRedeemSpotlight(true)` lifts the row over the popup backdrop and spotlights the
- * cow button (`RedeemSpotlight`), drawing the crew label, the "?" and the gear as if still under the backdrop, where
+ * cow button (`RedeemSpotlight`), drawing the crew label, Replay Tutorial and the gear as if still under the backdrop, where
  * they cannot be clicked. `onRedeemClicked` listeners hear every click on the cow button, before the cow window opens.
  */
 class HudButtonsLayer extends Layer {
@@ -392,7 +394,8 @@ class HudButtonsLayer extends Layer {
           <HudIconButton
             key="hud_tutorial"
             id="btn_tutorial_replay"
-            glyph={HUD_TUTORIAL_GLYPH}
+            label={HUD_TUTORIAL_LABEL}
+            width={HUD_TUTORIAL_BUTTON_WIDTH}
             dim={spotlit}
             onClick={() => tutorialLayer.open()}
           />

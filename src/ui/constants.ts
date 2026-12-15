@@ -75,12 +75,14 @@ export const HUD_REDEEM_ICON = 'assets/images/ui/icon_cow.png'
 export const HUD_SETTINGS_ICON = 'assets/images/ui/icon_gear.png'
 
 /**
- * The Replay tutorial button, left of the cow: no cartoon icon for it yet, so a "?" in the theme font, alien lime with
- * a dark outline like the crew label. Font size and outline in virtual pixels.
+ * The Replay Tutorial button, left of the cow: a text label instead of an icon, on two lines so the button stays as
+ * tall as the others, in the theme font with a dark outline like the crew label. Width in percent of screen height,
+ * like the buttons; font size and outline in virtual pixels.
  */
-export const HUD_TUTORIAL_GLYPH = '?'
-export const HUD_TUTORIAL_GLYPH_FONT_SIZE = 84
-export const HUD_TUTORIAL_GLYPH_OUTLINE_PIXELS = 3
+export const HUD_TUTORIAL_LABEL = 'Replay\nTutorial'
+export const HUD_TUTORIAL_BUTTON_WIDTH = '20vh' as const
+export const HUD_TUTORIAL_LABEL_FONT_SIZE = 30
+export const HUD_TUTORIAL_LABEL_OUTLINE_PIXELS = 2
 
 /** Gap between the top-right buttons, in virtual pixels. */
 export const HUD_BUTTON_GAP = 12
