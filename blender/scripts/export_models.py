@@ -41,6 +41,8 @@ TARGETS = {
     # Cosmetics/alien_head.glb now comes from wearables5.blend's headModel (scripts/export_alien_head.py).
     "Cargo/lube_barrel.glb": {"objects": ["LubeBarrel"]},
     "Cargo/corn_cob.glb": {"objects": ["CornCob"], "to_origin": True},
+    # present.py: the holiday present, both the deck cargo and the planet prop that gives it. Origin at the bottom center.
+    "Cargo/present.glb": {"objects": ["Present"]},
     # Green kiosk with NEWSSTAND bands on all four sides; signs and magazine covers come from
     # textures/newsstand_atlas.png (newsstand_atlas.py). Laid out around x 110; the GLB origin is the kiosk floor center.
     "PlanetProps/newsstand.glb": {"collection": "Newsstand", "offset": (-110, 0, 0)},
