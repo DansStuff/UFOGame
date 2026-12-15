@@ -1,0 +1,82 @@
+"""
+The fake sky: a unit cube (-0.5..0.5 on every axis) with its faces turned inward, so it is seen
+from inside, in one flat sky-blue material with emission 1.0. setupSkybox (src/scene/skybox.ts)
+scales it to fill the scene's bounds and turns off its shadows and colliders.
+
+It is built from scratch and exported straight to assets/scene/Models/Skybox.glb, so no .blend
+holds it. Run headless:
+    "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b --factory-startup --python blender/scripts/skybox.py
+"""
+
+import os
+
+import bmesh
+import bpy
+
+NAME = "Skybox"
+# Sky blue, #87CEEB.
+COLOR_SRGB = (0x87 / 255, 0xCE / 255, 0xEB / 255)
+EMISSION_STRENGTH = 1.0
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "scene", "Models", "Skybox.glb")
+
+
+def _linear(c):
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def _material():
+    color = tuple(_linear(c) for c in COLOR_SRGB) + (1.0,)
+    m = bpy.data.materials.new(NAME)
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    bsdf.inputs["Base Color"].default_value = color
+    bsdf.inputs["Emission Color"].default_value = color
+    bsdf.inputs["Emission Strength"].default_value = EMISSION_STRENGTH
+    bsdf.inputs["Roughness"].default_value = 1.0
+    bsdf.inputs["Specular IOR Level"].default_value = 0.0
+    nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+    m.use_backface_culling = True
+    return m
+
+
+def build():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    me = bpy.data.meshes.new(NAME)
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    # create_cube faces outward; flip every face so the normals point at the center.
+    bmesh.ops.reverse_faces(bm, faces=bm.faces[:])
+    bm.normal_update()
+    bm.to_mesh(me)
+    bm.free()
+    for p in me.polygons:
+        p.use_smooth = False
+    me.materials.append(_material())
+    obj = bpy.data.objects.new(NAME, me)
+    bpy.context.scene.collection.objects.link(obj)
+    return obj
+
+
+def export(obj):
+    bpy.ops.object.select_all(action="DESELECT")
+    obj.select_set(True)
+    bpy.context.view_layer.objects.active = obj
+    path = os.path.normpath(OUT)
+    bpy.ops.export_scene.gltf(
+        filepath=path,
+        export_format="GLB",
+        use_selection=True,
+        export_apply=True,
+        export_yup=True,
+        export_normals=True,
+        export_texcoords=False,
+        export_materials="EXPORT",
+    )
+    print("Exported", path)
+
+
+if __name__ == "__main__":
+    export(build())

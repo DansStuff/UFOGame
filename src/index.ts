@@ -18,7 +18,7 @@ import { setupProbing } from './probing'
 import { setupSamples } from './samples'
 import { setupActivity } from './player/activity'
 import { setupSceneEntities } from './scene/entities'
-import { setupSkyboxTime } from './scene/skybox'
+import { setupSkybox, setupSkyboxTime } from './scene/skybox'
 import { setupSfx } from './sfx'
 import { setupShipMotion } from './ship/motion'
 import { setupProbes } from './ship/probes'
@@ -49,6 +49,7 @@ export function main() {
   }
 
   setupSkyboxTime()
+  setupSkybox()
   setupSceneEntities()
   setupSfx()
   setupMusic()
