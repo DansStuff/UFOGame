@@ -65,7 +65,7 @@ export type CowType = {
   /** A slot for a kind not designed yet: it never spawns, and its card stays "???". */
   placeholder?: boolean
   /**
-   * A seasonal kind (a holiday cow): besides the Cows tab, its card is on the cow window's Special tab, which counts
+   * A seasonal kind (a holiday cow): besides the Cows tab, its card is on the cow window's Seasonal tab, which counts
    * how many seasonal cows this player has abducted. It spawns like any other kind.
    */
   seasonal?: boolean
@@ -174,7 +174,7 @@ export const COW_TYPES: CowType[] = [
   },
   // For the holidays, the eighth cow's slot holds the Christmas cow (holiday branch only; main keeps the placeholder).
   // Blender collection Cow_Christmas (cow_variants.py): a Santa hat whose tip flops over. Spawns at the slot's weight.
-  // Seasonal: its card is on the cow window's Special tab as well as the Cows tab.
+  // Seasonal: its card is on the cow window's Seasonal tab as well as the Cows tab.
   {
     ...COW,
     ...portraits('christmas'),

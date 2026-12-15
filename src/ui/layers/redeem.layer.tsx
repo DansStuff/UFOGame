@@ -432,7 +432,7 @@ function DailyBonusCard() {
 
 // MARK: Cows tab
 
-/** The kinds on the Special tab, which are on the Cows tab too. The tab is left out while there are none. */
+/** The kinds on the Seasonal tab, which are on the Cows tab too. The tab is left out while there are none. */
 const SEASONAL_COWS = COW_TYPES.filter((cow) => cow.seasonal === true)
 
 /** `cows`, commonest first. */
@@ -447,7 +447,7 @@ function oneInText(cow: CowType): string {
 
 /**
  * One kind of cow: its portrait (golden once found golden, a silhouette until found), its name ("???" until
- * found) and how rare it is; on the Special tab also how many this player has abducted (`abducted`).
+ * found) and how rare it is; on the Seasonal tab also how many this player has abducted (`abducted`).
  */
 function CowCard(props: { key?: string; cow: CowType; found: boolean; golden: boolean; abducted?: number }) {
   const { cow, found, golden, abducted } = props
@@ -569,19 +569,19 @@ function StatCard(props: { key?: string; id: string; label: string; value: numbe
 
 // MARK: Tabs
 
-type RedeemTab = 'rewards' | 'cows' | 'special' | 'stats'
+type RedeemTab = 'rewards' | 'cows' | 'seasonal' | 'stats'
 
 const TABS_ID = 'redeem_tabs'
 
-/** Special (seasonal cows) only while COW_TYPES has a seasonal kind. */
+/** Seasonal (seasonal cows) only while COW_TYPES has a seasonal kind. */
 const TABS: Array<{ tab: RedeemTab; label: string }> = (
   [
     { tab: 'rewards', label: 'Rewards' },
     { tab: 'cows', label: 'Cows' },
-    { tab: 'special', label: 'Special' },
+    { tab: 'seasonal', label: 'Seasonal' },
     { tab: 'stats', label: 'Stats' }
   ] as Array<{ tab: RedeemTab; label: string }>
-).filter((entry) => entry.tab !== 'special' || SEASONAL_COWS.length > 0)
+).filter((entry) => entry.tab !== 'seasonal' || SEASONAL_COWS.length > 0)
 
 // MARK: RedeemLayer
 /**
@@ -592,7 +592,7 @@ const TABS: Array<{ tab: RedeemTab; label: string }> = (
  * player's progress along it (`samples/`), and the daily bonus card under it (`DailyBonusCard`: ready or claimed,
  * the streak, the countdown to 00:00 UTC); the cards are placeholders, and redeeming is not built yet. Cows: a
  * card per kind of cow (`COW_TYPES`, seasonal ones included) with its portrait, name and rarity, golden once this
- * player has found it golden, a silhouette until found (`getLocalPlayerCows`). Special, only while there is a
+ * player has found it golden, a silhouette until found (`getLocalPlayerCows`). Seasonal, only while there is a
  * seasonal kind (`seasonal`): how many seasonal cows this player has abducted in all, and the seasonal kinds' cards
  * again with how many of each. Stats: a card per lifetime count from this player's save
  * (`getLocalPlayerStats`): gifts eaten, corn eaten, tabloids read, cows probed and times crashed.
@@ -666,7 +666,7 @@ class RedeemLayer extends Layer {
 
   private tabBody(tab: RedeemTab) {
     if (tab === 'cows') return this.cowsBody()
-    if (tab === 'special') return this.specialBody()
+    if (tab === 'seasonal') return this.seasonalBody()
     if (tab === 'stats') return this.statsBody()
     return this.rewardsBody()
   }
@@ -727,27 +727,27 @@ class RedeemLayer extends Layer {
   }
 
   /** Seasonal cows: how many this player has abducted in all, then a card for each kind with its own count. */
-  private specialBody() {
+  private seasonalBody() {
     const cows = getLocalPlayerCows()
     const total = SEASONAL_COWS.reduce((sum, cow) => sum + (cows?.get(cow.id)?.count ?? 0), 0)
     return (
-      <Column key="special_body" width="100%" flexGrow={1} spacing={8} justifyContent="center" alignItems="center">
+      <Column key="seasonal_body" width="100%" flexGrow={1} spacing={8} justifyContent="center" alignItems="center">
         {cows === null ? (
           <CenteredText
-            key="special_loading"
+            key="seasonal_loading"
             value="Loading cows..."
             fontSize={REDEEM_SUMMARY_FONT_SIZE}
             fontColor={POPUP_COLOR_MUTED}
           />
         ) : (
           <Summary
-            id="special_total"
+            id="seasonal_total"
             count={`${total}`}
             label={total === 1 ? 'seasonal cow abducted' : 'seasonal cows abducted'}
             countColor={POPUP_COLOR_ACCENT}
           />
         )}
-        {this.cowGrid('special_cards', SEASONAL_COWS, cows, true)}
+        {this.cowGrid('seasonal_cards', SEASONAL_COWS, cows, true)}
       </Column>
     )
   }
