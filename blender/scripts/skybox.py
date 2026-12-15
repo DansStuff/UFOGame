@@ -1,7 +1,8 @@
 """
 The fake sky: a box the size of the scene, centered on its origin, with its faces turned inward so
 it is seen from inside, in one flat blue material with emission 1.0. Its four bottom edges are
-beveled (BEVEL_SEGMENTS segments, BEVEL_WIDTH_METERS), so the floor curves up into the walls.
+beveled (BEVEL_SEGMENTS segments, BEVEL_WIDTH_METERS), so the floor curves up into the walls, and
+it is shaded smooth.
 setupSkybox (src/scene/skybox.ts) places it at the scene's center at scale 1 (built at full size so
 the bevel stays round) and turns off its shadows and colliders.
 
@@ -67,8 +68,9 @@ def build():
     bm.normal_update()
     bm.to_mesh(me)
     bm.free()
+    # Shaded smooth: one normal per vertex, averaged over its faces.
     for p in me.polygons:
-        p.use_smooth = False
+        p.use_smooth = True
     me.materials.append(_material())
     obj = bpy.data.objects.new(NAME, me)
     bpy.context.scene.collection.objects.link(obj)
