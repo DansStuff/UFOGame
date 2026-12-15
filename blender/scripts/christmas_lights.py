@@ -39,7 +39,7 @@ TIE_INSET_DEGREES = 1.5
 # Meters a tie point sits in from the glass's inner face.
 TIE_STANDOFF = 0.06
 
-STRAND_HEIGHTS = (1.6, 4.0, 6.4)  # meters above the deck (ship-local Z 0)
+STRAND_HEIGHTS = (2.4, 5.2)  # meters above the deck (ship-local Z 0)
 SAG_PER_METER = 0.09  # sag in the middle per meter of strand
 WIRE_RADIUS = 0.022
 WIRE_SIDES = 4
