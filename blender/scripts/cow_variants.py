@@ -386,11 +386,13 @@ def _bandana(coll, tree):
     return _new_mesh_object(coll, "CowboyBandana", bm, "News_Red")
 
 
-def santa_hat(coll, name, base, scale=1.0, flop=SANTA_FLOP, tilt=None):
+def santa_hat(coll, name, base, scale=1.0, flop=SANTA_FLOP, tilt=None, widen=1.0):
     """A Santa hat: the cone as rings around a bent middle line, so the tip flops over `flop`, then the fur roll
-    and the pom-pom. Built at the cow's size (the SANTA_* constants) about its brim center, then scaled by `scale`,
-    turned by `tilt` (a 3x3 rotation, or None) and moved to `base`. Also the players' hat (santa_hat.py)."""
-    place = Matrix.Translation(base) @ (tilt.to_4x4() if tilt is not None else Matrix()) @ Matrix.Scale(scale, 4)
+    and the pom-pom. Built at the cow's size (the SANTA_* constants) about its brim center, widened across by `widen`
+    (height kept), scaled by `scale`, turned by `tilt` (a 3x3 rotation, or None) and moved to `base`. Also the
+    players' hat (santa_hat.py)."""
+    place = (Matrix.Translation(base) @ (tilt.to_4x4() if tilt is not None else Matrix()) @ Matrix.Scale(scale, 4)
+             @ Matrix.Diagonal((widen, widen, 1.0, 1.0)))
     rng = random.Random(SANTA_SEED)
     up = Vector((0, 0, 1))
     flop = flop.normalized()
