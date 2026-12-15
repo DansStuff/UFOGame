@@ -6,7 +6,7 @@
 import { isServer } from '@dcl/sdk/network'
 import { noteActivity } from '../player/activity'
 import { replaceAbductable } from '../abduction'
-import { forceCrash } from '../crash'
+import { forceCrash, voteSkipCrash } from '../crash'
 import { publishPlanetProps } from '../planetProps'
 import { probeClaimRejection, resetProbeClaims } from '../probing/claims'
 import { handleExtraPlayersRequest, handleForceGoldenRequest } from '../admin'
@@ -162,6 +162,9 @@ export function setupStateMachine(): void {
     },
     onTutorialSeen: (from) => {
       recordTutorialSeen(from)
+    },
+    onSkipCutscene: (from) => {
+      voteSkipCrash(from)
     },
     onDebugCrash: (from) => {
       const result = forceCrash()

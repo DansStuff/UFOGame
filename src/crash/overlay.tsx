@@ -3,11 +3,23 @@
  * Its own UI renderer over the whole device screen, in front of the HUD and the tabloids.
  * Timing is local: the number pops when the synced seconds change, and the black eases toward
  * the phase, so a late joiner lands in the right place without reading the server's clock.
+ * Through the crash it also shows the Skip button, which votes to end the cutscene early (`index.ts`).
  */
 import { engine } from '@dcl/sdk/ecs'
 import { Color4 } from '@dcl/sdk/math'
+import { isMobile } from '@dcl/sdk/platform'
 import ReactEcs, { ReactEcsRenderer, UiEntity } from '@dcl/sdk/react-ecs'
-import { playSfx } from '../sfx'
+import { requestSkipCutscene } from '../networking/client'
+import { playSfx, withClick } from '../sfx'
+import {
+  POPUP_COLOR_ACCENT,
+  POPUP_COLOR_CARD,
+  POPUP_COLOR_EDGE,
+  POPUP_COLOR_PANEL,
+  POPUP_COLOR_TEXT,
+  POPUP_RADIUS,
+  PROBE_REWARD_OUTLINE_COLOR
+} from '../ui/constants'
 import { OutlinedText } from '../ui/components/outlinedText'
 import {
   CRASH_COUNTDOWN_COLOR_A,
@@ -23,6 +35,12 @@ import {
   CRASH_FADE_OUT_SECONDS,
   CRASH_LANDMARKS,
   CRASH_RENDERER_Z_INDEX,
+  CRASH_SKIP_FONT_SIZE,
+  CRASH_SKIP_HEIGHT,
+  CRASH_SKIP_MARGIN,
+  CRASH_SKIP_OUTLINE_PIXELS,
+  CRASH_SKIP_RETRY_SECONDS,
+  CRASH_SKIP_WIDTH,
   CRASH_WARNING_FONT_SIZE,
   CUTSCENE_PROBED_COLOR,
   CUTSCENE_PROBED_FONT_SIZE,
@@ -48,6 +66,11 @@ let blackness = 0
  * after the cutscene ends, fading with the black as the view comes back.
  */
 let probedSeconds: number | null = null
+/** This crash: whether the player pressed Skip, and whether the vote has reached the server. */
+let skipPressed = false
+let skipSent = false
+let skipRetry = 0
+let skipHovered = false
 
 function CrashOverlayClockSystem(dt: number): void {
   clock += dt
@@ -60,6 +83,17 @@ function CrashOverlayClockSystem(dt: number): void {
   // Only straight out of the countdown, so a player joining mid-crash does not hear it start late.
   if (state.phase === 'crash' && lastPhase === 'countdown') playSfx('crash')
   lastPhase = state.phase
+
+  if (state.phase !== 'crash') {
+    skipPressed = false
+    skipSent = false
+  } else if (skipPressed && !skipSent) {
+    skipRetry -= dt
+    if (skipRetry <= 0) {
+      skipRetry = CRASH_SKIP_RETRY_SECONDS
+      skipSent = requestSkipCutscene()
+    }
+  }
 
   const scripted = cutsceneBlackness()
   if (scripted !== null) {
@@ -158,6 +192,59 @@ function Probed(props: { seconds: number; opacity: number }) {
   )
 }
 
+function pressSkip(): void {
+  if (skipPressed) return
+  skipPressed = true
+  skipRetry = 0
+}
+
+/** Bottom right, over the black: Skip, then the votes still needed when others are in the scene too. */
+function SkipButton(props: { votes: number; needed: number }) {
+  const waiting = skipPressed
+  const hovered = !waiting && skipHovered
+  const tally = props.needed > 1 ? ` ${Math.max(props.votes, waiting ? 1 : 0)}/${props.needed}` : ''
+  const label = waiting ? (props.needed > 1 ? `WAITING${tally}` : 'SKIPPING') : `SKIP${tally} >>`
+  const click = withClick(pressSkip)
+  return (
+    <UiEntity
+      uiTransform={{
+        positionType: 'absolute',
+        position: { right: CRASH_SKIP_MARGIN, bottom: CRASH_SKIP_MARGIN },
+        width: CRASH_SKIP_WIDTH,
+        height: CRASH_SKIP_HEIGHT,
+        borderRadius: POPUP_RADIUS,
+        borderWidth: 2,
+        borderColor: hovered ? POPUP_COLOR_ACCENT : POPUP_COLOR_EDGE,
+        pointerFilter: 'block'
+      }}
+      uiBackground={{ color: hovered ? POPUP_COLOR_CARD : POPUP_COLOR_PANEL }}
+      onMouseEnter={() => {
+        skipHovered = true
+      }}
+      onMouseLeave={() => {
+        skipHovered = false
+      }}
+      onMouseDown={() => {
+        if (isMobile() && !waiting) click()
+      }}
+      onMouseUp={() => {
+        if (!isMobile() && !waiting) click()
+      }}
+    >
+      <UiEntity uiTransform={{ width: '100%', height: '100%', pointerFilter: 'none' }}>
+        <OutlinedText
+          id="crashSkip"
+          value={label}
+          fontSize={CRASH_SKIP_FONT_SIZE}
+          color={hovered ? POPUP_COLOR_ACCENT : POPUP_COLOR_TEXT}
+          outline={PROBE_REWARD_OUTLINE_COLOR}
+          outlinePixels={CRASH_SKIP_OUTLINE_PIXELS}
+        />
+      </UiEntity>
+    </UiEntity>
+  )
+}
+
 function CrashOverlay() {
   const state = getCrashState()
   return (
@@ -187,6 +274,7 @@ function CrashOverlay() {
         />
       ) : null}
       {probedSeconds !== null && blackness > 0 ? <Probed seconds={probedSeconds} opacity={blackness} /> : null}
+      {state.phase === 'crash' && !state.skipped ? <SkipButton votes={state.skipVotes} needed={state.skipNeeded} /> : null}
     </UiEntity>
   )
 }
@@ -198,6 +286,10 @@ export function setupCrashOverlay(): void {
   lastPhase = 'none'
   blackness = 0
   probedSeconds = null
+  skipPressed = false
+  skipSent = false
+  skipRetry = 0
+  skipHovered = false
   engine.addSystem(CrashOverlayClockSystem)
   ReactEcsRenderer.addUiRenderer(engine.addEntity(), CrashOverlay, {
     screenInset: 'none',

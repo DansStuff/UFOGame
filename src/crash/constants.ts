@@ -43,6 +43,19 @@ export const CRASH_LANDMARKS: Partial<Record<PlanetPropKind, string>> = {
 /** Draws in front of the HUD and the tabloids. */
 export const CRASH_RENDERER_Z_INDEX = 1100
 
+/**
+ * The Skip button shown through the crash (`overlay.tsx`), in the bottom-right corner over the black. With more than
+ * one player in the scene it shows the votes so far; the cutscene ends once everyone has pressed it (`index.ts`).
+ * Virtual pixels.
+ */
+export const CRASH_SKIP_WIDTH = 220
+export const CRASH_SKIP_HEIGHT = 64
+export const CRASH_SKIP_MARGIN = 40
+export const CRASH_SKIP_FONT_SIZE = 28
+export const CRASH_SKIP_OUTLINE_PIXELS = 2
+/** Seconds between tries to send the vote while the room is not ready. */
+export const CRASH_SKIP_RETRY_SECONDS = 1
+
 /** Size of the countdown number, in pixels, at rest. Each new number pops bigger and shrinks back. */
 export const CRASH_COUNTDOWN_FONT_SIZE = 140
 /** The number starts this much bigger each second (0.4 = 40%) and shrinks to rest over `CRASH_COUNTDOWN_POP_SECONDS`. */
