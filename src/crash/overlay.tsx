@@ -3,7 +3,9 @@
  * Its own UI renderer over the whole device screen, in front of the HUD and the tabloids.
  * Timing is local: the number pops when the synced seconds change, and the black eases toward
  * the phase, so a late joiner lands in the right place without reading the server's clock.
- * Through the crash it also shows the Skip button, which votes to end the cutscene early (`index.ts`).
+ * While this client plays the crash cutscene it also shows the Skip button, which votes to end the cutscene early
+ * (`index.ts`). Through a crash this client did not see start (it joined late, or was loading when the countdown hit
+ * zero) it votes on its own and shows no button: it has only black to skip, and must not hold the crew up.
  */
 import { engine } from '@dcl/sdk/ecs'
 import { Color4 } from '@dcl/sdk/math'
@@ -51,6 +53,7 @@ import {
   CUTSCENE_PROBED_TEXT
 } from './constants'
 import { cutsceneBlackness, cutsceneProbedSeconds } from './cutscene'
+import { isCutscenePlaying } from './cutsceneState'
 import { getCrashState, isShipGrounded, type CrashPhase } from './state'
 import type { PlanetPropKind } from '../planetProps/constants'
 
@@ -71,6 +74,11 @@ let skipPressed = false
 let skipSent = false
 let skipRetry = 0
 let skipHovered = false
+/**
+ * This crash: whether this client saw the countdown hit zero, the same test that starts the cutscene. One that did not
+ * (it joined during the crash) has no cutscene to skip.
+ */
+let sawCrashStart = false
 
 function CrashOverlayClockSystem(dt: number): void {
   clock += dt
@@ -81,13 +89,21 @@ function CrashOverlayClockSystem(dt: number): void {
   }
   lastSecondsLeft = state.phase === 'countdown' ? state.secondsLeft : -1
   // Only straight out of the countdown, so a player joining mid-crash does not hear it start late.
-  if (state.phase === 'crash' && lastPhase === 'countdown') playSfx('crash')
+  if (state.phase === 'crash' && lastPhase === 'countdown') {
+    playSfx('crash')
+    sawCrashStart = true
+  }
   lastPhase = state.phase
 
   if (state.phase !== 'crash') {
     skipPressed = false
     skipSent = false
-  } else if (skipPressed && !skipSent) {
+    sawCrashStart = false
+  } else if (!sawCrashStart && !skipPressed) {
+    // Nothing to watch here: vote to skip, quietly, so the crew is not kept waiting on this client.
+    pressSkip()
+  }
+  if (state.phase === 'crash' && skipPressed && !skipSent) {
     skipRetry -= dt
     if (skipRetry <= 0) {
       skipRetry = CRASH_SKIP_RETRY_SECONDS
@@ -274,7 +290,7 @@ function CrashOverlay() {
         />
       ) : null}
       {probedSeconds !== null && blackness > 0 ? <Probed seconds={probedSeconds} opacity={blackness} /> : null}
-      {state.phase === 'crash' && !state.skipped ? <SkipButton votes={state.skipVotes} needed={state.skipNeeded} /> : null}
+      {state.phase === 'crash' && !state.skipped && isCutscenePlaying() ? <SkipButton votes={state.skipVotes} needed={state.skipNeeded} /> : null}
     </UiEntity>
   )
 }
@@ -290,6 +306,7 @@ export function setupCrashOverlay(): void {
   skipSent = false
   skipRetry = 0
   skipHovered = false
+  sawCrashStart = false
   engine.addSystem(CrashOverlayClockSystem)
   ReactEcsRenderer.addUiRenderer(engine.addEntity(), CrashOverlay, {
     screenInset: 'none',
