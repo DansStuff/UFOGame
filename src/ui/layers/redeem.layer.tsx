@@ -432,9 +432,7 @@ function DailyBonusCard() {
 
 // MARK: Cows tab
 
-/** The kinds on the Cows tab: every kind but the seasonal ones. */
-const REGULAR_COWS = COW_TYPES.filter((cow) => cow.seasonal !== true)
-/** The kinds on the Special tab. The tab is left out while there are none. */
+/** The kinds on the Special tab, which are on the Cows tab too. The tab is left out while there are none. */
 const SEASONAL_COWS = COW_TYPES.filter((cow) => cow.seasonal === true)
 
 /** `cows`, commonest first. */
@@ -593,10 +591,10 @@ const TABS: Array<{ tab: RedeemTab; label: string }> = (
  * Rewards, laid out like a battle pass: a reward card per tier above a track, with the alien head marking this
  * player's progress along it (`samples/`), and the daily bonus card under it (`DailyBonusCard`: ready or claimed,
  * the streak, the countdown to 00:00 UTC); the cards are placeholders, and redeeming is not built yet. Cows: a
- * card per kind of cow (`COW_TYPES`, less the seasonal ones) with its portrait, name and rarity, golden once this
+ * card per kind of cow (`COW_TYPES`, seasonal ones included) with its portrait, name and rarity, golden once this
  * player has found it golden, a silhouette until found (`getLocalPlayerCows`). Special, only while there is a
- * seasonal kind (`seasonal`): how many seasonal cows this player has abducted in all, and the same cards for the
- * seasonal kinds with how many of each. Stats: a card per lifetime count from this player's save
+ * seasonal kind (`seasonal`): how many seasonal cows this player has abducted in all, and the seasonal kinds' cards
+ * again with how many of each. Stats: a card per lifetime count from this player's save
  * (`getLocalPlayerStats`): corn eaten, tabloids read, cows probed and times crashed.
  */
 class RedeemLayer extends Layer {
@@ -755,7 +753,7 @@ class RedeemLayer extends Layer {
 
   private cowsBody() {
     const cows = getLocalPlayerCows()
-    const kinds = REGULAR_COWS.filter((cow) => (cows?.get(cow.id)?.count ?? 0) > 0 && cow.placeholder !== true)
+    const kinds = COW_TYPES.filter((cow) => (cows?.get(cow.id)?.count ?? 0) > 0 && cow.placeholder !== true)
     const golden = kinds.filter((cow) => (cows?.get(cow.id)?.golden ?? 0) > 0).length
     return (
       <Column key="cows_body" width="100%" flexGrow={1} spacing={8} justifyContent="center" alignItems="center">
@@ -769,12 +767,12 @@ class RedeemLayer extends Layer {
         ) : (
           <Summary
             id="cows_total"
-            count={`${kinds.length} / ${REGULAR_COWS.length}`}
+            count={`${kinds.length} / ${COW_TYPES.length}`}
             label={golden > 0 ? `cows found, ${golden} golden` : 'cows found'}
             countColor={POPUP_COLOR_ACCENT}
           />
         )}
-        {this.cowGrid('cows_cards', REGULAR_COWS, cows, false)}
+        {this.cowGrid('cows_cards', COW_TYPES, cows, false)}
       </Column>
     )
   }
