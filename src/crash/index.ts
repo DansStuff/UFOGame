@@ -11,10 +11,13 @@
  * Clients draw it (`overlay.tsx`) and play the crash cutscene (`cutscene.ts`) while the server holds the
  * ship for `CRASH_CUTSCENE_SECONDS`, the cutscene's length.
  *
- * Skipping: during `crash` every client shows a Skip button (`overlay.tsx`), which sends `requestSkipCutscene`
- * (`voteSkipCrash`). The server counts the votes of the players in the scene (`skipVotes` of `skipNeeded`), and
- * once everyone has voted it ends the crash at once, exactly as when the time runs out, with `skipped` set: every
- * client then cuts its cutscene short and puts its player back on the deck.
+ * Skipping: a client playing the cutscene shows a Skip button (`overlay.tsx`), which sends `requestSkipCutscene`
+ * (`voteSkipCrash`). The crew who must agree are the players in the scene when the countdown hit zero, less any who
+ * have left since (`skipVotes` of `skipNeeded`); once they all have voted the server ends the crash at once, exactly
+ * as when the time runs out, with `skipped` set, and every client cuts its cutscene short and puts its player back
+ * on the deck. A late joiner is not waited for: it sees only black, has no cutscene to skip, and its vote is not
+ * needed. A client that is in the crew but not playing the cutscene (still loading when the countdown hit zero)
+ * votes on its own, so it never holds the others up.
  */
 import { engine, PlayerIdentityData } from '@dcl/sdk/ecs'
 import { Vector3 } from '@dcl/sdk/math'
@@ -51,6 +54,8 @@ let phaseEndsAt = 0
 let forcedCountdown = false
 /** Server-only. Lower-cased addresses that voted to skip this crash's cutscene. */
 const skipVoters = new Set<string>()
+/** Server-only. Lower-cased addresses of the players in the scene when the countdown hit zero: who must vote to skip. */
+const crashCrew = new Set<string>()
 
 /** Server-only. Lower-cased addresses of the players in the scene now. */
 function playersInScene(): Set<string> {
@@ -59,13 +64,21 @@ function playersInScene(): Set<string> {
   return players
 }
 
-/** Server-only. Counts the skip votes of the players in the scene; true once every one of them has voted. */
+/**
+ * Server-only. Counts the skip votes of the crash's crew still in the scene; true once every one of them has voted.
+ * Players who joined after the countdown hit zero are left out, so nobody waits on someone still loading in.
+ */
 function everyoneSkipped(): boolean {
   const players = playersInScene()
+  let needed = 0
   let votes = 0
-  for (const address of players) if (skipVoters.has(address)) votes++
-  writeCrashState({ skipVotes: votes, skipNeeded: players.size })
-  return players.size > 0 && votes >= players.size
+  for (const address of crashCrew) {
+    if (!players.has(address)) continue
+    needed++
+    if (skipVoters.has(address)) votes++
+  }
+  writeCrashState({ skipVotes: votes, skipNeeded: needed })
+  return needed > 0 && votes >= needed
 }
 
 /** Server-only. A player votes to skip the crash cutscene. Ignored outside the crash. */
@@ -113,6 +126,8 @@ function CrashServerSystem(): void {
       return
     }
     forcedCountdown = false
+    crashCrew.clear()
+    for (const address of playersInScene()) crashCrew.add(address)
     phaseEndsAt = now + (CRASH_FADE_OUT_SECONDS + CRASH_CUTSCENE_SECONDS) * 1000
     writeCrashState({ phase: 'crash', secondsLeft: 0 })
     recordCrash()
@@ -183,6 +198,7 @@ export function setupCrash(): void {
   phaseEndsAt = 0
   forcedCountdown = false
   skipVoters.clear()
+  crashCrew.clear()
 
   if (!isServer()) {
     setupCrashOverlay()
