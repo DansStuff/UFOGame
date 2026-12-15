@@ -32,7 +32,12 @@
 		},
 		{
 			"mesh":2,
-			"name":"floor_collider"
+			"name":"floor_collider",
+			"translation":[
+				0,
+				-0.049871206283569336,
+				0
+			]
 		},
 		{
 			"mesh":3,
@@ -191,7 +196,7 @@
 			]
 		},
 		{
-			"name":"Cube",
+			"name":"Cube.003",
 			"primitives":[
 				{
 					"attributes":{
@@ -227,7 +232,7 @@
 			]
 		},
 		{
-			"name":"Sphere.002",
+			"name":"Sphere.010",
 			"primitives":[
 				{
 					"attributes":{
