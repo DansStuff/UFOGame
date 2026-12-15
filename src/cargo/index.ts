@@ -43,7 +43,7 @@ import {
   writeCargoItems,
   type CargoItem
 } from './state'
-import { recordCornEaten } from '../samples'
+import { recordCornEaten, recordGiftEaten } from '../samples'
 
 export { getCargoItems, type CargoItem } from './state'
 
@@ -132,6 +132,7 @@ function CargoPickupServerSystem(): void {
     if (eater === undefined) continue
     eaten.add(item.id)
     if (item.kind === 'cornCob') recordCornEaten(eater.address)
+    else if (item.kind === 'present') recordGiftEaten(eater.address)
     console.log(`[SERVER] Cargo ${item.id} (${item.kind}) eaten by ${eater.address}`)
   }
   if (eaten.size === 0) return

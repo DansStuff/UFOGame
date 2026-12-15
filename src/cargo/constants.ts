@@ -6,7 +6,7 @@ import { Color4 } from '@dcl/sdk/math'
 import type { SfxName } from '../sfx/constants'
 import { SHIP_TILT_EDGE_RADIUS, SHIP_TILT_SAFE_RADIUS } from '../ship/constants'
 
-export type CargoKind = 'cornCob'
+export type CargoKind = 'cornCob' | 'present'
 
 export type CargoModel = {
   src: string
@@ -65,6 +65,30 @@ export const CARGO_MODELS: Record<CargoKind, CargoModel> = {
     removeSfx: 'cornCrunch',
     // Kernel yellow.
     eatBurstColor: Color4.create(1, 0.82, 0.1, 1)
+  },
+  present: {
+    // A green box wrapped in a red ribbon with a bow, 0.77 m across and 0.95 m tall to the top of the bow in the file,
+    // origin at the bottom center. Source: blender/mcp_models.blend, Present collection (blender/scripts/present.py).
+    src: 'assets/scene/Models/Cargo/present.glb',
+    // About 2.3 m across and 2.9 m tall on the deck.
+    scale: 3,
+    centerY: 0.48,
+    // Flat-bottomed, so it sits on the deck.
+    restY: 0,
+    // As heavy as a corn cob.
+    weight: 4,
+    // Square, so the pickup is nearly round: half the box (1.15 m) plus room for the avatar to bump into it.
+    pickupHalfLength: 0.15,
+    pickupRadius: 1.6,
+    // The bow's top sits about 2.9 m above the deck.
+    arrowY: 3.2,
+    arrowScale: 1.75,
+    abductSfx: 'cornPop',
+    landSfx: 'cargoThud',
+    // Wrapping paper.
+    removeSfx: 'tabloidRustle',
+    // Wrapping-paper green.
+    eatBurstColor: Color4.create(0.15, 0.6, 0.25, 1)
   }
 }
 

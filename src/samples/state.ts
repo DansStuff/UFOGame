@@ -18,8 +18,9 @@ export const PlayerSamplesState = engine.defineComponent('samples:PlayerState', 
       samples: Schemas.Int,
       /** This player's own successful probes. */
       probes: Schemas.Int,
-      /** Corn cobs this player ate, tabloids read and crashes lived through (the Stats tab). */
+      /** Corn cobs and presents this player ate, tabloids read and crashes lived through (the Stats tab). */
       cornEaten: Schemas.Int,
+      giftsEaten: Schemas.Int,
       tabloidsRead: Schemas.Int,
       crashes: Schemas.Int,
       /** Kinds of cow found, by COW_TYPES id; `golden` once found golden. */
@@ -41,6 +42,7 @@ export type PlayerSamplesEntry = {
   samples: number
   probes: number
   cornEaten: number
+  giftsEaten: number
   tabloidsRead: number
   crashes: number
   cows: Array<{ id: string; golden: boolean }>
@@ -60,7 +62,13 @@ export function resetPlayerSamplesState(): void {
   stateEntity = null
 }
 
-export type PlayerCounts = { probes: number; cornEaten: number; tabloidsRead: number; crashes: number }
+export type PlayerCounts = {
+  probes: number
+  cornEaten: number
+  giftsEaten: number
+  tabloidsRead: number
+  crashes: number
+}
 
 /** This player's lifetime counts (the Stats tab), or null until the server has loaded them and the state has synced. */
 export function getPlayerCounts(address: string): PlayerCounts | null {
@@ -69,7 +77,13 @@ export function getPlayerCounts(address: string): PlayerCounts | null {
   const key = address.toLowerCase()
   const entry = PlayerSamplesState.get(stateEntity).players.find((player) => player.address === key)
   if (entry === undefined) return null
-  return { probes: entry.probes, cornEaten: entry.cornEaten, tabloidsRead: entry.tabloidsRead, crashes: entry.crashes }
+  return {
+    probes: entry.probes,
+    cornEaten: entry.cornEaten,
+    giftsEaten: entry.giftsEaten,
+    tabloidsRead: entry.tabloidsRead,
+    crashes: entry.crashes
+  }
 }
 
 /** This player's total, or null until the server has loaded it and the state has synced. */

@@ -3,10 +3,11 @@
  * Sizes are meters in planet space: X and Z lie along the surface, Y points out.
  */
 import { Color4 } from '@dcl/sdk/math'
+import type { CargoKind } from '../cargo/constants'
 import { TABLOID_BATCH_SECONDS } from '../tabloids/constants'
 
 export type PlanetPropKind =
-  'cornField' | 'newsstand' | 'roswellSign' | 'area51Sign' | 'kecksburgSign' | 'shagHarbourSign'
+  'cornField' | 'present' | 'newsstand' | 'roswellSign' | 'area51Sign' | 'kecksburgSign' | 'shagHarbourSign'
 
 /**
  * A prop the server places once at a set spot instead of scattering.
@@ -31,10 +32,14 @@ export type PlanetPropConfig = {
   zoneRadiusDegrees: number
   /** Seconds a prop stays unavailable after the ship uses it. */
   cooldownSeconds: number
+  /** Flying over it takes it and abducts one of this cargo onto the deck (`cargo/`). */
+  cargo?: CargoKind
   /** GLB with its origin at the base. Kinds without one show a placeholder cube. */
   model?: string
   /** GLB shown instead of `model` while the prop is cooling down. Same origin and scale. Without one, `model` stays as is. */
   depletedModel?: string
+  /** Hide the model while the prop is cooling down, instead of showing `depletedModel`. */
+  hideWhenDepleted?: boolean
   /** Uniform scale applied to `model` and `depletedModel`. */
   modelScale?: number
   /** Placeholder cube size. */
@@ -49,6 +54,9 @@ export const NEWSSTAND_MODEL_SCALE = 2
 
 /** Corn field size multiplier. At 2.5 it is about 7 m wide and 7.4 m tall. */
 export const CORN_FIELD_MODEL_SCALE = 2.5
+
+/** Planet present size multiplier. At 4 it is about 3.1 m across and 3.8 m tall, a bit bigger than on the deck (3). */
+export const PRESENT_MODEL_SCALE = 4
 
 /**
  * Landmark sign size multiplier. At 1.5 each sign's panel sits at the ship's deck height (about 15.4 m), so it is seen
@@ -84,10 +92,12 @@ export const LANDMARK_DANGER_RING_LIFT_METERS = 0.3
 
 export const PLANET_PROPS: Record<PlanetPropKind, PlanetPropConfig> = {
   cornField: {
-    count: 19,
+    // Replaced by presents for the holidays.
+    count: 0,
     zoneRadiusDegrees: 5,
     // A field grows a new cob this long after giving one up.
     cooldownSeconds: 5,
+    cargo: 'cornCob',
     // Seven plants, about 2.7 m wide and 2.95 m tall in the file. The picked variant is the same plants without cobs.
     // Source: blender/mcp_models.blend, CornField collection (blender/scripts/corn_field.py).
     model: 'assets/scene/Models/PlanetProps/cornField.glb',
@@ -96,6 +106,21 @@ export const PLANET_PROPS: Record<PlanetPropKind, PlanetPropConfig> = {
     size: { x: 8, y: 1, z: 8 },
     color: Color4.create(0.95, 0.82, 0.15, 1),
     depletedColor: Color4.create(0.45, 0.33, 0.18, 1)
+  },
+  present: {
+    // Where the corn fields were, for the holidays.
+    count: 19,
+    zoneRadiusDegrees: 5,
+    // A new present appears this long after the last one was taken.
+    cooldownSeconds: 5,
+    cargo: 'present',
+    // The same present as the deck cargo, gone while it cools down. Source: blender/scripts/present.py.
+    model: 'assets/scene/Models/Cargo/present.glb',
+    hideWhenDepleted: true,
+    modelScale: PRESENT_MODEL_SCALE,
+    size: { x: 3, y: 3, z: 3 },
+    color: Color4.create(0.15, 0.6, 0.25, 1),
+    depletedColor: Color4.create(0.3, 0.3, 0.3, 1)
   },
   newsstand: {
     count: 15,

@@ -41,7 +41,7 @@ export type CargoItem = {
 let stateEntity: Entity | null = null
 
 function isKind(value: string): value is CargoKind {
-  return value === 'cornCob'
+  return value === 'cornCob' || value === 'present'
 }
 
 /** Server-only. Creates the synced entity. */

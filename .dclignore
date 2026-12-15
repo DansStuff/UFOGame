@@ -40,3 +40,7 @@ assets/images/ui-component-kit/colorPicker-*.png
 # Remove these lines when Planet.gltf goes back into main.composite.
 assets/scene/Models/Planet.gltf
 assets/scene/Models/Planet.bin
+# Corn, replaced by presents for the holidays (cornField count 0 in src/planetProps/constants.ts).
+assets/scene/Models/PlanetProps/cornField.glb
+assets/scene/Models/PlanetProps/cornField_picked.glb
+assets/scene/Models/Cargo/corn_cob.glb

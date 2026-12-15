@@ -12,7 +12,7 @@
  * is held and added when it arrives. Loaded stats of players in the scene are synced in
  * `PlayerSamplesState` (`state.ts`).
  * The save also keeps whether the player has finished the tutorial (`recordTutorialSeen`), so it shows only once, and
- * the Stats tab's counts: corn cobs this player ate (`recordCornEaten`), and newsstands flown over
+ * the Stats tab's counts: corn cobs and presents this player ate (`recordCornEaten`, `recordGiftEaten`), and newsstands flown over
  * (`recordTabloidsRead`) and crashes (`recordCrash`) while they were in the scene.
  * Client: `getLocalPlayerSamples` reads this player's entry for the HUD.
  */
@@ -60,6 +60,8 @@ type PlayerStats = {
   probes: number
   /** Corn cobs this player ate off the deck. */
   cornEaten: number
+  /** Presents this player ate off the deck. */
+  giftsEaten: number
   /** Newsstands the ship flew over while this player was in the scene (each one shows the tabloids). */
   tabloidsRead: number
   /** Crashes while this player was in the scene ("Times crashed" on the Stats tab). */
@@ -74,7 +76,7 @@ type PlayerStats = {
 }
 
 /** The stats that only ever count up; `addStats` adds them, and a save loading adds what was earned meanwhile. */
-const COUNTERS = ['samples', 'probes', 'cornEaten', 'tabloidsRead', 'crashes'] as const
+const COUNTERS = ['samples', 'probes', 'cornEaten', 'giftsEaten', 'tabloidsRead', 'crashes'] as const
 
 function noCows(): FoundCows {
   return Object.create(null) as FoundCows
@@ -85,6 +87,7 @@ function emptyStats(): PlayerStats {
     samples: 0,
     probes: 0,
     cornEaten: 0,
+    giftsEaten: 0,
     tabloidsRead: 0,
     crashes: 0,
     cows: noCows(),
@@ -135,6 +138,7 @@ type StoredSave = {
   samples: number
   probes: number
   cornEaten: number
+  giftsEaten: number
   tabloidsRead: number
   crashes: number
   cows: Record<string, { golden: boolean }>
@@ -147,6 +151,7 @@ function toStoredSave(entry: PlayerStats): StoredSave {
     samples: entry.samples,
     probes: entry.probes,
     cornEaten: entry.cornEaten,
+    giftsEaten: entry.giftsEaten,
     tabloidsRead: entry.tabloidsRead,
     crashes: entry.crashes,
     cows: cowsForStorage(entry.cows),
@@ -166,6 +171,7 @@ function fromStoredSave(value: unknown): PlayerStats {
     samples: parseStoredCount(stored.samples),
     probes: parseStoredCount(stored.probes),
     cornEaten: parseStoredCount(stored.cornEaten),
+    giftsEaten: parseStoredCount(stored.giftsEaten),
     tabloidsRead: parseStoredCount(stored.tabloidsRead),
     crashes: parseStoredCount(stored.crashes),
     cows: parseStoredCows(stored.cows),
@@ -200,6 +206,7 @@ function publish(): void {
       samples: entry.samples,
       probes: entry.probes,
       cornEaten: entry.cornEaten,
+      giftsEaten: entry.giftsEaten,
       tabloidsRead: entry.tabloidsRead,
       crashes: entry.crashes,
       cows: Object.keys(entry.cows).map((id) => ({ id, golden: entry.cows[id] === true })),
@@ -342,6 +349,14 @@ export function recordCornEaten(playerAddress: string): void {
   const address = playerAddress.toLowerCase()
   if (!ADDRESS.test(address)) return
   addStats(address, { ...emptyStats(), cornEaten: 1 })
+  publish()
+}
+
+/** Server-only. This player ate a present off the deck. */
+export function recordGiftEaten(playerAddress: string): void {
+  const address = playerAddress.toLowerCase()
+  if (!ADDRESS.test(address)) return
+  addStats(address, { ...emptyStats(), giftsEaten: 1 })
   publish()
 }
 

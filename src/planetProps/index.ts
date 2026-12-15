@@ -1,9 +1,9 @@
 /**
- * Corn fields and newsstands scattered on the planet surface.
+ * Corn fields, presents and newsstands scattered on the planet surface.
  *
  * Server: scatters every prop once on load and registers each as a surface zone.
- * Flying over a corn field abducts a cob onto the deck (see `cargo/`); flying over a
- * newsstand tells every client to throw tabloids at the screen (`tabloids/`). Either way
+ * Flying over a kind with `cargo` (a corn field, a present) abducts that cargo onto the deck (see `cargo/`); flying
+ * over a newsstand tells every client to throw tabloids at the screen (`tabloids/`). Either way
  * the prop is then unavailable in the synced `PlanetPropState` for its kind's
  * `cooldownSeconds`, after which it can be used again.
  * Each client asks for the layout when it loads (`requestInitialState`) and gets it
@@ -11,7 +11,7 @@
  * Client: parents each prop to the planet, so it spins with the surface (a model when the
  * kind has one, otherwise a placeholder cube),
  * and polls the synced state to switch each prop between its available and depleted look:
- * the depleted model when the kind has one, a cube recolor for placeholders.
+ * hidden for `hideWhenDepleted`, the depleted model when the kind has one, a cube recolor for placeholders.
  */
 import { engine, Entity, GltfContainer, GltfNodeModifiers, Material, MeshRenderer, Transform } from '@dcl/sdk/ecs'
 import { Quaternion, Vector3 } from '@dcl/sdk/math'
@@ -137,11 +137,15 @@ function setupServer(): void {
       radiusDegrees: PLANET_PROPS[prop.kind].zoneRadiusDegrees
     })
   }
-  onSurfaceZoneEnter('cornField', (zone) => {
-    if (!takeProp(zone.id, 'cornField')) return
-    const cob = addCargo('cornCob')
-    console.log(`[SERVER] Corn field ${zone.id} gave up cob ${cob.id}`)
-  })
+  for (const kind of KINDS) {
+    const cargo = PLANET_PROPS[kind].cargo
+    if (cargo === undefined) continue
+    onSurfaceZoneEnter(kind, (zone) => {
+      if (!takeProp(zone.id, kind)) return
+      const item = addCargo(cargo)
+      console.log(`[SERVER] ${kind} ${zone.id} gave up ${cargo} ${item.id}`)
+    })
+  }
   onSurfaceZoneEnter('newsstand', (zone) => {
     if (!takeProp(zone.id, 'newsstand')) return
     console.log(`[SERVER] Ship flew over newsstand ${zone.id}`)
@@ -200,11 +204,15 @@ function removeSpawned(): void {
 
 /**
  * Switches a prop between its available and depleted look.
- * Kinds with a `depletedModel` show it instead of `model`; placeholders recolor the cube.
- * A model without a depleted variant keeps its look.
+ * `hideWhenDepleted` kinds disappear; kinds with a `depletedModel` show it instead of `model`; placeholders recolor
+ * the cube. A model without a depleted variant keeps its look.
  */
 function applyAvailability(shown: ShownProp, available: boolean): void {
   const config = PLANET_PROPS[shown.prop.kind]
+  if (config.model && config.hideWhenDepleted) {
+    setVisible(shown.entity, available)
+    return
+  }
   if (shown.models !== null) {
     setVisible(shown.models.available, available)
     setVisible(shown.models.depleted, !available)
