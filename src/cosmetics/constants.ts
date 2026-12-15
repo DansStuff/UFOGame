@@ -53,8 +53,14 @@ export const ALIEN_HEAD_ANCHOR = AvatarAnchorPointType.AAPT_HEAD
  */
 export const ALIEN_HEAD_OFFSET = Vector3.create(0, 0, 0)
 
-/** Uniform model scale. The model is wearable size, about 0.33 m wide and 0.44 m tall from neck ring to crown. */
-export const ALIEN_HEAD_SCALE = 1
+/**
+ * Uniform model scale, about the head joint. The model is wearable size (about 0.33 m wide, 0.44 m tall from neck ring
+ * to crown), but a scene cannot hide a player's own head, so until the head ships as a wearable that hides it, this
+ * grows the model to cover the default head: measured on the DCL rig (body shape B, base head and its eye, eyebrow
+ * and mouth overlays), 1.4 just covers it and 1.5 leaves about 2 cm to spare. Hair still shows through. Set back to 1
+ * once the head is worn as a wearable.
+ */
+export const ALIEN_HEAD_SCALE = 1.5
 
 /** The model already faces the avatar's forward, +Z. */
 export const ALIEN_HEAD_ROTATION = Quaternion.Identity()
