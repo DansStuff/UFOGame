@@ -1,23 +1,35 @@
 """
-Shared palette material for the flat-colored low-poly models in mcp_models.blend.
+Palette materials for the flat-colored low-poly models in mcp_models.blend.
 
 Every object gets one material whose colors come from a texture instead of per-color
 materials: a textured material makes Decentraland pick its lit PBR shader (plain-color
 materials were falling back to an unlit look), and it keeps one material per model.
-Flat-colored models share Palette; a model whose surface needs real detail gets its
+Flat-colored models use a palette; a model whose surface needs real detail gets its
 own texture map instead (the corn models: corn_field.py).
+
+There are two palettes, each its own material and textures:
+  Palette         (SWATCHES): ship cargo, cows, landmark signs, newsstand, bunker.
+  Palette_Planet  (PLANET_SWATCHES): the planet terrain and the decorations its
+                  Planet_Terrain geometry nodes scatter (Planet_Decorations collection).
+Swatch names are unique across palettes, so a swatch name says which palette, and so
+which material, a face uses; one object takes all its swatches from one palette.
 
 Texture layout (256 x 256, Closest sampling, saved to blender/textures/): 8 x 8 swatches
 of 32 px. A face is colored by collapsing its UVs to the center of a swatch (swatch_uv).
-Cell order is SWATCHES order: append new colors at the end so existing UVs stay valid.
+Cell order is list order: never reorder or delete an entry, or existing UVs point at the
+wrong color. None marks a free cell (painted black): reuse one or append at the end.
 
-Three textures share that layout: base color (sRGB), emission (sRGB, at EMISSION_STRENGTH)
-and metal/roughness (Non-Color: G roughness, B metallic, the glTF channel order).
-Palette_Transparent is the same material at 35% alpha (the Roswell sign beam).
+Three textures share that layout per palette: base color (sRGB), emission (sRGB, at
+EMISSION_STRENGTH) and metal/roughness (Non-Color: G roughness, B metallic, the glTF
+channel order). Palette_Transparent is Palette at 35% alpha (the Roswell sign beam).
+
+The planet terrain is not UV-mapped by apply_palette: Planet_Terrain's "Palette UV Green",
+"Palette UV Tan" and "Palette UV Bevel" nodes store swatch_uv("Planet_Green"),
+("Planet_Tan") and ("Planet_GreenDark"), so update them if those cells ever move.
 
 Usage inside Blender (scripts are loaded relative to the open .blend in blender/):
     import sys; sys.path.insert(0, bpy.path.abspath("//scripts")); import palette
-    palette.build()                                # images + materials
+    palette.build()                                # images + materials, every palette
     palette.apply_palette(obj)                     # by the object's current material names
     palette.apply_palette(obj, ["Lube_Drum", ...]) # swatch per face material_index
 """
@@ -62,14 +74,15 @@ SWATCHES = [
     ("Lube_Stripe", (1, 0.75, 0.05), (0, 0, 0), 0, 0.6),
     ("Lube_Cap", (0.75, 0.75, 0.78), (0, 0, 0), 1, 0.3),
     ("Lube_Text", (0.85, 0.08, 0.45), (0, 0, 0), 0, 0.5),
-    ("Planet_Tan", (0.4792, 0.3232, 0.1921), (0, 0, 0), 0, 1),
-    ("Planet_Green", (0.0578, 0.214, 0.0772), (0, 0, 0), 0, 1),
-    ("Planet_GreenDark", (0.0427, 0.1031, 0.029), (0, 0, 0), 0, 1),
-    ("Planet_PineNeedles", (0.07, 0.24, 0.1), (0, 0, 0), 0, 1),
-    ("Planet_Bark", (0.28, 0.17, 0.09), (0, 0, 0), 0, 1),
-    ("Planet_Cactus", (0.24, 0.48, 0.2), (0, 0, 0), 0, 1),
-    ("Planet_CactusFlower", (0.9, 0.35, 0.45), (0, 0, 0), 0, 1),
-    ("Planet_Rock", (0.42, 0.2754, 0.1633), (0, 0, 0), 0, 1),
+    # Landmark-sign colors that came from the planet's (Kecksburg crater and pines, Shag Harbour dock posts).
+    ("Sign_Dirt", (0.4792, 0.3232, 0.1921), (0, 0, 0), 0, 1),
+    None,  # free
+    None,  # free
+    ("Sign_PineNeedles", (0.07, 0.24, 0.1), (0, 0, 0), 0, 1),
+    ("Sign_Bark", (0.28, 0.17, 0.09), (0, 0, 0), 0, 1),
+    None,  # free
+    None,  # free
+    None,  # free
     ("News_Dark", (0.03, 0.03, 0.035), (0, 0, 0), 0, 0.7),
     ("News_Green", (0.05, 0.28, 0.12), (0, 0, 0), 0.3, 0.5),
     ("News_Counter", (0.35, 0.2, 0.09), (0, 0, 0), 0, 0.7),
@@ -99,21 +112,49 @@ SWATCHES = [
     ("Cow_White", (0.64, 0.64, 0.64), (0, 0, 0), 0, 0.7),
     ("Cow_Pink", (0.64, 0.141, 0.173), (0, 0, 0), 0, 0.6),
     # Crash cutscene (crash_cutscene.py): the scientist cow's surgical mask, and the bunker's surgical lamps.
-    # These fill the palette (64 cells); the next color needs a bigger texture or a second palette.
     ("Lab_MaskBlue", (0.32, 0.55, 0.72), (0, 0, 0), 0, 0.85),
     ("Lab_LampGlow", (1, 0.98, 0.92), (1, 0.97, 0.9), 0, 0.3),
 ]
+
+# The planet terrain (Planet_Tan ground, Planet_Green grass, Planet_GreenDark grass edge bevel) and its decorations.
+PLANET_SWATCHES = [
+    ("Planet_Tan", (0.4792, 0.3232, 0.1921), (0, 0, 0), 0, 1),
+    ("Planet_Green", (0.0578, 0.214, 0.0772), (0, 0, 0), 0, 1),
+    ("Planet_GreenDark", (0.0427, 0.1031, 0.029), (0, 0, 0), 0, 1),
+    ("Planet_PineNeedles", (0.07, 0.24, 0.1), (0, 0, 0), 0, 1),
+    ("Planet_Bark", (0.28, 0.17, 0.09), (0, 0, 0), 0, 1),
+    ("Planet_Cactus", (0.24, 0.48, 0.2), (0, 0, 0), 0, 1),
+    ("Planet_CactusFlower", (0.9, 0.35, 0.45), (0, 0, 0), 0, 1),
+    ("Planet_Rock", (0.42, 0.2754, 0.1633), (0, 0, 0), 0, 1),
+    ("Planet_CactusSpine", (0.9, 0.88, 0.82), (0, 0, 0), 0, 0.8),
+]
+
+# material name: (swatches, texture file prefix)
+PALETTES = {
+    "Palette": (SWATCHES, "palette"),
+    "Palette_Planet": (PLANET_SWATCHES, "palette_planet"),
+}
 # Old material names that share another swatch's color.
 ALIASES = {"Sign_Beam": "Sign_TextGlow"}
 # Old materials that were see-through: their objects get Palette_Transparent.
 TRANSPARENT = {"Sign_Beam"}
 
-_INDEX = {name: i for i, (name, *_rest) in enumerate(SWATCHES)}
-assert len(SWATCHES) <= COLS * ROWS
+_WHERE = {}  # swatch name: (material name, cell index)
+for _material_name, (_swatches, _prefix) in PALETTES.items():
+    assert len(_swatches) <= COLS * ROWS, _material_name
+    for _i, _swatch in enumerate(_swatches):
+        if _swatch:
+            assert _swatch[0] not in _WHERE, _swatch[0]
+            _WHERE[_swatch[0]] = (_material_name, _i)
+
+
+def palette_of(name):
+    """Name of the palette material that holds swatch name."""
+    return _WHERE[ALIASES.get(name, name)][0]
 
 
 def swatch_uv(name):
-    i = _INDEX[ALIASES.get(name, name)]
+    i = _WHERE[ALIASES.get(name, name)][1]
     return (i % COLS + 0.5) / COLS, (i // COLS + 0.5) / ROWS
 
 
@@ -144,9 +185,11 @@ def save_image(name, filename, width, height, pixels, noncolor=False):
     return img
 
 
-def _cells(color_of):
+def _cells(swatches, color_of):
     px = [0.0] * (SIZE * SIZE * 4)
-    for i, swatch in enumerate(SWATCHES):
+    for i, swatch in enumerate(swatches):
+        if swatch is None:
+            continue
         row = (list(color_of(swatch)) + [1.0]) * CELL
         x0, y0 = (i % COLS) * CELL, (i // COLS) * CELL
         for y in range(y0, y0 + CELL):
@@ -155,13 +198,14 @@ def _cells(color_of):
     return px
 
 
-def build_images():
-    return (save_image("Palette_BaseColor", "palette_basecolor.png", SIZE, SIZE,
-                       _cells(lambda s: tuple(srgb(c) for c in s[1]))),
-            save_image("Palette_Emission", "palette_emission.png", SIZE, SIZE,
-                       _cells(lambda s: tuple(srgb(c) for c in s[2]))),
-            save_image("Palette_MetalRough", "palette_metalrough.png", SIZE, SIZE,
-                       _cells(lambda s: (1.0, s[4], s[3])), noncolor=True))
+def build_images(material_name="Palette"):
+    swatches, prefix = PALETTES[material_name]
+    return (save_image(material_name + "_BaseColor", prefix + "_basecolor.png", SIZE, SIZE,
+                       _cells(swatches, lambda s: tuple(srgb(c) for c in s[1]))),
+            save_image(material_name + "_Emission", prefix + "_emission.png", SIZE, SIZE,
+                       _cells(swatches, lambda s: tuple(srgb(c) for c in s[2]))),
+            save_image(material_name + "_MetalRough", prefix + "_metalrough.png", SIZE, SIZE,
+                       _cells(swatches, lambda s: (1.0, s[4], s[3])), noncolor=True))
 
 
 def _material(name, images, alpha=None):
@@ -196,14 +240,19 @@ def _material(name, images, alpha=None):
 
 
 def build():
-    """(Re)builds the palette images and the Palette / Palette_Transparent materials."""
-    images = build_images()
-    return _material("Palette", images), _material("Palette_Transparent", images, TRANSPARENT_ALPHA)
+    """(Re)builds every palette's images and materials (plus Palette_Transparent); returns them by name."""
+    materials = {}
+    for name in PALETTES:
+        images = build_images(name)
+        materials[name] = _material(name, images)
+        if name == "Palette":
+            materials["Palette_Transparent"] = _material("Palette_Transparent", images, TRANSPARENT_ALPHA)
+    return materials
 
 
 # MARK: Gold
 
-# Golden cows: every swatch's brightness mapped onto a ramp from dark to bright gold (linear), so a cow's
+# Golden cows (main Palette only): every swatch's brightness mapped onto a ramp from dark to bright gold (linear), so a cow's
 # markings still read. The game puts this texture on a golden cow at runtime (GltfNodeModifiers, see
 # COW_GOLDEN_MATERIAL in src/abduction/constants.ts); tools/render_cow_portraits.py renders gold portraits with it.
 GOLD_DARK = (0.16, 0.075, 0.01)
@@ -221,7 +270,7 @@ def _gold_of(color):
 
 def build_gold():
     """Writes the gold palette texture (textures/ and the scene's runtime copy) and the Palette_Gold material."""
-    pixels = _cells(lambda s: _gold_of(s[1]))
+    pixels = _cells(SWATCHES, lambda s: _gold_of(s[1]))
     img = save_image("Palette_Gold", "palette_gold.png", SIZE, SIZE, pixels)
     runtime = bpy.path.abspath(GOLD_RUNTIME_PATH)
     os.makedirs(os.path.dirname(runtime), exist_ok=True)
@@ -247,11 +296,15 @@ def apply_palette(obj, slots=None):
     """Recolors obj by face material_index and gives it the single palette material.
 
     slots[i] names the swatch for faces with material_index i; without slots, the
-    object's current material names are used."""
+    object's current material names are used. Every slot must be in the same palette."""
     me = obj.data
     if slots is None:
         slots = [s.material.name if s.material else None for s in obj.material_slots]
+    palettes = {palette_of(s) for s in slots}
+    assert len(palettes) == 1, f"{obj.name} mixes palettes: {slots}"
+    name = palettes.pop()
     transparent = any(s in TRANSPARENT for s in slots)
+    assert not transparent or name == "Palette", f"{obj.name}: only Palette has a transparent material"
     if not me.uv_layers:
         me.uv_layers.new(name="UVMap")
     bm = bmesh.new()
@@ -265,6 +318,7 @@ def apply_palette(obj, slots=None):
     bm.to_mesh(me)
     bm.free()
     me.materials.clear()
-    name = "Palette_Transparent" if transparent else "Palette"
-    me.materials.append(bpy.data.materials.get(name) or build()[1 if transparent else 0])
+    if transparent:
+        name = "Palette_Transparent"
+    me.materials.append(bpy.data.materials.get(name) or build()[name])
     return obj

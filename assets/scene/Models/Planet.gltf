@@ -37,7 +37,7 @@
      "emissiveStrength": 1.5
     }
    },
-   "name": "Palette",
+   "name": "Palette_Planet",
    "pbrMetallicRoughness": {
     "baseColorTexture": {
      "index": 1
@@ -81,17 +81,17 @@
  "images": [
   {
    "mimeType": "image/png",
-   "name": "Palette_Emission",
+   "name": "Palette_Planet_Emission",
    "bufferView": 4
   },
   {
    "mimeType": "image/png",
-   "name": "Palette_BaseColor",
+   "name": "Palette_Planet_BaseColor",
    "bufferView": 5
   },
   {
    "mimeType": "image/png",
-   "name": "Palette_MetalRough",
+   "name": "Palette_Planet_MetalRough",
    "bufferView": 6
   }
  ],
@@ -159,17 +159,17 @@
   {
    "buffer": 0,
    "byteOffset": 2113348,
-   "byteLength": 2281
+   "byteLength": 1482
   },
   {
    "buffer": 0,
-   "byteOffset": 2115632,
-   "byteLength": 2699
+   "byteOffset": 2114832,
+   "byteLength": 1790
   },
   {
    "buffer": 0,
-   "byteOffset": 2118332,
-   "byteLength": 2136
+   "byteOffset": 2116624,
+   "byteLength": 1344
   }
  ],
  "samplers": [
@@ -180,7 +180,7 @@
  ],
  "buffers": [
   {
-   "byteLength": 2120468,
+   "byteLength": 2117968,
    "uri": "Planet.bin"
   }
  ]
