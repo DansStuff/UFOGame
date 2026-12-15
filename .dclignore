@@ -44,3 +44,5 @@ assets/scene/Models/Planet.bin
 assets/scene/Models/PlanetProps/cornField.glb
 assets/scene/Models/PlanetProps/cornField_picked.glb
 assets/scene/Models/Cargo/corn_cob.glb
+# The normal bunker, replaced by bunker_festive.glb (BUNKER_MODEL in src/crash/constants.ts).
+assets/scene/Models/Bunker/bunker.glb

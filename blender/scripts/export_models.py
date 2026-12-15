@@ -20,7 +20,7 @@ from mathutils import Vector
 
 MODELS_DIR = os.path.normpath(bpy.path.abspath("//../assets/scene/Models"))
 
-# path under assets/scene/Models: collection or object list, objects left out, offset. "animations" exports the
+# path under assets/scene/Models: collection (or a list of them) or object list, objects left out, offset. "animations" exports the
 # objects' own actions: the active one and NLA stashes, not every armature action in the file (the cow clips), each
 # slid to start at 0; "fps" sets the scene frame rate for that export only (this file runs at 24 for the cows).
 TARGETS = {
@@ -68,6 +68,9 @@ TARGETS = {
     "PlanetFestive.gltf": {"objects": ["Planet_Festive"], "gltf_separate": True},
     # crash_cutscene.py: the lab hidden inside the planet; origin at the room floor center
     "Bunker/bunker.glb": {"collection": "Bunker"},
+    # festive_bunker.py: the same lab with a Christmas tree and presents where the drums and their puddle stand.
+    "Bunker/bunker_festive.glb": {"collection": ["Bunker", "BunkerFestive"],
+                                  "skip": ["Bunker_Barrel0", "Bunker_Barrel1", "Bunker_Barrel2", "Bunker_Puddle"]},
     # The probe cart the scientist cow wheels in; shown in the .blend beside the table (LAYOUT probe_cart), origin
     # at the foot of its pole
     "Bunker/probe_cart.glb": {"collection": "BunkerProbe", "offset": (-0.75, 1.3, 0)},
@@ -91,7 +94,8 @@ def _walk(lc):
 def _objects(t):
     if "collection" in t:
         skip = set(t.get("skip", ()))
-        return [o for o in bpy.data.collections[t["collection"]].objects if o.type == "MESH" and o.name not in skip]
+        names = t["collection"] if isinstance(t["collection"], (list, tuple)) else [t["collection"]]
+        return [o for n in names for o in bpy.data.collections[n].objects if o.type == "MESH" and o.name not in skip]
     return [bpy.data.objects[n] for n in t["objects"]]
 
 
