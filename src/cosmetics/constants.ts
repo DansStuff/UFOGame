@@ -65,6 +65,13 @@ export const ALIEN_HEAD_SCALE = 1.5
 /** The model already faces the avatar's forward, +Z. */
 export const ALIEN_HEAD_ROTATION = Quaternion.Identity()
 
+/**
+ * Holiday Santa hat, worn over the alien head (`santaHat.ts`). Source: `blender/mcp_models.blend`, the SantaHat
+ * collection (`blender/scripts/santa_hat.py`), modelled in the alien head's own frame, so it takes the head's anchor,
+ * offset, rotation and scale and stays on the head whatever those become.
+ */
+export const SANTA_HAT_MODEL_SRC = 'assets/scene/Models/Cosmetics/santa_hat.glb'
+
 // MARK: Nameplate
 
 /** Where the native nametag would sit. Unlike the head bone, it does not bob with animations. */

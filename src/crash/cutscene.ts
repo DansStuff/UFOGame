@@ -42,7 +42,13 @@ import { PLANET_SURFACE_RADIUS_METERS } from '../abduction/constants'
 import { findNamed, findPlanet } from '../abduction/sceneLookup'
 import { setCameraOverride } from '../camera'
 import { CameraTransform, DEG_TO_RAD, lerp, lookAtTransform, orbitTransform, smoothstep } from '../camera/rig'
-import { ALIEN_HEAD_MODEL_SRC, ALIEN_HEAD_OFFSET, ALIEN_HEAD_ROTATION, ALIEN_HEAD_SCALE } from '../cosmetics/constants'
+import {
+  ALIEN_HEAD_MODEL_SRC,
+  ALIEN_HEAD_OFFSET,
+  ALIEN_HEAD_ROTATION,
+  ALIEN_HEAD_SCALE,
+  SANTA_HAT_MODEL_SRC
+} from '../cosmetics/constants'
 import { ACTIVITY_RECALL_HEIGHT_METERS } from '../player/constants'
 import { playSfx } from '../sfx'
 import { shownPropDirection } from '../planetProps'
@@ -388,7 +394,7 @@ function spawnPatient(): void {
     wearables: player ? [...player.wearables] : [],
     emotes: []
   })
-  addModel(copy, ALIEN_HEAD_MODEL_SRC, {
+  const headPlacement = {
     position: Vector3.create(
       ALIEN_HEAD_OFFSET.x,
       CUTSCENE_PATIENT_ALIEN_HEAD_HEIGHT_METERS + ALIEN_HEAD_OFFSET.y,
@@ -396,7 +402,10 @@ function spawnPatient(): void {
     ),
     rotation: ALIEN_HEAD_ROTATION,
     scale: Vector3.create(ALIEN_HEAD_SCALE, ALIEN_HEAD_SCALE, ALIEN_HEAD_SCALE)
-  })
+  }
+  addModel(copy, ALIEN_HEAD_MODEL_SRC, headPlacement)
+  // Holiday branch: the patient wears the players' Santa hat too.
+  addModel(copy, SANTA_HAT_MODEL_SRC, headPlacement)
   spawned.push(copy)
 }
 

@@ -11,12 +11,15 @@ import { setupAvatarArea } from './avatarArea'
 import { nameplate } from './nameplate'
 import { registerPlayerCosmetic, setupPlayerAttachments } from './playerAttachments'
 import { setupPlayerHighlight } from './playerHighlight'
+import { santaHat } from './santaHat'
 
 export function setupCosmetics(): void {
   if (isServer()) return
 
   setupAvatarArea()
   registerPlayerCosmetic(alienHead)
+  // Holiday branch: a Santa hat on top of the alien head.
+  registerPlayerCosmetic(santaHat)
   registerPlayerCosmetic(nameplate)
   setupPlayerAttachments()
   setupPlayerHighlight()

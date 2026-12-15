@@ -386,11 +386,14 @@ def _bandana(coll, tree):
     return _new_mesh_object(coll, "CowboyBandana", bm, "News_Red")
 
 
-def _santa_hat(coll):
-    """The cone as rings around a bent middle line, so the tip flops over; then the fur roll and the pom-pom."""
+def santa_hat(coll, name, base, scale=1.0, flop=SANTA_FLOP, tilt=None):
+    """A Santa hat: the cone as rings around a bent middle line, so the tip flops over `flop`, then the fur roll
+    and the pom-pom. Built at the cow's size (the SANTA_* constants) about its brim center, then scaled by `scale`,
+    turned by `tilt` (a 3x3 rotation, or None) and moved to `base`. Also the players' hat (santa_hat.py)."""
+    place = Matrix.Translation(base) @ (tilt.to_4x4() if tilt is not None else Matrix()) @ Matrix.Scale(scale, 4)
     rng = random.Random(SANTA_SEED)
     up = Vector((0, 0, 1))
-    flop = SANTA_FLOP.normalized()
+    flop = flop.normalized()
     hinge = up.cross(flop).normalized()
     step = SANTA_LENGTH / SANTA_RINGS
     bm = bmesh.new()
@@ -414,7 +417,7 @@ def _santa_hat(coll):
     bm.faces.new(list(reversed(rows[0])))
     bm.faces.new(rows[-1])
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    bmesh.ops.translate(bm, vec=SANTA_BASE, verts=bm.verts)
+    bmesh.ops.transform(bm, matrix=place, verts=bm.verts)
     cone = _new_mesh_object(coll, "_cone", bm, "Santa_Red")
 
     # The fur roll: a torus round the brim, its tube lumpy so it reads as fur.
@@ -434,19 +437,20 @@ def _santa_hat(coll):
             n, k = (i + 1) % segments, (j + 1) % sides
             bm.faces.new((ring_rows[i][j], ring_rows[n][j], ring_rows[n][k], ring_rows[i][k]))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    bmesh.ops.translate(bm, vec=SANTA_BASE, verts=bm.verts)
+    bmesh.ops.transform(bm, matrix=place, verts=bm.verts)
     brim = _new_mesh_object(coll, "_brim", bm, "Santa_Fur")
 
     bm = bmesh.new()
     bmesh.ops.create_icosphere(bm, subdivisions=2, radius=SANTA_POMPOM_RADIUS)
     for v in bm.verts:
         v.co *= 1 + rng.uniform(-0.08, 0.08)
-    bmesh.ops.translate(bm, vec=SANTA_BASE + tip + tip_direction * SANTA_POMPOM_RADIUS * 0.5, verts=bm.verts)
+    bmesh.ops.translate(bm, vec=tip + tip_direction * SANTA_POMPOM_RADIUS * 0.5, verts=bm.verts)
+    bmesh.ops.transform(bm, matrix=place, verts=bm.verts)
     pompom = _new_mesh_object(coll, "_pompom", bm, "Santa_Fur")
     for obj in (cone, brim, pompom):
         for poly in obj.data.polygons:
             poly.use_smooth = True
-    return join("ChristmasHat", [cone, brim, pompom])
+    return join(name, [cone, brim, pompom])
 
 
 def build_gentle_cow():
@@ -496,7 +500,7 @@ def build_cowboy_cow():
 
 def build_christmas_cow():
     def make(coll):
-        _skin_rigid(_santa_hat(coll), _scalp_weights(SANTA_BASE, SCALP_RADIUS))
+        _skin_rigid(santa_hat(coll, "ChristmasHat", SANTA_BASE), _scalp_weights(SANTA_BASE, SCALP_RADIUS))
 
     return _variant("Cow_Christmas", make)
 

@@ -41,6 +41,8 @@ TARGETS = {
     # christmas_lights.py: strands of bulbs across the gaps in the glass wall, in the ship's space like Base.gltf.
     "ChristmasLights.glb": {"objects": ["ChristmasLights"]},
     # Cosmetics/alien_head.glb now comes from wearables5.blend's headModel (scripts/export_alien_head.py).
+    # santa_hat.py: the players' holiday Santa hat, in the alien head's frame (origin at the head joint).
+    "Cosmetics/santa_hat.glb": {"objects": ["SantaHat"]},
     "Cargo/lube_barrel.glb": {"objects": ["LubeBarrel"]},
     "Cargo/corn_cob.glb": {"objects": ["CornCob"], "to_origin": True},
     # present.py: the holiday present, both the deck cargo and the planet prop that gives it. Origin at the bottom center.
