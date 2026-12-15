@@ -10,8 +10,13 @@
  * The server runs the timeline and writes the phase to the synced `CrashState` (`state.ts`).
  * Clients draw it (`overlay.tsx`) and play the crash cutscene (`cutscene.ts`) while the server holds the
  * ship for `CRASH_CUTSCENE_SECONDS`, the cutscene's length.
+ *
+ * Skipping: during `crash` every client shows a Skip button (`overlay.tsx`), which sends `requestSkipCutscene`
+ * (`voteSkipCrash`). The server counts the votes of the players in the scene (`skipVotes` of `skipNeeded`), and
+ * once everyone has voted it ends the crash at once, exactly as when the time runs out, with `skipped` set: every
+ * client then cuts its cutscene short and puts its player back on the deck.
  */
-import { engine } from '@dcl/sdk/ecs'
+import { engine, PlayerIdentityData } from '@dcl/sdk/ecs'
 import { Vector3 } from '@dcl/sdk/math'
 import { isServer } from '@dcl/sdk/network'
 import { EntityNames } from '../../assets/scene/entity-names'
@@ -44,6 +49,33 @@ const landmarkZonesInside = new Map<number, PlanetPropKind>()
 let phaseEndsAt = 0
 /** Server-only. A debug countdown, which leaving the zones does not cancel. */
 let forcedCountdown = false
+/** Server-only. Lower-cased addresses that voted to skip this crash's cutscene. */
+const skipVoters = new Set<string>()
+
+/** Server-only. Lower-cased addresses of the players in the scene now. */
+function playersInScene(): Set<string> {
+  const players = new Set<string>()
+  for (const [, identity] of engine.getEntitiesWith(PlayerIdentityData)) players.add(identity.address.toLowerCase())
+  return players
+}
+
+/** Server-only. Counts the skip votes of the players in the scene; true once every one of them has voted. */
+function everyoneSkipped(): boolean {
+  const players = playersInScene()
+  let votes = 0
+  for (const address of players) if (skipVoters.has(address)) votes++
+  writeCrashState({ skipVotes: votes, skipNeeded: players.size })
+  return players.size > 0 && votes >= players.size
+}
+
+/** Server-only. A player votes to skip the crash cutscene. Ignored outside the crash. */
+export function voteSkipCrash(playerAddress: string): void {
+  if (getCrashState().phase !== 'crash') return
+  const address = playerAddress.toLowerCase()
+  if (skipVoters.has(address)) return
+  skipVoters.add(address)
+  console.log(`[SERVER] ${address} voted to skip the crash cutscene`)
+}
 
 function secondsLeft(now: number): number {
   return Math.max(0, Math.ceil((phaseEndsAt - now) / 1000))
@@ -57,7 +89,15 @@ function CrashServerSystem(): void {
     const first = landmarkZonesInside.values().next()
     if (first.done) return
     phaseEndsAt = now + CRASH_COUNTDOWN_SECONDS * 1000
-    writeCrashState({ phase: 'countdown', secondsLeft: secondsLeft(now), landmark: first.value })
+    skipVoters.clear()
+    writeCrashState({
+      phase: 'countdown',
+      secondsLeft: secondsLeft(now),
+      landmark: first.value,
+      skipVotes: 0,
+      skipNeeded: 0,
+      skipped: false
+    })
     console.log(`[SERVER] Crash countdown started near ${first.value}`)
     return
   }
@@ -80,7 +120,8 @@ function CrashServerSystem(): void {
     return
   }
 
-  if (now < phaseEndsAt) return
+  const skipped = phase === 'crash' && everyoneSkipped()
+  if (now < phaseEndsAt && !skipped) return
 
   if (phase === 'crash') {
     moveShipToSpawn()
@@ -89,9 +130,9 @@ function CrashServerSystem(): void {
     // After the move, so the new cow is placed clear of the spawn point the ship now sits on.
     if (cowLost) replaceAbductable()
     phaseEndsAt = now + CRASH_LANDING_SETTLE_SECONDS * 1000
-    writeCrashState({ phase: 'landing' })
+    writeCrashState({ phase: 'landing', skipped })
     console.log(
-      `[SERVER] Crash: ship moved back to its spawn point, deck cleared${cowLost ? ', carried cow lost and replaced' : ''}`
+      `[SERVER] Crash${skipped ? ' (cutscene skipped)' : ''}: ship moved back to its spawn point, deck cleared${cowLost ? ', carried cow lost and replaced' : ''}`
     )
     return
   }
@@ -131,7 +172,8 @@ export function forceCrash(): string {
   forcedCountdown = true
   phaseEndsAt = now + CRASH_DEBUG_COUNTDOWN_SECONDS * 1000
   const landmark = phase === 'countdown' ? getCrashState().landmark : nearestLandmark()
-  writeCrashState({ phase: 'countdown', secondsLeft: secondsLeft(now), landmark })
+  skipVoters.clear()
+  writeCrashState({ phase: 'countdown', secondsLeft: secondsLeft(now), landmark, skipVotes: 0, skipNeeded: 0, skipped: false })
   return `countdown of ${CRASH_DEBUG_COUNTDOWN_SECONDS} s started`
 }
 
@@ -140,6 +182,7 @@ export function setupCrash(): void {
   landmarkZonesInside.clear()
   phaseEndsAt = 0
   forcedCountdown = false
+  skipVoters.clear()
 
   if (!isServer()) {
     setupCrashOverlay()

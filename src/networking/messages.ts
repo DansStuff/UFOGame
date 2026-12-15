@@ -28,6 +28,10 @@ export const Messages = {
   requestTutorialSeen: Schemas.Map({
     requestedAt: Schemas.Int64
   }),
+  /** This player votes to skip the crash cutscene; it ends early once everyone in the scene has (`crash/`). */
+  requestSkipCutscene: Schemas.Map({
+    requestedAt: Schemas.Int64
+  }),
   /** Debug: crash the ship wherever it is (`CRASH_DEBUG_ENABLED`). */
   requestDebugCrash: Schemas.Map({
     requestedAt: Schemas.Int64

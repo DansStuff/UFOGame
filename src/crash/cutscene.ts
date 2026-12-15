@@ -14,6 +14,8 @@
  *    the foot of the table, wheeling in an alien probe on a stand beside its head.
  * 3. The player is moved back to where they stood on the ship and can move again.
  *
+ * When everyone has voted to skip (`CrashState.skipped`, see `index.ts`), it jumps straight to 3.
+ *
  * The camera is taken with `setCameraOverride`, the screen's black comes from `cutsceneBlackness` (drawn by
  * `overlay.tsx`), and nothing is synced: each client plays its own copy.
  */
@@ -560,6 +562,10 @@ function CrashCutsceneSystem(rawDt: number): void {
 
   if (!isCutscenePlaying()) {
     rescueFromBunker(dt)
+    return
+  }
+  if (getCrashState().skipped) {
+    finish()
     return
   }
   clock += dt

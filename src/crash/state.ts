@@ -20,12 +20,24 @@ export const CrashState = engine.defineComponent('crash:State', {
   /** Whole seconds left on the countdown. Written once a second while counting down. */
   secondsLeft: Schemas.Int,
   /** PlanetPropKind of the landmark the countdown is for. Empty when there is none. */
-  landmark: Schemas.String
+  landmark: Schemas.String,
+  /** During `crash`: players in the scene who voted to skip the cutscene, and how many are in the scene. */
+  skipVotes: Schemas.Int,
+  skipNeeded: Schemas.Int,
+  /** True once everyone voted: the server ended the crash early, and every client cuts its cutscene short. */
+  skipped: Schemas.Boolean
 })
 
-export type CrashStateSnapshot = { phase: CrashPhase; secondsLeft: number; landmark: string }
+export type CrashStateSnapshot = {
+  phase: CrashPhase
+  secondsLeft: number
+  landmark: string
+  skipVotes: number
+  skipNeeded: number
+  skipped: boolean
+}
 
-const IDLE: CrashStateSnapshot = { phase: 'none', secondsLeft: 0, landmark: '' }
+const IDLE: CrashStateSnapshot = { phase: 'none', secondsLeft: 0, landmark: '', skipVotes: 0, skipNeeded: 0, skipped: false }
 
 let stateEntity: Entity | null = null
 
@@ -43,7 +55,14 @@ export function getCrashState(): CrashStateSnapshot {
   stateEntity = findSyncedSingleton(CrashState, stateEntity)
   if (stateEntity === null) return IDLE
   const state = CrashState.get(stateEntity)
-  return { phase: state.phase as CrashPhase, secondsLeft: state.secondsLeft, landmark: state.landmark }
+  return {
+    phase: state.phase as CrashPhase,
+    secondsLeft: state.secondsLeft,
+    landmark: state.landmark,
+    skipVotes: state.skipVotes,
+    skipNeeded: state.skipNeeded,
+    skipped: state.skipped
+  }
 }
 
 /** Server-only. Writes only the fields that changed. */
