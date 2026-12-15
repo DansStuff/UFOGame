@@ -45,13 +45,13 @@ WIRE_RADIUS = 0.022
 WIRE_SIDES = 4
 WIRE_SEGMENTS = 16
 
-BULB_SPACING = 0.5
+BULB_SPACING = 1.0
 BULB_COLORS = ("Festive_BulbRed", "Festive_BulbYellow", "Festive_BulbGreen", "Festive_BulbBlue")
 # A bulb is a stretched octahedron hanging under the wire: its top BULB_DROP below the wire, BULB_LENGTH long,
 # BULB_RADIUS around at its widest.
-BULB_DROP = 0.02
-BULB_LENGTH = 0.24
-BULB_RADIUS = 0.075
+BULB_DROP = 0.04
+BULB_LENGTH = 0.48
+BULB_RADIUS = 0.15
 
 
 def _wall_hit(bvh, matrix, matrix_inv, degrees, z):
