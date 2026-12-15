@@ -25,6 +25,7 @@ import { setupProbes } from './ship/probes'
 import { setupSaucerFX } from './ship/saucerFx'
 import { setupShipSpeedSfx } from './ship/speedSfx'
 import { setupShipWind } from './ship/wind'
+import { setupShipSnow } from './ship/snow'
 import { setupSurfaceZones } from './surfaceZones'
 import { setupTabloids } from './tabloids'
 import { registerUiBehaviors } from './ui/behaviors'
@@ -57,6 +58,7 @@ export function main() {
   setupCamera()
   setupClientRoom()
   setupShipWind()
+  setupShipSnow()
   setupSaucerFX()
   setupShipSpeedSfx()
   setupProbes()

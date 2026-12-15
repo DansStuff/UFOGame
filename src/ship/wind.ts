@@ -303,6 +303,11 @@ function WindPlaneSystem(dt: number): void {
   for (const entity of expired) engine.removeEntity(entity)
 }
 
+/** This frame's flight sample (ship position and travel in planet space), or null before the wind is set up. */
+export function getShipFlight() {
+  return flightEntity === null ? null : WindFlight.getOrNull(flightEntity)
+}
+
 export function setupShipWind(): void {
   if (isServer()) return
   flightEntity = engine.addEntity()

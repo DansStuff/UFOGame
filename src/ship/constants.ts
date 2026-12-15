@@ -142,6 +142,35 @@ export const WIND_COLOR_BLUE = 1
 /** Albedo alpha. It stays at this value for the whole life of the plane. */
 export const WIND_COLOR_ALPHA = 0.55
 
+// MARK: Snow (holiday)
+
+/**
+ * Snowflakes around the ship (`snow.ts`). Like the wind planes they are children of the planet, so they stream past
+ * as it turns under the ship. Each falls toward the planet center at its own speed, drifting a little sideways, grows
+ * in over SNOW_FADE_SECONDS, then shrinks away over SNOW_FADE_SECONDS before it is removed, or on reaching the ground.
+ */
+export const SNOW_FLAKES_PER_SECOND = 14
+export const SNOW_LIFETIME_SECONDS = 9
+export const SNOW_FADE_SECONDS = 0.8
+export const SNOW_FALL_METERS_PER_SECOND = { min: 0.9, max: 1.7 }
+export const SNOW_DRIFT_METERS_PER_SECOND = 0.35
+export const SNOW_SIZE_METERS = { min: 0.22, max: 0.4 }
+/**
+ * Where flakes spawn: a ring around the ship's axis (the inside, over the deck and dome, stays clear), between these
+ * heights above and below the deck. The ship's rim is about 22 m out.
+ */
+export const SNOW_INNER_RADIUS_METERS = 24
+export const SNOW_OUTER_RADIUS_METERS = 60
+export const SNOW_HEIGHT_METERS = { min: -8, max: 18 }
+/**
+ * While flying, the ring's center moves ahead along the travel by this fraction of the distance flown in a flake's
+ * life, so flakes are spread around the ship as they pass it instead of all spawning beside it and falling behind.
+ */
+export const SNOW_LEAD_FRACTION = 0.5
+/** Flakes stop this far above the planet's surface radius: they melt there instead of sinking into the ground. */
+export const SNOW_GROUND_CLEARANCE_METERS = 0.2
+export const SNOW_TEXTURE = 'assets/images/snowflake.png'
+
 // MARK: Saucer FX
 
 /**
