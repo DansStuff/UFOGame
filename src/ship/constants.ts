@@ -149,7 +149,7 @@ export const WIND_COLOR_ALPHA = 0.55
  * as it turns under the ship. Each falls toward the planet center at its own speed, drifting a little sideways, grows
  * in over SNOW_FADE_SECONDS, then shrinks away over SNOW_FADE_SECONDS before it is removed, or on reaching the ground.
  */
-export const SNOW_FLAKES_PER_SECOND = 14
+export const SNOW_FLAKES_PER_SECOND = 21
 export const SNOW_LIFETIME_SECONDS = 9
 export const SNOW_FADE_SECONDS = 0.8
 export const SNOW_FALL_METERS_PER_SECOND = { min: 0.9, max: 1.7 }
