@@ -26,7 +26,7 @@ MODELS_DIR = os.path.normpath(bpy.path.abspath("//../assets/scene/Models"))
 TARGETS = {
     # The ship, from the Ship collection's children (merged in from Probe.blend). The saucer body is Ship.gltf, which
     # has no source in this file yet. All .gltf with the .bin beside them, at the paths main.composite loads.
-    # Hull, rim lights, deck and its honeycomb, glass dome and the invisible floor collider.
+    # Hull, rim lights, deck and its honeycomb, glass dome and the invisible floor, wall and roof colliders.
     "Base.gltf": {"collection": "_Base", "gltf_separate": True},
     # The probe arms: bones with the parts parented to them (not skinned), and the 0TPose, Idle and Probe1 clips,
     # keyed at 30 fps (Probe.blend's rate).
