@@ -37,8 +37,10 @@ export const AVATAR_AREA_CENTER_Y = 4
 // MARK: Alien head
 
 /**
- * Grey alien head worn by every player. Source: `blender/wearables5.blend`, AlienHead collection,
- * exported by `blender/scripts/dcl_export.py` (the `_`-prefixed high-poly sculpt is left out).
+ * Grey alien head worn by every player. Source: `blender/wearables5.blend`, the test wearable head `headModel`
+ * (retopo and eyes joined), exported by `blender/scripts/export_alien_head.py` with its origin at the avatar's
+ * Avatar_Head joint and the avatar's axes, so at offset 0, scale 1 and no rotation it sits on the head bone
+ * exactly as the wearable does.
  */
 export const ALIEN_HEAD_MODEL_SRC = 'assets/scene/Models/Cosmetics/alien_head.glb'
 
@@ -46,16 +48,16 @@ export const ALIEN_HEAD_MODEL_SRC = 'assets/scene/Models/Cosmetics/alien_head.gl
 export const ALIEN_HEAD_ANCHOR = AvatarAnchorPointType.AAPT_HEAD
 
 /**
- * Model offset from the head anchor, in the anchor's frame.
- * The model origin sits at its chin, so this drops it to where the old head's chin was. Tune this in-world.
+ * Model offset from the head anchor, in the anchor's frame. Zero: the model's origin is already the head joint.
+ * Tune this in-world if the Explorer's head anchor turns out not to sit on the joint.
  */
-export const ALIEN_HEAD_OFFSET = Vector3.create(0, -0.3, 0.125)
+export const ALIEN_HEAD_OFFSET = Vector3.create(0, 0, 0)
 
-/** Uniform model scale. The native model is 1.57 m wide and 1.95 m tall; this makes it about 0.86 x 1.07 m. */
-export const ALIEN_HEAD_SCALE = 0.55
+/** Uniform model scale. The model is wearable size, about 0.33 m wide and 0.44 m tall from neck ring to crown. */
+export const ALIEN_HEAD_SCALE = 1
 
-/** The model's face points along -Z (Blender +Y), so turn it to face the avatar's forward, +Z. */
-export const ALIEN_HEAD_ROTATION = Quaternion.fromEulerDegrees(0, 180, 0)
+/** The model already faces the avatar's forward, +Z. */
+export const ALIEN_HEAD_ROTATION = Quaternion.Identity()
 
 // MARK: Nameplate
 

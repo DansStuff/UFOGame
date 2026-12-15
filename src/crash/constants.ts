@@ -185,8 +185,11 @@ export const BUNKER_TABLE_TOP_METERS = 1.01
  * The avatar's back is about this far behind its origin line, so this lifts it onto the pad.
  */
 export const CUTSCENE_PATIENT_FEET = Vector3.create(0, BUNKER_TABLE_TOP_METERS + 0.12, 0.95)
-/** Height of the alien head on the copy, above its feet along its body. The worn head follows the head bone instead. */
-export const CUTSCENE_PATIENT_ALIEN_HEAD_HEIGHT_METERS = 1.62
+/**
+ * Height of the alien head on the copy, above its feet along its body: the Avatar_Head joint at rest on the DCL rig,
+ * which is the alien head model's origin. The worn head follows the head bone instead.
+ */
+export const CUTSCENE_PATIENT_ALIEN_HEAD_HEIGHT_METERS = 1.735
 
 /** The shot of the table: camera spot and where it looks, and how far it drifts toward that point over the shot (0 to 1). */
 export const CUTSCENE_TABLE_CAMERA = Vector3.create(2.7, 2.7, -2.6)

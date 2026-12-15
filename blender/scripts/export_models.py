@@ -38,7 +38,7 @@ TARGETS = {
     # The abduction beam (white-fade.png) and the ring that runs up it.
     "Beam.gltf": {"objects": ["Cylinder.005"], "gltf_separate": True},
     "BeamRing.gltf": {"objects": ["Torus"], "gltf_separate": True},
-    # Cosmetics/alien_head.glb now comes from wearables5.blend's AlienHead collection (dcl_export.py).
+    # Cosmetics/alien_head.glb now comes from wearables5.blend's headModel (scripts/export_alien_head.py).
     "Cargo/lube_barrel.glb": {"objects": ["LubeBarrel"]},
     "Cargo/corn_cob.glb": {"objects": ["CornCob"], "to_origin": True},
     # Green kiosk with NEWSSTAND bands on all four sides; signs and magazine covers come from
