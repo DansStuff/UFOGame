@@ -159,6 +159,13 @@ class SettingsLayer extends Layer {
           value={settings.musicEnabled}
           onChange={(value) => updateSettings({ musicEnabled: value })}
         />
+        <SettingRow
+          key="setting_lmao"
+          id="setting_lmao_mode"
+          label="LMAO Mode"
+          value={settings.lmaoMode}
+          onChange={(value) => updateSettings({ lmaoMode: value })}
+        />
         <Row
           key="settings_footer"
           height="auto"

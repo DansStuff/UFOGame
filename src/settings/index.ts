@@ -9,11 +9,14 @@ export type Settings = {
   defaultCameraControl: boolean
   /** Background music. Off until the player turns it on in settings. */
   musicEnabled: boolean
+  /** "LMAO Mode": nameplates show the alienized names ('AYY' / 'LMAO' in color). Off shows plain names. */
+  lmaoMode: boolean
 }
 
 const settings: Settings = {
   defaultCameraControl: false,
-  musicEnabled: false
+  musicEnabled: false,
+  lmaoMode: false
 }
 
 const listeners: Array<(settings: Readonly<Settings>) => void> = []

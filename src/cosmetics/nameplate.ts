@@ -1,13 +1,15 @@
 /**
  * Custom nameplate above each player, replacing the native nametag that
  * `avatarArea.ts` hides. It sits higher so the alien head does not cover it,
- * and turns to face this client's camera. Names pass through
- * `alienizeNameParts`, and each 'AYY' / 'LMAO' run is wrapped in a rich-text
- * color tag. A player's name can arrive after they join, so the text is
+ * and turns to face this client's camera. With the `lmaoMode` setting on,
+ * names pass through `alienizeNameParts`, and each 'AYY' / 'LMAO' run is
+ * wrapped in a rich-text color tag; off, the plain name is shown. A player's
+ * name can arrive after they join, and the setting can change, so the text is
  * refreshed on every roster poll.
  */
 import { Billboard, BillboardMode, TextAlignMode, TextShape } from '@dcl/sdk/ecs'
 import { getPlayer } from '@dcl/sdk/src/players'
+import { getSettings } from '../settings'
 import {
   NAMEPLATE_ALIEN_BRIGHTNESS,
   NAMEPLATE_ALIEN_SATURATION,
@@ -56,9 +58,10 @@ function escapeTags(text: string): string {
 }
 
 function nameplateText(address: string): string {
-  const name = getPlayer({ userId: address })?.name ?? ''
+  const name = escapeTags(getPlayer({ userId: address })?.name ?? '')
+  if (!getSettings().lmaoMode) return name
   let alienIndex = 0
-  return alienizeNameParts(escapeTags(name))
+  return alienizeNameParts(name)
     .map((part) =>
       part.alien ? `<color=${alienColor(address, alienIndex++)}>${part.text}</color>` : part.text
     )
