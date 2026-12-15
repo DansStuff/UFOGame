@@ -1,7 +1,9 @@
 """
-The fake sky: a unit cube (-0.5..0.5 on every axis) with its faces turned inward, so it is seen
-from inside, in one flat blue material with emission 1.0. setupSkybox (src/scene/skybox.ts)
-scales it to fill the scene's bounds and turns off its shadows and colliders.
+The fake sky: a box the size of the scene, centered on its origin, with its faces turned inward so
+it is seen from inside, in one flat blue material with emission 1.0. Its four bottom edges are
+beveled (BEVEL_SEGMENTS segments, BEVEL_WIDTH_METERS), so the floor curves up into the walls.
+setupSkybox (src/scene/skybox.ts) places it at the scene's center at scale 1 (built at full size so
+the bevel stays round) and turns off its shadows and colliders.
 
 It is built from scratch and exported straight to assets/scene/Models/Skybox.glb, so no .blend
 holds it. Run headless:
@@ -17,6 +19,13 @@ NAME = "Skybox"
 # A darker sky blue, #2E6DB4 (was #87CEEB).
 COLOR_SRGB = (0x2E / 255, 0x6D / 255, 0xB4 / 255)
 EMISSION_STRENGTH = 1.0
+# The scene's bounds (src/scene/constants.ts: SCENE_SIZE_METERS 240, SCENE_HEIGHT_LIMIT_METERS 156) less
+# INSET_METERS on every side: the Explorer hides a model that crosses the scene's edge. Change them together.
+INSET_METERS = 0.5
+WIDTH_METERS = 240 - 2 * INSET_METERS
+HEIGHT_METERS = 156 - 2 * INSET_METERS
+BEVEL_WIDTH_METERS = 16.0
+BEVEL_SEGMENTS = 3
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "scene", "Models", "Skybox.glb")
 
 
@@ -47,6 +56,12 @@ def build():
     me = bpy.data.meshes.new(NAME)
     bm = bmesh.new()
     bmesh.ops.create_cube(bm, size=1.0)
+    # Blender is Z-up; glTF export turns Z into Y.
+    bmesh.ops.scale(bm, vec=(WIDTH_METERS, WIDTH_METERS, HEIGHT_METERS), verts=bm.verts[:])
+    bottom = [e for e in bm.edges if all(v.co.z < 0 for v in e.verts)]
+    assert len(bottom) == 4
+    bmesh.ops.bevel(bm, geom=bottom, offset=BEVEL_WIDTH_METERS, offset_type="OFFSET",
+                    segments=BEVEL_SEGMENTS, profile=0.5, affect="EDGES")
     # create_cube faces outward; flip every face so the normals point at the center.
     bmesh.ops.reverse_faces(bm, faces=bm.faces[:])
     bm.normal_update()
