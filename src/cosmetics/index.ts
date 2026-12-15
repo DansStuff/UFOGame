@@ -1,6 +1,6 @@
 /**
  * Cosmetics worn by every player, and the avatar area that hides the native
- * nametag and passports around the ship. Each registered cosmetic is attached
+ * nametag around the ship while LMAO Mode is on. Each registered cosmetic is attached
  * to all players in the scene by `playerAttachments.ts`; add another by
  * registering another entry. `playerHighlight.ts` adds a ring on the deck under the
  * local player only. Client only: the server has no avatars to dress.

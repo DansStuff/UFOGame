@@ -16,7 +16,7 @@ export const COSMETICS_ROSTER_POLL_SECONDS = 0.5
 // MARK: Avatar area
 
 /**
- * Width and depth of the box where passports are disabled and native nametags are hidden.
+ * Width and depth of the box where native nametags are hidden while LMAO Mode is on.
  * The saucer is about 40m across and the floor collider reaches about 43m,
  * so this leaves room for someone standing at the rim.
  */
