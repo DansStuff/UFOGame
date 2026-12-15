@@ -1,6 +1,6 @@
 """
 The fake sky: a unit cube (-0.5..0.5 on every axis) with its faces turned inward, so it is seen
-from inside, in one flat sky-blue material with emission 1.0. setupSkybox (src/scene/skybox.ts)
+from inside, in one flat blue material with emission 1.0. setupSkybox (src/scene/skybox.ts)
 scales it to fill the scene's bounds and turns off its shadows and colliders.
 
 It is built from scratch and exported straight to assets/scene/Models/Skybox.glb, so no .blend
@@ -14,8 +14,8 @@ import bmesh
 import bpy
 
 NAME = "Skybox"
-# Sky blue, #87CEEB.
-COLOR_SRGB = (0x87 / 255, 0xCE / 255, 0xEB / 255)
+# A darker sky blue, #2E6DB4 (was #87CEEB).
+COLOR_SRGB = (0x2E / 255, 0x6D / 255, 0xB4 / 255)
 EMISSION_STRENGTH = 1.0
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "scene", "Models", "Skybox.glb")
 

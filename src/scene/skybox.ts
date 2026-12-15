@@ -1,7 +1,7 @@
 /**
  * The sky. Pins the time of day at startup: the mobile client ignores `skyboxConfig.fixedTime` in
  * scene.json, so the scene sets `SkyboxTime` on the root entity itself; this also overrides
- * scene.json on desktop. Then hides the Explorer's sky behind a fake one: an emissive sky-blue box
+ * scene.json on desktop. Then hides the Explorer's sky behind a fake one: an emissive blue box
  * (`Skybox.glb`, from `blender/scripts/skybox.py`, faces turned inward) filling the scene's bounds,
  * with no shadows and no colliders.
  */
