@@ -174,7 +174,7 @@ export const COW_TYPES: CowType[] = [
   },
   // For the holidays, the eighth cow's slot holds the Christmas cow (holiday branch only; main keeps the placeholder).
   // Blender collection Cow_Christmas (cow_variants.py): a Santa hat whose tip flops over. Spawns at the slot's weight.
-  // Seasonal: its card is on the cow window's Special tab, not the Cows tab.
+  // Seasonal: its card is on the cow window's Special tab as well as the Cows tab.
   {
     ...COW,
     ...portraits('christmas'),
