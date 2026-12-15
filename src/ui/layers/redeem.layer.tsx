@@ -673,7 +673,7 @@ class RedeemLayer extends Layer {
           />
         ) : (
           [
-            <StatCard key="stat_gifts" id="gifts" label="Gifts eaten" value={stats.giftsEaten} />,
+            <StatCard key="stat_gifts" id="gifts" label="Gifts eaten?" value={stats.giftsEaten} />,
             <StatCard key="stat_corn" id="corn" label="Corn eaten" value={stats.cornEaten} />,
             <StatCard key="stat_tabloids" id="tabloids" label="Tabloids read" value={stats.tabloidsRead} />,
             <StatCard key="stat_probes" id="probes" label="Cows probed" value={stats.probes} />,
