@@ -26,7 +26,6 @@ import { setupSaucerFX } from './ship/saucerFx'
 import { setupShipSpeedSfx } from './ship/speedSfx'
 import { setupShipWind } from './ship/wind'
 import { setupShipSnow } from './ship/snow'
-import { setupChristmasLights } from './ship/christmasLights'
 import { setupSurfaceZones } from './surfaceZones'
 import { setupTabloids } from './tabloids'
 import { registerUiBehaviors } from './ui/behaviors'
@@ -60,7 +59,6 @@ export function main() {
   setupClientRoom()
   setupShipWind()
   setupShipSnow()
-  setupChristmasLights()
   setupSaucerFX()
   setupShipSpeedSfx()
   setupProbes()

@@ -7,6 +7,7 @@
 // writes SEASON there and also switches what code cannot: the Planet entity's model in assets/scene/main.composite
 // (the runtime may load the composite before any code runs) and the season block of .dclignore, which keeps the
 // models the season does not use out of the deploy. Rebuild and deploy afterwards.
+// Seasonal entities placed in the Creator Hub (HUB_ENTITIES) are not touched: show or hide them there.
 //
 // To add a season: add it to `Season` in src/season.ts and a row to SEASONS below.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
@@ -22,7 +23,6 @@ const DCLIGNORE_FILE = join(root, '.dclignore')
 const CHRISTMAS_ONLY = [
   'assets/scene/Models/PlanetFestive.gltf',
   'assets/scene/Models/PlanetFestive.bin',
-  'assets/scene/Models/ChristmasLights.glb',
   'assets/scene/Models/Bunker/bunker_festive.glb',
   'assets/scene/Models/Cargo/present.glb',
   'assets/scene/Models/Cosmetics/santa_hat.glb',
@@ -39,6 +39,12 @@ const NORMAL_ONLY = [
   'assets/scene/Models/Cargo/corn_cob.glb',
   'assets/scene/Models/Bunker/bunker.glb'
 ]
+
+/**
+ * Seasonal entities authored in the Creator Hub, which this script leaves alone: switch them there. Their models
+ * stay out of the season lists above, so they deploy whichever season it is.
+ */
+const HUB_ENTITIES = { christmas: ['ChristmasLights'] }
 
 /** Per season: the planet model, and the files left out of the deploy. */
 const SEASONS = {
@@ -163,4 +169,9 @@ writePlanet(season.planet)
 writeIgnoreBlock(requested, season.ignore)
 const problems = mismatches(requested)
 if (problems.length > 0) fail(problems.join('; '))
-console.log(`Season: ${current} -> ${requested}. Planet: ${season.planet}. Rebuild and deploy to ship it.`)
+console.log(`Season: ${current} -> ${requested}. Planet: ${season.planet}.`)
+for (const [owner, names] of Object.entries(HUB_ENTITIES)) {
+  const action = owner === requested ? 'Show' : 'Hide or delete'
+  console.log(`  Creator Hub: ${action} ${names.join(', ')} yourself (${owner} only).`)
+}
+console.log('Rebuild and deploy to ship it.')

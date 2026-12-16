@@ -351,6 +351,27 @@
             },
             "parent": 0
           }
+        },
+        "527": {
+          "json": {
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0,
+              "w": 1
+            },
+            "parent": 513
+          }
         }
       }
     },
@@ -620,6 +641,13 @@
             "visibleMeshesCollisionMask": 0,
             "invisibleMeshesCollisionMask": 3
           }
+        },
+        "527": {
+          "json": {
+            "src": "assets/scene/Models/ChristmasLights.glb",
+            "visibleMeshesCollisionMask": 0,
+            "invisibleMeshesCollisionMask": 0
+          }
         }
       }
     },
@@ -704,6 +732,11 @@
         "526": {
           "json": {
             "value": "AbductableArrow"
+          }
+        },
+        "527": {
+          "json": {
+            "value": "ChristmasLights"
           }
         }
       }
@@ -846,7 +879,8 @@
                   516,
                   517,
                   518,
-                  519
+                  519,
+                  527
                 ]
               },
               {
@@ -896,6 +930,10 @@
               },
               {
                 "entity": 519,
+                "children": []
+              },
+              {
+                "entity": 527,
                 "children": []
               }
             ]
@@ -971,6 +1009,9 @@
           "json": {
             "porportionalScaling": true
           }
+        },
+        "527": {
+          "json": {}
         }
       }
     },

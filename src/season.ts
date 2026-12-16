@@ -1,9 +1,10 @@
 /**
- * The seasonal promotion the scene is dressed for. Everything seasonal reads this: the Christmas cow, presents
- * instead of corn, snow, Santa hats, the festive bunker and the ship's Christmas lights.
+ * The seasonal promotion the scene is dressed for. Seasonal code reads this: the Christmas cow, presents instead of
+ * corn, snow, Santa hats and the festive bunker.
  *
  * Change it with `npm run season -- <season>` (tools/season.mjs), not by hand: the script also switches what code
- * cannot, the planet model in `assets/scene/main.composite` and the seasonal block of `.dclignore`.
+ * cannot, the planet model in `assets/scene/main.composite` and the seasonal block of `.dclignore`. Seasonal
+ * entities placed in the Creator Hub (the ship's ChristmasLights) are switched there by hand.
  */
 export type Season = 'normal' | 'christmas'
 
