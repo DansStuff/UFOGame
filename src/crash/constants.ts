@@ -4,6 +4,7 @@
  */
 import { Color3, Color4, Vector3 } from '@dcl/sdk/math'
 import type { PlanetPropKind } from '../planetProps/constants'
+import { IS_CHRISTMAS } from '../season'
 
 // MARK: Crash timing (server)
 
@@ -187,8 +188,10 @@ export const CUTSCENE_AERIAL_ORBIT_DEGREES = 50
  * that the holding cell under its floor stays above the ground collider at y 0.
  */
 export const BUNKER_ORIGIN = Vector3.create(120, 5, 120)
-/** For the holidays, the bunker with a Christmas tree and presents where the drums stand (blender/scripts/festive_bunker.py). */
-export const BUNKER_MODEL = 'assets/scene/Models/Bunker/bunker_festive.glb'
+/** At Christmas, the bunker with a Christmas tree and presents where the drums stand (blender/scripts/festive_bunker.py). */
+export const BUNKER_MODEL = IS_CHRISTMAS
+  ? 'assets/scene/Models/Bunker/bunker_festive.glb'
+  : 'assets/scene/Models/Bunker/bunker.glb'
 /**
  * Sealed cell under the room's floor where the players' real avatars wait, out of every shot. It is under the
  * ship's center, so the server does not count anyone waiting there as leaning on the deck.
