@@ -1,5 +1,6 @@
 /**
- * Holiday snow around the ship. Client-only and not synced: each player sees their own flakes.
+ * Christmas snow around the ship, only while `SEASON` is Christmas (`src/season.ts`). Client-only and not synced:
+ * each player sees their own flakes.
  *
  * Like the wind planes (`wind.ts`), every flake is a child of the planet, in planet space, so flakes stream past as
  * the planet turns under the ship. They spawn in a ring around the ship's axis, which leaves the column over the deck
@@ -23,6 +24,7 @@ import {
 import { Quaternion, Vector3 } from '@dcl/sdk/math'
 import { isServer } from '@dcl/sdk/network'
 import { PLANET_SURFACE_RADIUS_METERS } from '../abduction/constants'
+import { IS_CHRISTMAS } from '../season'
 import {
   SIMULATION_MAX_DELTA_SECONDS,
   SNOW_DRIFT_METERS_PER_SECOND,
@@ -155,7 +157,7 @@ function SnowSystem(rawDt: number): void {
 
 /** Call after `setupShipWind`, whose flight sample this reads each frame. */
 export function setupShipSnow(): void {
-  if (isServer()) return
+  if (isServer() || !IS_CHRISTMAS) return
   flakes.clear()
   clock = 0
   spawnAccumulator = 0
