@@ -189,6 +189,9 @@
 <script>
 "use strict";
 (() => {
+  // src/season.ts
+  var SEASON = "christmas";
+
   // src/abduction/constants.ts
   var COW = {
     scale: 0.45,
@@ -269,6 +272,7 @@
       src: "assets/scene/Models/Abductable/cow_tinfoil.glb"
     },
     // The eighth cow, not designed yet. Give it its real id, name, model and portraits before it ships.
+    // A holiday cow in season takes its slot.
     {
       ...COW,
       ...portraits("cow"),
@@ -277,8 +281,25 @@
       weight: 2,
       src: "assets/scene/Models/Abductable/cow.glb",
       placeholder: true
+    },
+    // At Christmas, the eighth cow's slot holds the Christmas cow; the rest of the year it is on the Seasonal tab only.
+    // Blender collection Cow_Christmas (cow_variants.py): a Santa hat whose tip flops over. Spawns at the slot's weight.
+    {
+      ...COW,
+      ...portraits("christmas"),
+      id: "christmas",
+      name: "Christmas Cow",
+      weight: 2,
+      src: "assets/scene/Models/Abductable/cow_christmas.glb",
+      season: "christmas"
     }
   ];
+  var HOLIDAY_COW_IN_SEASON = COW_TYPES.some((cow) => cow.season === SEASON);
+  function cowInSeason(cow) {
+    if (cow.season !== void 0) return cow.season === SEASON;
+    if (cow.placeholder === true) return !HOLIDAY_COW_IN_SEASON;
+    return true;
+  }
   var COW_SAMPLE_SCALING = {
     probesBase: 5,
     probesPerPlayer: 1,
@@ -371,7 +392,13 @@
   var PLAYER_COLUMNS = [1, 2, 3, 4, 5, 6];
   var MAX_ROLLS = 5e6;
   var $ = (id) => document.getElementById(id);
-  var projectRows = () => COW_TYPES.map((cow) => ({ id: cow.id, name: cow.name, weight: cow.weight, placeholder: cow.placeholder === true }));
+  var projectRows = () => COW_TYPES.map((cow) => ({
+    id: cow.id,
+    name: cow.name,
+    weight: cow.weight,
+    // Out of season a kind does not spawn, like a placeholder (`cowInSeason`).
+    placeholder: cow.placeholder === true || !cowInSeason(cow)
+  }));
   var rows = projectRows();
   var last = null;
   var lastKey = "";
@@ -745,7 +772,7 @@
       }
     );
   }
-  $("build-info").textContent = `Rolls with the scene's own code: COW_TYPES, constants and rarity.ts as of ${"commit e429935, built 2026-12-09 12:20 UTC"}. Edit any field to try other values; nothing here changes the project.`;
+  $("build-info").textContent = `Rolls with the scene's own code: COW_TYPES, constants and rarity.ts as of ${"commit 755acbf with local changes, built 2026-12-16 21:35 UTC"}. Edit any field to try other values; nothing here changes the project.`;
   resetFields();
   for (const id of Object.keys(settingFields)) $(id).addEventListener("input", () => update());
   $("roll").addEventListener("click", () => update(true));

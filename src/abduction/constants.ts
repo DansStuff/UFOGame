@@ -2,6 +2,7 @@
  * Tunable numbers and strings for the abduction domain. Grouped by feature with MARK comments.
  * Prefix names so they still make sense away from the module that uses them.
  */
+import { SEASON, type Season } from '../season'
 
 // MARK: Abduction
 
@@ -62,13 +63,17 @@ export type CowType = {
   /** Card art in the Cows tab, normal and golden, from tools/render_cow_portraits.py (its PORTRAITS uses `id`). */
   portrait: string
   portraitGolden: string
-  /** A slot for a kind not designed yet: it never spawns, and its card stays "???". */
+  /**
+   * A slot for a kind not designed yet: it never spawns, and its card stays "???". While a holiday kind is in season
+   * it takes the placeholder's place, and the placeholder is left off the Cows tab (`cowInSeason`).
+   */
   placeholder?: boolean
   /**
-   * A seasonal kind (a holiday cow): besides the Cows tab, its card is on the cow window's Seasonal tab, which counts
-   * how many seasonal cows this player has abducted. It spawns like any other kind.
+   * A holiday kind, in play only in this season (`src/season.ts`): then it spawns like any other kind and its card is
+   * on the Cows tab. Out of season it never spawns and is left off the Cows tab. Either way its card is on the cow
+   * window's Seasonal tab, which counts how many seasonal cows this player has abducted, so it stays collected.
    */
-  seasonal?: boolean
+  season?: Exclude<Season, 'normal'>
 }
 
 /** Playback volume for a probe clip. 1 is the loudest an AudioSource will play. */
@@ -110,8 +115,8 @@ function portraits(id: string): Pick<CowType, 'portrait' | 'portraitGolden'> {
  * take a solo player around 60 cows (5-10 sessions). The spawning rows add up to 120 and each divides it, so every
  * card's "1 in N" is a whole number (1 in 3, 5, 6, 8, 12, 20, 24; the placeholder 1 in 61). Keep that when retuning:
  * tools/cow_rarity_sim shows the exact values. Making the placeholder spawn changes the total, so retune them all then.
- * On the holiday branch the Christmas cow spawns in the placeholder's slot: the total is 122, and the cards (rounded)
- * still read 1 in 3, 5, 6, 8, 12, 20, 24 and 61.
+ * At Christmas the Christmas cow spawns in the placeholder's slot: the total is 122, and the cards (rounded) still
+ * read 1 in 3, 5, 6, 8, 12, 20, 24 and 61. Out of season its Seasonal tab card reads 1 in 61 too.
  */
 export const COW_TYPES: CowType[] = [
   { ...COW, ...portraits('cow'), id: 'cow', name: 'Cow', weight: 40, src: 'assets/scene/Models/Abductable/cow.glb' },
@@ -172,9 +177,19 @@ export const COW_TYPES: CowType[] = [
     weight: 5,
     src: 'assets/scene/Models/Abductable/cow_tinfoil.glb'
   },
-  // For the holidays, the eighth cow's slot holds the Christmas cow (holiday branch only; main keeps the placeholder).
+  // The eighth cow, not designed yet. Give it its real id, name, model and portraits before it ships.
+  // A holiday cow in season takes its slot.
+  {
+    ...COW,
+    ...portraits('cow'),
+    id: 'placeholder',
+    name: 'Placeholder Cow',
+    weight: 2,
+    src: 'assets/scene/Models/Abductable/cow.glb',
+    placeholder: true
+  },
+  // At Christmas, the eighth cow's slot holds the Christmas cow; the rest of the year it is on the Seasonal tab only.
   // Blender collection Cow_Christmas (cow_variants.py): a Santa hat whose tip flops over. Spawns at the slot's weight.
-  // Seasonal: its card is on the cow window's Seasonal tab as well as the Cows tab.
   {
     ...COW,
     ...portraits('christmas'),
@@ -182,9 +197,22 @@ export const COW_TYPES: CowType[] = [
     name: 'Christmas Cow',
     weight: 2,
     src: 'assets/scene/Models/Abductable/cow_christmas.glb',
-    seasonal: true
+    season: 'christmas'
   }
 ]
+
+/** Whether a holiday kind is in season, so it holds the placeholder's slot. */
+const HOLIDAY_COW_IN_SEASON = COW_TYPES.some((cow) => cow.season === SEASON)
+
+/**
+ * Whether a row is in play this season: it can spawn (unless it is a placeholder) and its card is on the Cows tab.
+ * A holiday kind is in play only in its season, and a placeholder only while no holiday kind is.
+ */
+export function cowInSeason(cow: CowType): boolean {
+  if (cow.season !== undefined) return cow.season === SEASON
+  if (cow.placeholder === true) return !HOLIDAY_COW_IN_SEASON
+  return true
+}
 
 // MARK: Cow samples
 

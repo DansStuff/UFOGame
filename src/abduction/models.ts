@@ -11,9 +11,28 @@ import {
   COW_LUCK_PER_EXTRA_PLAYER,
   COW_SAMPLE_SCALING,
   COW_TYPES,
+  cowInSeason,
   type CowType
 } from './constants'
-import { cowOneIn, cowProbeCount, cowProbeSamples, cowSamplesPerProbe, crewLuck, goldenChance, pickCowIndex } from './rarity'
+import {
+  cowOneIn,
+  cowProbeCount,
+  cowProbeSamples,
+  cowSamplesPerProbe,
+  crewLuck,
+  goldenChance,
+  pickCowIndex,
+  type CowRarity
+} from './rarity'
+
+/**
+ * COW_TYPES as the rarity math sees it, index for index. A kind out of season never spawns, like a placeholder, but
+ * keeps its weight, so its card still says how rare it is in season.
+ */
+const RARITY_ROWS: CowRarity[] = COW_TYPES.map((cow) => ({
+  weight: cow.weight,
+  placeholder: cow.placeholder === true || !cowInSeason(cow)
+}))
 
 /** The row at a synced index. An index this build does not know falls back to the first row. */
 export function cowTypeAt(index: number): CowType {
@@ -32,12 +51,12 @@ export function cowLuck(players: number): number {
 
 /** A random row index at this luck (rarity.ts). */
 export function pickCowTypeIndex(luck: number): number {
-  return pickCowIndex(COW_TYPES, luck)
+  return pickCowIndex(RARITY_ROWS, luck)
 }
 
 /** "1 in N" on a row's card, at luck 1. */
 export function cowTypeOneIn(index: number): number {
-  return cowOneIn(COW_TYPES, index)
+  return cowOneIn(RARITY_ROWS, index)
 }
 
 /** Probes a new cow takes before it is replaced, when it spawns with this many players in the crew. */
@@ -47,7 +66,7 @@ export function cowProbes(players: number): number {
 
 /** Samples each probe of a normal cow of this row gives every player in the scene. */
 export function cowTypeSamplesPerProbe(index: number): number {
-  return cowSamplesPerProbe(COW_TYPES, index, COW_SAMPLE_SCALING)
+  return cowSamplesPerProbe(RARITY_ROWS, index, COW_SAMPLE_SCALING)
 }
 
 /**
@@ -55,7 +74,7 @@ export function cowTypeSamplesPerProbe(index: number): number {
  * COW_GOLDEN_SAMPLES_MULTIPLIER when golden. The server awards this and the probe's "+N" shows it.
  */
 export function cowProbeSamplesFor(index: number, golden: boolean): number {
-  return cowProbeSamples(COW_TYPES, index, COW_SAMPLE_SCALING, golden, COW_GOLDEN_SAMPLES_MULTIPLIER)
+  return cowProbeSamples(RARITY_ROWS, index, COW_SAMPLE_SCALING, golden, COW_GOLDEN_SAMPLES_MULTIPLIER)
 }
 
 /** Chance a new cow is golden at this luck. */

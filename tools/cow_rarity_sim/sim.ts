@@ -10,6 +10,7 @@ import {
   COW_LUCK_PER_EXTRA_PLAYER,
   COW_SAMPLE_SCALING,
   COW_TYPES,
+  cowInSeason,
   type CowSampleScaling
 } from '../../src/abduction/constants'
 import {
@@ -53,7 +54,13 @@ const MAX_ROLLS = 5_000_000
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T
 
 const projectRows = (): Row[] =>
-  COW_TYPES.map((cow) => ({ id: cow.id, name: cow.name, weight: cow.weight, placeholder: cow.placeholder === true }))
+  COW_TYPES.map((cow) => ({
+    id: cow.id,
+    name: cow.name,
+    weight: cow.weight,
+    // Out of season a kind does not spawn, like a placeholder (`cowInSeason`).
+    placeholder: cow.placeholder === true || !cowInSeason(cow)
+  }))
 
 let rows: Row[] = projectRows()
 let last: Result | null = null

@@ -12,7 +12,7 @@ import {
   ZoneType,
   atlasIconsFontAwesome
 } from '@stom66/dcl-ui-component-kit'
-import { COW_TYPES, type CowType } from '../../abduction/constants'
+import { COW_TYPES, cowInSeason, type CowType } from '../../abduction/constants'
 import { cowTypeOneIn } from '../../abduction/models'
 import {
   getLocalPlayerCows,
@@ -433,8 +433,14 @@ function DailyBonusCard() {
 
 // MARK: Cows tab
 
-/** The kinds on the Seasonal tab, which are on the Cows tab too. The tab is left out while there are none. */
-const SEASONAL_COWS = COW_TYPES.filter((cow) => cow.seasonal === true)
+/** The kinds on the Cows tab: those in play this season (`cowInSeason`). */
+const COWS_TAB_COWS = COW_TYPES.filter(cowInSeason)
+
+/**
+ * The kinds on the Seasonal tab, all year: every holiday kind, also on the Cows tab while in season. The tab is left
+ * out while there are none.
+ */
+const SEASONAL_COWS = COW_TYPES.filter((cow) => cow.season !== undefined)
 
 /** `cows`, commonest first. */
 function cowsByRarity(cows: CowType[]): CowType[] {
@@ -574,7 +580,7 @@ type RedeemTab = 'rewards' | 'cows' | 'seasonal' | 'stats'
 
 const TABS_ID = 'redeem_tabs'
 
-/** Seasonal (seasonal cows) only while COW_TYPES has a seasonal kind. */
+/** Seasonal (holiday cows) only while COW_TYPES has a holiday kind. */
 const TABS: Array<{ tab: RedeemTab; label: string }> = (
   [
     { tab: 'rewards', label: 'Rewards' },
@@ -592,11 +598,12 @@ const TABS: Array<{ tab: RedeemTab; label: string }> = (
  * Rewards, laid out like a battle pass: a reward card per tier above a track, with the alien head marking this
  * player's progress along it (`samples/`), and the daily bonus card under it (`DailyBonusCard`: ready or claimed,
  * the streak, the countdown to 00:00 UTC); the cards are placeholders, and redeeming is not built yet. Cows: a
- * card per kind of cow (`COW_TYPES`, seasonal ones included) with its portrait, name and rarity, golden once this
- * player has found it golden, a silhouette until found (`getLocalPlayerCows`). Seasonal, only while there is a
- * seasonal kind (`seasonal`): how many seasonal cows this player has abducted in all, and the seasonal kinds' cards
- * again with how many of each. Stats: a card per lifetime count from this player's save
- * (`getLocalPlayerStats`): gifts eaten, corn eaten, tabloids read, cows probed and times crashed.
+ * card per kind of cow in play this season (`cowInSeason`: a holiday kind only in its season) with its portrait, name
+ * and rarity, golden once this player has found it golden, a silhouette until found (`getLocalPlayerCows`). Seasonal,
+ * only while there is a holiday kind (`season`), all year: how many seasonal cows this player has abducted in all,
+ * and the holiday kinds' cards again with how many of each. Stats: a card per lifetime count from this player's save
+ * (`getLocalPlayerStats`): gifts eaten (at Christmas, or once some were eaten), corn eaten, tabloids read, cows
+ * probed and times crashed.
  */
 class RedeemLayer extends Layer {
   constructor() {
@@ -758,7 +765,7 @@ class RedeemLayer extends Layer {
 
   private cowsBody() {
     const cows = getLocalPlayerCows()
-    const kinds = COW_TYPES.filter((cow) => (cows?.get(cow.id)?.count ?? 0) > 0 && cow.placeholder !== true)
+    const kinds = COWS_TAB_COWS.filter((cow) => (cows?.get(cow.id)?.count ?? 0) > 0 && cow.placeholder !== true)
     const golden = kinds.filter((cow) => (cows?.get(cow.id)?.golden ?? 0) > 0).length
     return (
       <Column key="cows_body" width="100%" flexGrow={1} spacing={8} justifyContent="center" alignItems="center">
@@ -772,12 +779,12 @@ class RedeemLayer extends Layer {
         ) : (
           <Summary
             id="cows_total"
-            count={`${kinds.length} / ${COW_TYPES.length}`}
+            count={`${kinds.length} / ${COWS_TAB_COWS.length}`}
             label={golden > 0 ? `cows found, ${golden} golden` : 'cows found'}
             countColor={POPUP_COLOR_ACCENT}
           />
         )}
-        {this.cowGrid('cows_cards', COW_TYPES, cows, false)}
+        {this.cowGrid('cows_cards', COWS_TAB_COWS, cows, false)}
       </Column>
     )
   }
