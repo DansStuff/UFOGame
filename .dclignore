@@ -36,13 +36,12 @@ assets/images/ui-component-kit/sprites-progress-radial-*.png
 assets/images/ui-component-kit/sprites-progress-square*.png
 assets/images/ui-component-kit/colorPicker-*.png
 
-# The normal planet, not deployed while the festive one (PlanetFestive.gltf, main.composite) is the default.
-# Remove these lines when Planet.gltf goes back into main.composite.
+# season:begin
+# Written by `npm run season` (tools/season.mjs), do not edit: models christmas does not use.
 assets/scene/Models/Planet.gltf
 assets/scene/Models/Planet.bin
-# Corn, replaced by presents for the holidays (cornField count 0 in src/planetProps/constants.ts).
 assets/scene/Models/PlanetProps/cornField.glb
 assets/scene/Models/PlanetProps/cornField_picked.glb
 assets/scene/Models/Cargo/corn_cob.glb
-# The normal bunker, replaced by bunker_festive.glb (BUNKER_MODEL in src/crash/constants.ts).
 assets/scene/Models/Bunker/bunker.glb
+# season:end
