@@ -25,6 +25,7 @@ import {
 import { DAILY_BONUS_FIRST, DAILY_BONUS_MAX, DAILY_BONUS_STEP, SAMPLE_REWARD_TIERS } from '../../samples/constants'
 import type { CowTally } from '../../samples/state'
 import { dailyBonusAmount } from '../../samples/daily'
+import { IS_CHRISTMAS } from '../../season'
 import { playSfx } from '../../sfx'
 import {
   COWS_CARD_GAP,
@@ -691,7 +692,10 @@ class RedeemLayer extends Layer {
           />
         ) : (
           [
-            <StatCard key="stat_gifts" id="gifts" label="Gifts eaten?" value={stats.giftsEaten} />,
+            // Gifts only grow at Christmas: the rest of the year the card stays for players who ate some.
+            ...(IS_CHRISTMAS || stats.giftsEaten > 0
+              ? [<StatCard key="stat_gifts" id="gifts" label="Gifts eaten?" value={stats.giftsEaten} />]
+              : []),
             <StatCard key="stat_corn" id="corn" label="Corn eaten" value={stats.cornEaten} />,
             <StatCard key="stat_tabloids" id="tabloids" label="Tabloids read" value={stats.tabloidsRead} />,
             <StatCard key="stat_probes" id="probes" label="Cows probed" value={stats.probes} />,

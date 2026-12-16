@@ -4,6 +4,7 @@
  */
 import { Color4 } from '@dcl/sdk/math'
 import type { CargoKind } from '../cargo/constants'
+import { IS_CHRISTMAS } from '../season'
 import { TABLOID_BATCH_SECONDS } from '../tabloids/constants'
 
 export type PlanetPropKind =
@@ -92,8 +93,8 @@ export const LANDMARK_DANGER_RING_LIFT_METERS = 0.3
 
 export const PLANET_PROPS: Record<PlanetPropKind, PlanetPropConfig> = {
   cornField: {
-    // Replaced by presents for the holidays.
-    count: 0,
+    // Presents grow in their place at Christmas.
+    count: IS_CHRISTMAS ? 0 : 19,
     zoneRadiusDegrees: 5,
     // A field grows a new cob this long after giving one up.
     cooldownSeconds: 5,
@@ -108,8 +109,8 @@ export const PLANET_PROPS: Record<PlanetPropKind, PlanetPropConfig> = {
     depletedColor: Color4.create(0.45, 0.33, 0.18, 1)
   },
   present: {
-    // Where the corn fields were, for the holidays.
-    count: 19,
+    // Where the corn fields are the rest of the year, at Christmas only.
+    count: IS_CHRISTMAS ? 19 : 0,
     zoneRadiusDegrees: 5,
     // A new present appears this long after the last one was taken.
     cooldownSeconds: 5,
