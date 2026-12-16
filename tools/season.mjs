@@ -1,28 +1,28 @@
 // Switches the scene to a seasonal promotion, or shows which season it is dressed for:
-//   npm run season                 # which season, and whether every file agrees
+//   npm run season                 # which season, and whether .dclignore agrees
 //   npm run season -- christmas    # dress the scene for Christmas
 //   npm run season -- normal       # back to the normal game
 //
-// Code reads SEASON from src/season.ts, so the snow, hats, cows, presents, bunker and lights follow it. This script
-// writes SEASON there and also switches what code cannot: the Planet entity's model in assets/scene/main.composite
-// (the runtime may load the composite before any code runs) and the season block of .dclignore, which keeps the
-// models the season does not use out of the deploy. Rebuild and deploy afterwards.
-// Seasonal entities placed in the Creator Hub (HUB_ENTITIES) are not touched: show or hide them there.
+// Code reads SEASON from src/season.ts, so the snow, hats, cows, presents and bunker follow it. This script writes
+// SEASON there and the season block of .dclignore, which keeps the models the season's code does not use out of the
+// deploy. It never touches main.composite: what is placed in the Creator Hub (the planet's model, the ship's
+// Christmas lights) is switched there by hand, and the script prints those steps (HUB_STEPS) as a reminder.
+// Rebuild and deploy afterwards.
 //
-// To add a season: add it to `Season` in src/season.ts and a row to SEASONS below.
+// To add a season: add it to `Season` in src/season.ts and a row to SEASONS and HUB_STEPS below.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const SEASON_FILE = join(root, 'src', 'season.ts')
-const COMPOSITE_FILE = join(root, 'assets', 'scene', 'main.composite')
 const DCLIGNORE_FILE = join(root, '.dclignore')
 
-/** Models only Christmas uses. */
+/**
+ * Models only Christmas code loads. Models the Creator Hub places (PlanetFestive.gltf, ChristmasLights.glb) are not
+ * listed in either list, so they deploy whichever season it is and the Hub can always find them.
+ */
 const CHRISTMAS_ONLY = [
-  'assets/scene/Models/PlanetFestive.gltf',
-  'assets/scene/Models/PlanetFestive.bin',
   'assets/scene/Models/Bunker/bunker_festive.glb',
   'assets/scene/Models/Cargo/present.glb',
   'assets/scene/Models/Cosmetics/santa_hat.glb',
@@ -30,26 +30,30 @@ const CHRISTMAS_ONLY = [
   'assets/images/snowflake.png'
 ]
 
-/** Models the normal game uses that Christmas swaps out (planet, corn, bunker). */
+/** Models only the normal game's code loads, which Christmas swaps out (corn, bunker). */
 const NORMAL_ONLY = [
-  'assets/scene/Models/Planet.gltf',
-  'assets/scene/Models/Planet.bin',
   'assets/scene/Models/PlanetProps/cornField.glb',
   'assets/scene/Models/PlanetProps/cornField_picked.glb',
   'assets/scene/Models/Cargo/corn_cob.glb',
   'assets/scene/Models/Bunker/bunker.glb'
 ]
 
-/**
- * Seasonal entities authored in the Creator Hub, which this script leaves alone: switch them there. Their models
- * stay out of the season lists above, so they deploy whichever season it is.
- */
-const HUB_ENTITIES = { christmas: ['ChristmasLights'] }
-
-/** Per season: the planet model, and the files left out of the deploy. */
+/** Per season: the files left out of the deploy. */
 const SEASONS = {
-  normal: { planet: 'assets/scene/Models/Planet.gltf', ignore: CHRISTMAS_ONLY },
-  christmas: { planet: 'assets/scene/Models/PlanetFestive.gltf', ignore: NORMAL_ONLY }
+  normal: { ignore: CHRISTMAS_ONLY },
+  christmas: { ignore: NORMAL_ONLY }
+}
+
+/** Per season: what to switch by hand in the Creator Hub (main.composite). */
+const HUB_STEPS = {
+  normal: [
+    'Planet: set its GltfContainer to assets/scene/Models/Planet.gltf',
+    'ChristmasLights: hide or delete it'
+  ],
+  christmas: [
+    'Planet: set its GltfContainer to assets/scene/Models/PlanetFestive.gltf',
+    'ChristmasLights: show it (a child of Ship at identity, ChristmasLights.glb, no colliders)'
+  ]
 }
 
 const SEASON_LINE = /^export const SEASON: Season = '([a-z]+)'$/m
@@ -76,32 +80,6 @@ function writeSeason(season) {
   const typeLine = text.match(/^export type Season = (.+)$/m)
   if (!typeLine || !typeLine[1].includes(`'${season}'`)) fail(`'${season}' is not in the Season type in src/season.ts`)
   writeFileSync(SEASON_FILE, text.replace(SEASON_LINE, `export const SEASON: Season = '${season}'`))
-}
-
-/** The Planet entity's GltfContainer in the composite, found through its Name. */
-function planetModel(composite) {
-  const component = (name) => composite.components.find((entry) => entry.name === name)
-  const names = component('core-schema::Name')?.data ?? {}
-  const id = Object.keys(names).find((key) => names[key].json.value === 'Planet')
-  if (id === undefined) fail('no entity named Planet in main.composite')
-  const gltf = component('core::GltfContainer')?.data?.[id]
-  if (gltf === undefined) fail('the Planet entity has no GltfContainer in main.composite')
-  return gltf.json
-}
-
-function readComposite() {
-  const text = readFileSync(COMPOSITE_FILE, 'utf8')
-  return { text, composite: JSON.parse(text) }
-}
-
-/** Rewrites only the planet's `src` string, so the rest of the file stays byte for byte as the Creator Hub wrote it. */
-function writePlanet(src) {
-  const { text, composite } = readComposite()
-  const current = planetModel(composite).src
-  if (current === src) return
-  const from = `"src": ${JSON.stringify(current)}`
-  if (text.split(from).length !== 2) fail(`expected ${from} exactly once in main.composite`)
-  writeFileSync(COMPOSITE_FILE, text.replace(from, `"src": ${JSON.stringify(src)}`))
 }
 
 /** The lines between the season markers in .dclignore, or null when there is no block. */
@@ -136,13 +114,12 @@ function writeIgnoreBlock(season, files) {
 
 /** What disagrees with `season`, one line each. */
 function mismatches(season) {
-  const want = SEASONS[season]
   const problems = []
-  const planet = planetModel(readComposite().composite).src
-  if (planet !== want.planet) problems.push(`main.composite loads ${planet}, ${season} wants ${want.planet}`)
   const ignored = readIgnoreBlock()
   if (ignored === null) problems.push('.dclignore has no season block')
-  else if (ignored.join('\n') !== want.ignore.join('\n')) problems.push(`.dclignore's season block is not ${season}'s`)
+  else if (ignored.join('\n') !== SEASONS[season].ignore.join('\n')) {
+    problems.push(`.dclignore's season block is not ${season}'s`)
+  }
   return problems
 }
 
@@ -159,19 +136,15 @@ if (requested === undefined) {
 }
 
 if (!(requested in SEASONS)) fail(`unknown season '${requested}'; one of: ${Object.keys(SEASONS).join(', ')}`)
-const season = SEASONS[requested]
-for (const file of [season.planet, ...CHRISTMAS_ONLY, ...NORMAL_ONLY]) {
+for (const file of [...CHRISTMAS_ONLY, ...NORMAL_ONLY]) {
   if (!existsSync(join(root, file))) fail(`missing ${file}`)
 }
 
 writeSeason(requested)
-writePlanet(season.planet)
-writeIgnoreBlock(requested, season.ignore)
+writeIgnoreBlock(requested, SEASONS[requested].ignore)
 const problems = mismatches(requested)
 if (problems.length > 0) fail(problems.join('; '))
-console.log(`Season: ${current} -> ${requested}. Planet: ${season.planet}.`)
-for (const [owner, names] of Object.entries(HUB_ENTITIES)) {
-  const action = owner === requested ? 'Show' : 'Hide or delete'
-  console.log(`  Creator Hub: ${action} ${names.join(', ')} yourself (${owner} only).`)
-}
-console.log('Rebuild and deploy to ship it.')
+console.log(`Season: ${current} -> ${requested}.`)
+console.log('Now switch these in the Creator Hub by hand:')
+for (const step of HUB_STEPS[requested] ?? []) console.log(`  - ${step}`)
+console.log('Then rebuild and deploy to ship it.')

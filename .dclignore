@@ -38,8 +38,6 @@ assets/images/ui-component-kit/colorPicker-*.png
 
 # season:begin
 # Written by `npm run season` (tools/season.mjs), do not edit: models christmas does not use.
-assets/scene/Models/Planet.gltf
-assets/scene/Models/Planet.bin
 assets/scene/Models/PlanetProps/cornField.glb
 assets/scene/Models/PlanetProps/cornField_picked.glb
 assets/scene/Models/Cargo/corn_cob.glb
