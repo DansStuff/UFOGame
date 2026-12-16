@@ -52,6 +52,7 @@ import {
 import { ACTIVITY_RECALL_HEIGHT_METERS } from '../player/constants'
 import { playSfx } from '../sfx'
 import { shownPropDirection } from '../planetProps'
+import { IS_CHRISTMAS } from '../season'
 import { SHIP_CENTER_X, SHIP_CENTER_Z, SIMULATION_MAX_DELTA_SECONDS } from '../ship/constants'
 import { rotationWithUp, rotationWithUpFacing } from '../sphere/geometry'
 import { shipPlanetDirection } from '../surfaceZones/geometry'
@@ -404,8 +405,8 @@ function spawnPatient(): void {
     scale: Vector3.create(ALIEN_HEAD_SCALE, ALIEN_HEAD_SCALE, ALIEN_HEAD_SCALE)
   }
   addModel(copy, ALIEN_HEAD_MODEL_SRC, headPlacement)
-  // Holiday branch: the patient wears the players' Santa hat too.
-  addModel(copy, SANTA_HAT_MODEL_SRC, headPlacement)
+  // At Christmas the patient wears the players' Santa hat too.
+  if (IS_CHRISTMAS) addModel(copy, SANTA_HAT_MODEL_SRC, headPlacement)
   spawned.push(copy)
 }
 
