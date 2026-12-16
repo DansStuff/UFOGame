@@ -142,7 +142,16 @@ export const WIND_COLOR_BLUE = 1
 /** Albedo alpha. It stays at this value for the whole life of the plane. */
 export const WIND_COLOR_ALPHA = 0.55
 
-// MARK: Snow (holiday)
+// MARK: Christmas lights
+
+/**
+ * Two sagging strands of glowing bulbs across each gap in the ship's glass wall, at Christmas only
+ * (`christmasLights.ts`). Modelled in the ship's own space (blender/scripts/christmas_lights.py), so it is a child of
+ * the Ship entity at identity.
+ */
+export const CHRISTMAS_LIGHTS_MODEL = 'assets/scene/Models/ChristmasLights.glb'
+
+// MARK: Snow (Christmas)
 
 /**
  * Snowflakes around the ship (`snow.ts`). Like the wind planes they are children of the planet, so they stream past
