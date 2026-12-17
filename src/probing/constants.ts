@@ -34,7 +34,6 @@ export const GUIDE_BEAM_WIDTH = 0.9
  */
 export const GUIDE_BEAM_TILE_LENGTH = GUIDE_BEAM_WIDTH * 2
 export const GUIDE_BEAM_EMISSIVE_COLOR = { r: 1, g: 1, b: 0 }
-export const GUIDE_BEAM_EMISSIVE_INTENSITY = 1
 /** The player counts as aboard while their feet are within these ship-local heights of the deck. */
 export const GUIDE_BEAM_MIN_LOCAL_Y = -PROBE_MINIGAME_MAX_BELOW_SHIP_METERS
 export const GUIDE_BEAM_MAX_LOCAL_Y = 10

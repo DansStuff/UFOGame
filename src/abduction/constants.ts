@@ -295,6 +295,19 @@ export const ABDUCTABLE_ARROW_MAX_ANGLE_DEGREES = 42
 export const ARROW_HIDE_ANGLE_DEGREES = 6
 
 /**
+ * CompassArrow and the probe guide beam glow in a bouncing pulse: emissive intensity
+ * GUIDE_PULSE_MAX_INTENSITY * |sin|, one bounce from 0 up and back every GUIDE_PULSE_BOUNCE_SECONDS.
+ * The intensity is rounded to GUIDE_PULSE_STEP so materials are only rewritten when it visibly changes.
+ */
+export const GUIDE_PULSE_MAX_INTENSITY = 1.5
+export const GUIDE_PULSE_BOUNCE_SECONDS = 0.8
+export const GUIDE_PULSE_STEP = 0.05
+
+/** CompassArrow's material, overriding its glTF's dim NeonGreen so its glow can pulse. */
+export const COMPASS_ARROW_ALBEDO_COLOR = { r: 0, g: 0.39, b: 0.0128, a: 1 }
+export const COMPASS_ARROW_EMISSIVE_COLOR = { r: 0, g: 1, b: 0.033 }
+
+/**
  * The abductable rises toward the ship while the angle from the planet center
  * is within this many degrees. 0 is directly under the ship.
  */
