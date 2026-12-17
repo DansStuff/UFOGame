@@ -426,12 +426,12 @@ export const PROBE_REWARD_OUTLINE_PIXELS = 3
 /**
  * "Daily Bonus! +N", in PROBE_REWARD_GOLDEN_COLOR, when this player's probe claims the daily bonus (`samples/daily.ts`).
  * It starts PROBE_DAILY_BONUS_RISE_PERCENT of the screen height above the circle that claimed it, so it clears that
- * probe's own "+N", holds in place for PROBE_DAILY_BONUS_HOLD_FRACTION of its flight so it can be read, then flies to
+ * probe's own "+N", plays the reward chime, holds in place for PROBE_DAILY_BONUS_HOLD_FRACTION of its flight so it can be read, then flies to
  * the Redeem Samples button like the others.
  */
 export const PROBE_DAILY_BONUS_FONT_SIZE = 64
-export const PROBE_DAILY_BONUS_FLY_SECONDS = 2
-export const PROBE_DAILY_BONUS_HOLD_FRACTION = 0.6
+export const PROBE_DAILY_BONUS_FLY_SECONDS = 3
+export const PROBE_DAILY_BONUS_HOLD_FRACTION = 0.75
 export const PROBE_DAILY_BONUS_RISE_PERCENT = 12
 
 // MARK: Cow samples bar
