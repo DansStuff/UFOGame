@@ -316,7 +316,7 @@ function GoalCard(props: { key?: string; samples: number | null }) {
 const DAILY_CHIP_DAYS = Math.max(1, Math.ceil((DAILY_BONUS_MAX - DAILY_BONUS_FIRST) / DAILY_BONUS_STEP) + 1)
 
 /** "05:12:09". */
-function formatCountdown(ms: number): string {
+export function formatCountdown(ms: number): string {
   const total = Math.max(0, Math.floor(ms / 1000))
   const pad = (n: number) => `${n}`.padStart(2, '0')
   return `${pad(Math.floor(total / 3600))}:${pad(Math.floor(total / 60) % 60)}:${pad(total % 60)}`

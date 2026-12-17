@@ -5,7 +5,7 @@ import ReactEcs, { PositionUnit, UiEntity } from '@dcl/sdk/react-ecs'
 import { Layer, Row, ZoneType, easingFunctions, lerp } from '@stom66/dcl-ui-component-kit'
 import { cowLuck } from '../../abduction/models'
 import { crewPlayerCount } from '../../player/crew'
-import { getLocalPlayerSamples } from '../../samples'
+import { getLocalPlayerDailyBonus, getLocalPlayerSamples } from '../../samples'
 import { OutlinedText } from '../components/outlinedText'
 import { withClick } from '../../sfx'
 import {
@@ -19,6 +19,9 @@ import {
   HUD_CREW_PULSE_SECONDS,
   HUD_CREW_RARITY_FONT_SIZE,
   HUD_CREW_WIDTH,
+  HUD_DAILY_BONUS_FONT_SIZE,
+  HUD_DAILY_STATUS_FONT_SIZE,
+  HUD_DAILY_WIDTH,
   HUD_PAYOUT_FADE_FRACTION,
   HUD_PAYOUT_FONT_SIZE,
   HUD_PAYOUT_GAP,
@@ -60,7 +63,7 @@ import {
   PROBE_REWARD_COLOR,
   PROBE_REWARD_OUTLINE_COLOR
 } from '../constants'
-import { redeemLayer } from './redeem.layer'
+import { formatCountdown, redeemLayer } from './redeem.layer'
 import { settingsLayer } from './settings.layer'
 import { tutorialLayer } from './tutorial.layer'
 
@@ -229,6 +232,46 @@ function CrewLabel(props: { now: number; dim: boolean }) {
 
 // MARK: Payout
 
+/**
+ * The daily bonus label: floating outlined text between the crew label and Replay Tutorial. While today's bonus waits
+ * for this player's first probe, "Daily Bonus +N" in gold over "Available"; once claimed, tomorrow's bonus over the
+ * countdown to 00:00 UTC (this client's clock). Empty while the save loads. `dim` draws it as if under the popup
+ * backdrop.
+ */
+function DailyLabel(props: { now: number; dim: boolean }) {
+  const daily = getLocalPlayerDailyBonus(props.now)
+  const ready = daily !== null && !daily.claimedToday
+  const bonus = daily === null ? '' : `Daily Bonus +${ready ? daily.bonus : daily.tomorrowBonus}`
+  const status = daily === null ? '' : ready ? 'Available' : formatCountdown(daily.msUntilReset)
+  return (
+    <UiEntity
+      key="hud_daily"
+      uiTransform={{
+        width: HUD_DAILY_WIDTH,
+        height: HUD_BUTTON_SIZE,
+        flexDirection: 'column',
+        flexShrink: 0,
+        pointerFilter: 'none'
+      }}
+    >
+      <CrewLine
+        id="hud_daily_bonus"
+        value={bonus}
+        fontSize={HUD_DAILY_BONUS_FONT_SIZE}
+        color={ready ? POPUP_COLOR_GOLD : POPUP_COLOR_TEXT}
+        dim={props.dim}
+      />
+      <CrewLine
+        id="hud_daily_status"
+        value={status}
+        fontSize={HUD_DAILY_STATUS_FONT_SIZE}
+        color={ready ? POPUP_COLOR_ACCENT : POPUP_COLOR_TEXT}
+        dim={props.dim}
+      />
+    </UiEntity>
+  )
+}
+
 /** This player's sample total last frame, or null before it has loaded. */
 let lastTotal: number | null = null
 /** The payout on show: samples gained, and Date.now() when it last grew. */
@@ -341,7 +384,8 @@ function RedeemSpotlight(props: { now: number }) {
 
 // MARK: HudButtonsLayer
 /**
- * Top-right round icon buttons in the popup palette, after the crew label (`CrewLabel`), all in one panel
+ * Top-right round icon buttons in the popup palette, after the crew label (`CrewLabel`) and the daily bonus label
+ * (`DailyLabel`), all in one panel
  * (HUD_PANEL_*): Replay Tutorial (a text button) replays the tutorial from its first page, the cow opens the redeem samples window, the gear
  * opens settings. Under the cow, a small "+N" shows every payout this player gets
  * (`PayoutText`), so a player who is not probing still sees the crew earning for them. The icons are full-color images
@@ -349,7 +393,7 @@ function RedeemSpotlight(props: { now: number }) {
  * src/ui/behaviors.ts slides the row away while any popup is open.
  *
  * For the tutorial's last step, `setRedeemSpotlight(true)` lifts the row over the popup backdrop and spotlights the
- * cow button (`RedeemSpotlight`), drawing the crew label, Replay Tutorial and the gear as if still under the backdrop, where
+ * cow button (`RedeemSpotlight`), drawing the crew label, the daily label, Replay Tutorial and the gear as if still under the backdrop, where
  * they cannot be clicked. `onRedeemClicked` listeners hear every click on the cow button, before the cow window opens.
  */
 class HudButtonsLayer extends Layer {
@@ -391,6 +435,7 @@ class HudButtonsLayer extends Layer {
       >
         <Row key="hud_buttons" spacing={HUD_BUTTON_GAP} width="auto" height="auto" alignItems="flex-start">
           <CrewLabel now={now} dim={spotlit} />
+          <DailyLabel now={now} dim={spotlit} />
           <HudIconButton
             key="hud_tutorial"
             id="btn_tutorial_replay"
@@ -435,7 +480,7 @@ function virtualCanvasHeight(): number {
 
 /**
  * Center of the Redeem Samples button, in percent of the screen from the left and the top,
- * worked out from this layer's layout: [crew label][gap][Tutorial][gap][Redeem][gap][Settings] inside the panel's edge and padding,
+ * worked out from this layer's layout: [crew label][gap][daily label][gap][Tutorial][gap][Redeem][gap][Settings] inside the panel's edge and padding,
  * against the zone's top-right inset, buttons HUD_BUTTON_SIZE_VH square. Pixel insets assume the canvas is scaled to fit
  * its height, which holds on screens at least as wide as the virtual canvas.
  */

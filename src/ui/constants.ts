@@ -135,6 +135,15 @@ export const HUD_CREW_PULSE_SCALE = 1.3
 export const HUD_CREW_PULSE_SECONDS = 0.6
 
 /**
+ * The daily bonus label between the crew label and Replay Tutorial, styled like the crew label: the bonus on top
+ * (today's while it waits, gold; tomorrow's once claimed), "Available" (alien lime) or the countdown to 00:00 UTC
+ * under it. As tall as the buttons; virtual pixels otherwise.
+ */
+export const HUD_DAILY_WIDTH = 250
+export const HUD_DAILY_BONUS_FONT_SIZE = 30
+export const HUD_DAILY_STATUS_FONT_SIZE = 26
+
+/**
  * The payout "+N" under the Redeem Samples button whenever this player's sample total goes up, from anyone's probe or
  * the daily bonus. Increases within HUD_PAYOUT_MERGE_SECONDS of the last one add to the number shown and restart it,
  * so a busy crew shows one climbing number. Pops in, holds, then fades over its last HUD_PAYOUT_FADE_FRACTION.
