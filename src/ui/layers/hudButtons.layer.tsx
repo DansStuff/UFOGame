@@ -264,7 +264,7 @@ function dailyEdge(now: number): Color4 {
 
 /**
  * The daily bonus button. While today's bonus waits for this player's first probe, "Daily Bonus +N" in gold over
- * "Available", its edge pulsing violet to gold (`dailyEdge`); once claimed, tomorrow's bonus over the countdown to 00:00 UTC (this client's clock).
+ * "Available", its edge pulsing violet to gold (`dailyEdge`); once claimed, tomorrow's bonus over "in" and the countdown to 00:00 UTC (this client's clock).
  * Blank while the save loads. Opens the cow window on its Rewards tab, where the daily bonus card is. `dim` draws it
  * as if under the popup backdrop.
  */
@@ -272,7 +272,7 @@ function DailyButton(props: { now: number; dim: boolean }) {
   const daily = getLocalPlayerDailyBonus(props.now)
   const ready = daily !== null && !daily.claimedToday
   const bonus = daily === null ? '' : `Daily Bonus +${ready ? daily.bonus : daily.tomorrowBonus}`
-  const status = daily === null ? '' : ready ? 'Available' : formatCountdown(daily.msUntilReset)
+  const status = daily === null ? '' : ready ? 'Available' : `in ${formatCountdown(daily.msUntilReset)}`
   return (
     <HudIconButton
       key="hud_daily"
