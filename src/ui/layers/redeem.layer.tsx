@@ -7,6 +7,7 @@ import {
   Layer,
   ProgressBar,
   Row,
+  setActiveTab,
   Tabs,
   Text,
   ZoneType,
@@ -625,7 +626,7 @@ function StatCard(props: { key?: string; id: string; label: string; value: numbe
 
 // MARK: Tabs
 
-type RedeemTab = 'rewards' | 'cows' | 'seasonal' | 'stats'
+export type RedeemTab = 'rewards' | 'cows' | 'seasonal' | 'stats'
 
 const TABS_ID = 'redeem_tabs'
 
@@ -655,6 +656,8 @@ const TABS: Array<{ tab: RedeemTab; label: string }> = (
  * probed and times crashed.
  */
 class RedeemLayer extends Layer {
+  private switchingTab = false
+
   constructor() {
     super({
       id: 'redeem',
@@ -672,7 +675,14 @@ class RedeemLayer extends Layer {
     return !this.visibility.isHidden
   }
 
-  open(): void {
+  /** Opens on `tab` (the last tab shown, or Rewards, without one), or switches an open window to it. */
+  open(tab?: RedeemTab): void {
+    if (tab !== undefined) {
+      // setActiveTab calls onChange, which clicks for a tab press; this switch already clicked on the HUD button.
+      this.switchingTab = true
+      setActiveTab(TABS_ID, tab)
+      this.switchingTab = false
+    }
     if (this.isOpen) return
     playSfx('uiWhooshIn')
     popupBackdropLayer.open('redeem', () => this.close())
@@ -705,7 +715,9 @@ class RedeemLayer extends Layer {
           uiTransform={{ flexGrow: 1 }}
           tabHeight={REDEEM_TAB_HEIGHT}
           fontSize={REDEEM_TAB_FONT_SIZE}
-          onChange={() => playSfx('uiClick')}
+          onChange={() => {
+            if (!this.switchingTab) playSfx('uiClick')
+          }}
           tabs={TABS.map((entry) => ({
             id: entry.tab,
             label: entry.label,

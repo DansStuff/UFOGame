@@ -67,6 +67,9 @@ export const HUD_BUTTON_SIZE = `${HUD_BUTTON_SIZE_VH}vh` as const
 /** Side of the icon inside each top-right button. */
 export const HUD_BUTTON_ICON_SIZE = '9vh'
 
+/** Inset of the two text lines on the rarity and daily buttons from the button's top and bottom, in virtual pixels. */
+export const HUD_BUTTON_LINES_INSET = 10
+
 /**
  * The top-right buttons' icons: full-color cartoon art cut from one generated sheet (originals in references/ui/),
  * shrunk to 256 px by tools/shrink_ui_image.py.
@@ -76,7 +79,7 @@ export const HUD_SETTINGS_ICON = 'assets/images/ui/icon_gear.png'
 
 /**
  * The Replay Tutorial button, left of the cow: a text label instead of an icon, on two lines so the button stays as
- * tall as the others, in the theme font with a dark outline like the crew label. Width in percent of screen height,
+ * tall as the others, in the theme font with a dark outline like the rarity button. Width in percent of screen height,
  * like the buttons; font size and outline in virtual pixels.
  */
 export const HUD_TUTORIAL_LABEL = 'Replay\nTutorial'
@@ -91,7 +94,7 @@ export const HUD_BUTTON_GAP = 12
 export const HUD_ZONE_INSET = 8
 
 /**
- * The panel holding the crew label and both buttons together: a darker, see-through indigo than the buttons (the
+ * The panel holding all the top-right buttons together: a darker, see-through indigo than the buttons (the
  * popups' well color), a violet edge HUD_PANEL_BORDER wide, HUD_PANEL_PADDING inside it, and corners that follow the
  * buttons' (POPUP_RADIUS plus the padding). Virtual pixels.
  */
@@ -122,26 +125,26 @@ export const HUD_SPOTLIGHT_CAPTION_GAP = 30
 export const HUD_SPOTLIGHT_CAPTION_FONT_SIZE = 40
 
 /**
- * The crew label left of the top-right buttons, in their panel: outlined text, right-aligned. The rarity multiplier
- * on top (gold once the crew boosts it), the player count under it. As tall as the buttons; virtual pixels otherwise.
- * When the multiplier changes, its line pops HUD_CREW_PULSE_SCALE times bigger and eases back over
- * HUD_CREW_PULSE_SECONDS.
+ * The rarity button, first in the top-right panel: outlined text, centered. The rarity multiplier on top (gold once
+ * the crew boosts it), the player count under it. Width in percent of screen height like the buttons; font sizes and
+ * outline in virtual pixels. When the multiplier changes, its line pops HUD_CREW_PULSE_SCALE times bigger and eases
+ * back over HUD_CREW_PULSE_SECONDS.
  */
-export const HUD_CREW_WIDTH = 280
-export const HUD_CREW_RARITY_FONT_SIZE = 40
-export const HUD_CREW_PLAYERS_FONT_SIZE = 26
+export const HUD_CREW_WIDTH = '23vh' as const
+export const HUD_CREW_RARITY_FONT_SIZE = 36
+export const HUD_CREW_PLAYERS_FONT_SIZE = 24
 export const HUD_CREW_OUTLINE_PIXELS = 2
 export const HUD_CREW_PULSE_SCALE = 1.3
 export const HUD_CREW_PULSE_SECONDS = 0.6
 
 /**
- * The daily bonus label between the crew label and Replay Tutorial, styled like the crew label: the bonus on top
- * (today's while it waits, gold; tomorrow's once claimed), "Available" (alien lime) or the countdown to 00:00 UTC
- * under it. As tall as the buttons; virtual pixels otherwise.
+ * The daily bonus button between the rarity button and Replay Tutorial, styled like it: the bonus on top (today's
+ * while it waits, gold; tomorrow's once claimed), "Available" (alien lime) or the countdown to 00:00 UTC under it.
+ * Its edge is gold while the bonus waits. Width in percent of screen height; font sizes in virtual pixels.
  */
-export const HUD_DAILY_WIDTH = 250
-export const HUD_DAILY_BONUS_FONT_SIZE = 30
-export const HUD_DAILY_STATUS_FONT_SIZE = 26
+export const HUD_DAILY_WIDTH = '25vh' as const
+export const HUD_DAILY_BONUS_FONT_SIZE = 28
+export const HUD_DAILY_STATUS_FONT_SIZE = 24
 
 /**
  * The payout "+N" under the Redeem Samples button whenever this player's sample total goes up, from anyone's probe or
@@ -310,6 +313,25 @@ export const SETTINGS_ROW_HEIGHT = 72
 export const SETTINGS_ROW_GAP = 12
 export const SETTINGS_ROW_FONT_SIZE = 20
 export const SETTINGS_TOGGLE_HEIGHT = 40
+
+// MARK: Rarity
+
+/**
+ * The rarity popup (rarity.layer.tsx), opened from the top-right rarity button: width (its height fits its content),
+ * padding, title row, wrapped paragraphs (each a fixed number of lines tall, RARITY_PARAGRAPH_LINE_HEIGHT each), and
+ * the row of crew size chips. Virtual pixels.
+ */
+export const RARITY_PANEL_WIDTH = 720
+export const RARITY_PADDING = 28
+export const RARITY_HEADER_HEIGHT = POPUP_CLOSE_SIZE
+export const RARITY_TITLE_FONT_SIZE = 28
+export const RARITY_PARAGRAPH_FONT_SIZE = 20
+export const RARITY_PARAGRAPH_LINE_HEIGHT = 28
+export const RARITY_PARAGRAPH_GAP = 16
+export const RARITY_CHIP_HEIGHT = 84
+export const RARITY_CHIP_GAP = 10
+export const RARITY_CHIP_VALUE_FONT_SIZE = 26
+export const RARITY_CHIP_LABEL_FONT_SIZE = 14
 
 // MARK: Tutorial
 

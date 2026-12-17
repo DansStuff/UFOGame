@@ -11,6 +11,7 @@ import { withClick } from '../../sfx'
 import {
   HUD_BUTTON_GAP,
   HUD_BUTTON_ICON_SIZE,
+  HUD_BUTTON_LINES_INSET,
   HUD_BUTTON_SIZE,
   HUD_BUTTON_SIZE_VH,
   HUD_CREW_OUTLINE_PIXELS,
@@ -66,6 +67,7 @@ import {
 import { formatCountdown, redeemLayer } from './redeem.layer'
 import { settingsLayer } from './settings.layer'
 import { tutorialLayer } from './tutorial.layer'
+import { formatMultiplier, rarityLayer } from './rarity.layer'
 
 const hudHovered = new Map<string, boolean>()
 
@@ -80,17 +82,20 @@ function dimmed(color: Color4): Color4 {
 
 /**
  * One rounded-square top-right HUD button with a full-color icon image (or, with `label`, outlined text in the theme
- * font instead, on a button `width` wide), in the popup palette like the popups'
+ * font instead, or with `content`, whatever it is given, on a button `width` wide), in the popup palette like the popups'
  * panels: indigo with a violet edge, corners rounded like the popup panels (POPUP_RADIUS), the edge alien lime and
  * the panel lighter on hover. Plays the click and calls `onClick`
- * (on press on mobile, on release on desktop, like the close button). `lit` draws it hovered; `dim` draws it as if
- * under the popup backdrop and ignores the pointer (the tutorial's cow-button step).
+ * (on press on mobile, on release on desktop, like the close button). `edge` replaces the violet edge while not
+ * hovered. `lit` draws it hovered; `dim` draws it as if under the popup backdrop and ignores the pointer (the
+ * tutorial's cow-button step).
  */
 function HudIconButton(props: {
   key?: string
   id: string
   icon?: string
   label?: string
+  content?: ReactEcs.JSX.Element
+  edge?: Color4
   width?: PositionUnit
   onClick: () => void
   lit?: boolean
@@ -110,7 +115,7 @@ function HudIconButton(props: {
         height: HUD_BUTTON_SIZE,
         borderRadius: POPUP_RADIUS,
         borderWidth: 2,
-        borderColor: shade(hovered ? POPUP_COLOR_ACCENT : POPUP_COLOR_EDGE),
+        borderColor: shade(hovered ? POPUP_COLOR_ACCENT : props.edge ?? POPUP_COLOR_EDGE),
         alignItems: 'center',
         justifyContent: 'center',
         flexShrink: 0,
@@ -130,7 +135,9 @@ function HudIconButton(props: {
         if (!isMobile()) click()
       }}
     >
-      {props.label !== undefined ? (
+      {props.content !== undefined ? (
+        props.content
+      ) : props.label !== undefined ? (
         <UiEntity
           key={`${props.id}_label`}
           uiTransform={{ width: '100%', height: '100%', flexShrink: 0, pointerFilter: 'none' }}
@@ -156,11 +163,6 @@ function HudIconButton(props: {
   )
 }
 
-/** "x1.5", "x2": the rarity multiplier without trailing zeros. */
-function formatMultiplier(luck: number): string {
-  return `x${Math.round(luck * 100) / 100}`
-}
-
 /** The multiplier last shown, and Date.now() when it last changed, for the pulse. */
 let shownLuck: number | null = null
 let luckChangedAt = 0
@@ -174,10 +176,10 @@ function luckPulse(luck: number, now: number): number {
   return lerp(HUD_CREW_PULSE_SCALE, 1, easingFunctions.easeOutCubic(t))
 }
 
-/** One right-aligned outlined line of the crew label. `dim` draws it as if under the popup backdrop. */
-function CrewLine(props: { key?: string; id: string; value: string; fontSize: number; color: Color4; dim: boolean }) {
+/** One centered outlined line of a two-line HUD button. `dim` draws it as if under the popup backdrop. */
+function ButtonLine(props: { key?: string; id: string; value: string; fontSize: number; color: Color4; dim: boolean }) {
   return (
-    <UiEntity key={props.id} uiTransform={{ width: '100%', height: '50%', pointerFilter: 'none' }}>
+    <UiEntity key={props.id} uiTransform={{ width: '100%', height: '50%', flexShrink: 0, pointerFilter: 'none' }}>
       <OutlinedText
         key={`${props.id}_text`}
         id={props.id}
@@ -186,89 +188,109 @@ function CrewLine(props: { key?: string; id: string; value: string; fontSize: nu
         color={props.dim ? dimmed(props.color) : props.color}
         outline={props.dim ? dimmed(PROBE_REWARD_OUTLINE_COLOR) : PROBE_REWARD_OUTLINE_COLOR}
         outlinePixels={HUD_CREW_OUTLINE_PIXELS}
-        textAlign="middle-right"
       />
     </UiEntity>
   )
 }
 
+/** Two outlined lines filling a HUD button, a little in from its top and bottom edges. */
+function ButtonLines(props: { key?: string; id: string; children?: ReactEcs.JSX.Element[] }) {
+  return (
+    <UiEntity
+      key={props.id}
+      uiTransform={{
+        width: '100%',
+        height: '100%',
+        flexDirection: 'column',
+        padding: { top: HUD_BUTTON_LINES_INSET, bottom: HUD_BUTTON_LINES_INSET },
+        pointerFilter: 'none'
+      }}
+    >
+      {props.children}
+    </UiEntity>
+  )
+}
+
 /**
- * The crew label: floating outlined text left of the buttons, the rarity multiplier the crew gives the next cow
- * (`cowLuck`, gold once above x1, popping when it changes) over the players in the crew (with an admin's pretend
- * players). `dim` draws it as if under the popup backdrop.
+ * The rarity button: the rarity multiplier the crew gives the next cow (`cowLuck`, gold once above x1, popping when it
+ * changes) over the players in the crew (with an admin's pretend players). Opens the rarity popup, which explains it.
+ * `dim` draws it as if under the popup backdrop.
  */
-function CrewLabel(props: { now: number; dim: boolean }) {
+function RarityButton(props: { now: number; dim: boolean }) {
   const players = crewPlayerCount()
   const luck = cowLuck(players)
   const pulse = luckPulse(luck, props.now)
   return (
-    <UiEntity
-      key="hud_crew"
-      uiTransform={{
-        width: HUD_CREW_WIDTH,
-        height: HUD_BUTTON_SIZE,
-        flexDirection: 'column',
-        flexShrink: 0,
-        pointerFilter: 'none'
-      }}
-    >
-      <CrewLine
-        id="hud_crew_rarity"
-        value={`Rarity ${formatMultiplier(luck)}`}
-        fontSize={Math.round(HUD_CREW_RARITY_FONT_SIZE * pulse)}
-        color={luck > 1 ? POPUP_COLOR_GOLD : POPUP_COLOR_TEXT}
-        dim={props.dim}
-      />
-      <CrewLine
-        id="hud_crew_players"
-        value={`(${players} ${players === 1 ? 'player' : 'players'})`}
-        fontSize={HUD_CREW_PLAYERS_FONT_SIZE}
-        color={POPUP_COLOR_TEXT}
-        dim={props.dim}
-      />
-    </UiEntity>
+    <HudIconButton
+      key="hud_rarity"
+      id="btn_rarity_open"
+      width={HUD_CREW_WIDTH}
+      dim={props.dim}
+      onClick={() => rarityLayer.open()}
+      content={
+        <ButtonLines key="hud_rarity_lines" id="hud_rarity_lines">
+          <ButtonLine
+            key="hud_crew_rarity"
+            id="hud_crew_rarity"
+            value={`Rarity ${formatMultiplier(luck)}`}
+            fontSize={Math.round(HUD_CREW_RARITY_FONT_SIZE * pulse)}
+            color={luck > 1 ? POPUP_COLOR_GOLD : POPUP_COLOR_TEXT}
+            dim={props.dim}
+          />
+          <ButtonLine
+            key="hud_crew_players"
+            id="hud_crew_players"
+            value={`(${players} ${players === 1 ? 'player' : 'players'})`}
+            fontSize={HUD_CREW_PLAYERS_FONT_SIZE}
+            color={POPUP_COLOR_TEXT}
+            dim={props.dim}
+          />
+        </ButtonLines>
+      }
+    />
   )
 }
 
-// MARK: Payout
-
 /**
- * The daily bonus label: floating outlined text between the crew label and Replay Tutorial. While today's bonus waits
- * for this player's first probe, "Daily Bonus +N" in gold over "Available"; once claimed, tomorrow's bonus over the
- * countdown to 00:00 UTC (this client's clock). Empty while the save loads. `dim` draws it as if under the popup
- * backdrop.
+ * The daily bonus button. While today's bonus waits for this player's first probe, "Daily Bonus +N" in gold over
+ * "Available", on a gold edge; once claimed, tomorrow's bonus over the countdown to 00:00 UTC (this client's clock).
+ * Blank while the save loads. Opens the cow window on its Rewards tab, where the daily bonus card is. `dim` draws it
+ * as if under the popup backdrop.
  */
-function DailyLabel(props: { now: number; dim: boolean }) {
+function DailyButton(props: { now: number; dim: boolean }) {
   const daily = getLocalPlayerDailyBonus(props.now)
   const ready = daily !== null && !daily.claimedToday
   const bonus = daily === null ? '' : `Daily Bonus +${ready ? daily.bonus : daily.tomorrowBonus}`
   const status = daily === null ? '' : ready ? 'Available' : formatCountdown(daily.msUntilReset)
   return (
-    <UiEntity
+    <HudIconButton
       key="hud_daily"
-      uiTransform={{
-        width: HUD_DAILY_WIDTH,
-        height: HUD_BUTTON_SIZE,
-        flexDirection: 'column',
-        flexShrink: 0,
-        pointerFilter: 'none'
-      }}
-    >
-      <CrewLine
-        id="hud_daily_bonus"
-        value={bonus}
-        fontSize={HUD_DAILY_BONUS_FONT_SIZE}
-        color={ready ? POPUP_COLOR_GOLD : POPUP_COLOR_TEXT}
-        dim={props.dim}
-      />
-      <CrewLine
-        id="hud_daily_status"
-        value={status}
-        fontSize={HUD_DAILY_STATUS_FONT_SIZE}
-        color={ready ? POPUP_COLOR_ACCENT : POPUP_COLOR_TEXT}
-        dim={props.dim}
-      />
-    </UiEntity>
+      id="btn_daily_open"
+      width={HUD_DAILY_WIDTH}
+      dim={props.dim}
+      edge={ready ? POPUP_COLOR_GOLD : undefined}
+      onClick={() => redeemLayer.open('rewards')}
+      content={
+        <ButtonLines key="hud_daily_lines" id="hud_daily_lines">
+          <ButtonLine
+            key="hud_daily_bonus"
+            id="hud_daily_bonus"
+            value={bonus}
+            fontSize={HUD_DAILY_BONUS_FONT_SIZE}
+            color={ready ? POPUP_COLOR_GOLD : POPUP_COLOR_TEXT}
+            dim={props.dim}
+          />
+          <ButtonLine
+            key="hud_daily_status"
+            id="hud_daily_status"
+            value={status}
+            fontSize={HUD_DAILY_STATUS_FONT_SIZE}
+            color={ready ? POPUP_COLOR_ACCENT : POPUP_COLOR_TEXT}
+            dim={props.dim}
+          />
+        </ButtonLines>
+      }
+    />
   )
 }
 
@@ -384,16 +406,16 @@ function RedeemSpotlight(props: { now: number }) {
 
 // MARK: HudButtonsLayer
 /**
- * Top-right round icon buttons in the popup palette, after the crew label (`CrewLabel`) and the daily bonus label
- * (`DailyLabel`), all in one panel
- * (HUD_PANEL_*): Replay Tutorial (a text button) replays the tutorial from its first page, the cow opens the redeem samples window, the gear
+ * Top-right buttons in the popup palette, all in one panel
+ * (HUD_PANEL_*): the rarity button (`RarityButton`) opens the rarity popup, the daily
+ * bonus button (`DailyButton`) opens the cow window on its Rewards tab, Replay Tutorial (a text button) replays the tutorial from its first page, the cow opens the redeem samples window, the gear
  * opens settings. Under the cow, a small "+N" shows every payout this player gets
  * (`PayoutText`), so a player who is not probing still sees the crew earning for them. The icons are full-color images
  * (HUD_REDEEM_ICON, HUD_SETTINGS_ICON).
  * src/ui/behaviors.ts slides the row away while any popup is open.
  *
  * For the tutorial's last step, `setRedeemSpotlight(true)` lifts the row over the popup backdrop and spotlights the
- * cow button (`RedeemSpotlight`), drawing the crew label, the daily label, Replay Tutorial and the gear as if still under the backdrop, where
+ * cow button (`RedeemSpotlight`), drawing the rarity and daily buttons, Replay Tutorial and the gear as if still under the backdrop, where
  * they cannot be clicked. `onRedeemClicked` listeners hear every click on the cow button, before the cow window opens.
  */
 class HudButtonsLayer extends Layer {
@@ -420,7 +442,7 @@ class HudButtonsLayer extends Layer {
     const now = Date.now()
     const spotlit = this.redeemSpotlit
     return (
-      // One panel around the crew label and both buttons, dimmed with them while the cow button is spotlit.
+      // One panel around all the buttons, dimmed with them while the cow button is spotlit.
       <UiEntity
         key="hud_panel"
         uiTransform={{
@@ -434,8 +456,8 @@ class HudButtonsLayer extends Layer {
         uiBackground={{ color: spotlit ? dimmed(HUD_PANEL_COLOR) : HUD_PANEL_COLOR }}
       >
         <Row key="hud_buttons" spacing={HUD_BUTTON_GAP} width="auto" height="auto" alignItems="flex-start">
-          <CrewLabel now={now} dim={spotlit} />
-          <DailyLabel now={now} dim={spotlit} />
+          <RarityButton now={now} dim={spotlit} />
+          <DailyButton now={now} dim={spotlit} />
           <HudIconButton
             key="hud_tutorial"
             id="btn_tutorial_replay"
@@ -480,7 +502,7 @@ function virtualCanvasHeight(): number {
 
 /**
  * Center of the Redeem Samples button, in percent of the screen from the left and the top,
- * worked out from this layer's layout: [crew label][gap][daily label][gap][Tutorial][gap][Redeem][gap][Settings] inside the panel's edge and padding,
+ * worked out from this layer's layout: [Rarity][gap][Daily][gap][Tutorial][gap][Redeem][gap][Settings] inside the panel's edge and padding,
  * against the zone's top-right inset, buttons HUD_BUTTON_SIZE_VH square. Pixel insets assume the canvas is scaled to fit
  * its height, which holds on screens at least as wide as the virtual canvas.
  */
