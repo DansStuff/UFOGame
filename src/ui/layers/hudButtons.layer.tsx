@@ -218,7 +218,7 @@ function CrewLabel(props: { now: number; dim: boolean }) {
       />
       <CrewLine
         id="hud_crew_players"
-        value={`${players} ${players === 1 ? 'player' : 'players'}`}
+        value={`(${players} ${players === 1 ? 'player' : 'players'})`}
         fontSize={HUD_CREW_PLAYERS_FONT_SIZE}
         color={POPUP_COLOR_TEXT}
         dim={props.dim}
