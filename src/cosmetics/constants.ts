@@ -20,7 +20,7 @@ export const COSMETICS_ROSTER_POLL_SECONDS = 0.5
  * are hidden by a scene-wide box instead of the ship box, whatever LMAO Mode says,
  * and the custom nameplate is not attached. Set to false to restore the normal behavior.
  */
-export const NAMEPLATES_DISABLED = true
+export const NAMEPLATES_DISABLED = false
 
 /** Size and center of the scene-wide box used while `NAMEPLATES_DISABLED` is on: all 15×15 parcels, ground to 150m (inside the ~156m height limit; the ship sits at ~65m). */
 export const SCENE_WIDE_AREA_SIZE = Vector3.create(240, 150, 240)
