@@ -22,7 +22,6 @@ import {
   HUD_CREW_WIDTH,
   HUD_DAILY_BONUS_FONT_SIZE,
   HUD_FEEDBACK_ICON,
-  HUD_FEEDBACK_ICON_SIZE,
   HUD_DAILY_PULSE_SECONDS,
   HUD_DAILY_STATUS_FONT_SIZE,
   HUD_DAILY_WIDTH,
@@ -97,8 +96,6 @@ function HudIconButton(props: {
   key?: string
   id: string
   icon?: string
-  /** The icon's side; HUD_BUTTON_ICON_SIZE when left out. */
-  iconSize?: PositionUnit
   label?: string
   content?: ReactEcs.JSX.Element
   edge?: Color4
@@ -162,8 +159,8 @@ function HudIconButton(props: {
         <UiEntity
           key={`${props.id}_icon`}
           uiTransform={{
-            width: props.iconSize ?? HUD_BUTTON_ICON_SIZE,
-            height: props.iconSize ?? HUD_BUTTON_ICON_SIZE,
+            width: HUD_BUTTON_ICON_SIZE,
+            height: HUD_BUTTON_ICON_SIZE,
             flexShrink: 0,
             pointerFilter: 'none'
           }}
@@ -518,7 +515,6 @@ class HudButtonsLayer extends Layer {
             key="hud_feedback"
             id="btn_feedback_open"
             icon={HUD_FEEDBACK_ICON}
-            iconSize={HUD_FEEDBACK_ICON_SIZE}
             dim={spotlit}
             onClick={openFeedbackForm}
           />

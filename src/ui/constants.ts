@@ -64,8 +64,8 @@ export const POPUP_RADIUS = 16
 export const HUD_BUTTON_SIZE_VH = 12
 export const HUD_BUTTON_SIZE = `${HUD_BUTTON_SIZE_VH}vh` as const
 
-/** Side of the icon inside each top-right button. */
-export const HUD_BUTTON_ICON_SIZE = '9vh'
+/** Side of the icon inside each top-right button: nearly the whole button (HUD_BUTTON_SIZE), just inside its edge. */
+export const HUD_BUTTON_ICON_SIZE = '11.5vh'
 
 /**
  * Height of each text line on the rarity and daily buttons, as a multiple of its font size: about the spacing of the
@@ -81,8 +81,6 @@ export const HUD_REDEEM_ICON = 'assets/images/ui/icon_cow.png'
 export const HUD_SETTINGS_ICON = 'assets/images/ui/icon_gear.png'
 /** The Feedback button's icon, between the cow and the gear: an alien with a notepad and "Feedback" drawn in. */
 export const HUD_FEEDBACK_ICON = 'assets/images/ui/icon_feedback.png'
-/** Its icon is drawn bigger than the others (HUD_BUTTON_ICON_SIZE), nearly filling the button, so its lettering reads. */
-export const HUD_FEEDBACK_ICON_SIZE = '11.5vh'
 
 /**
  * The Replay Tutorial button, left of the cow: a text label instead of an icon, on two lines so the button stays as
