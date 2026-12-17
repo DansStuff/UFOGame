@@ -85,8 +85,8 @@ export const CARGO_MODELS: Record<CargoKind, CargoModel> = {
     arrowScale: 1.75,
     abductSfx: 'cornPop',
     landSfx: 'cargoThud',
-    // Wrapping paper.
-    removeSfx: 'tabloidRustle',
+    // The same crunch as eating a corn cob.
+    removeSfx: 'cornCrunch',
     // Wrapping-paper green.
     eatBurstColor: Color4.create(0.15, 0.6, 0.25, 1)
   }
