@@ -130,8 +130,8 @@ export const HUD_SPOTLIGHT_CAPTION_GAP = 30
 export const HUD_SPOTLIGHT_CAPTION_FONT_SIZE = 40
 
 /**
- * The rarity button, first in the top-right panel: outlined text, centered. The rarity multiplier on top (gold once
- * the crew boosts it), the player count under it. Width in percent of screen height like the buttons; font sizes and
+ * The rarity button, first in the top-right panel: outlined text, centered. The rarity multiplier on top, the player count
+ * under it, both in the rarity color (`rarityColor`: green, blue, purple as it rises). Width in percent of screen height like the buttons; font sizes and
  * outline in virtual pixels. When the multiplier changes, its line pops HUD_CREW_PULSE_SCALE times bigger and eases
  * back over HUD_CREW_PULSE_SECONDS.
  */
@@ -322,6 +322,15 @@ export const SETTINGS_ROW_FONT_SIZE = 20
 export const SETTINGS_TOGGLE_HEIGHT = 40
 
 // MARK: Rarity
+
+/**
+ * Rarity text colors by the crew's multiplier (`rarityColor` in rarity.layer.tsx): light green at x1, blue at
+ * RARITY_COLOR_MID_LUCK, purple at COW_LUCK_MAX, blended in between. Used on the HUD rarity button and the popup.
+ */
+export const RARITY_COLOR_LOW = Color4.create(0.62, 1, 0.55, 1)
+export const RARITY_COLOR_MID = Color4.create(0.4, 0.7, 1, 1)
+export const RARITY_COLOR_HIGH = Color4.create(0.78, 0.45, 1, 1)
+export const RARITY_COLOR_MID_LUCK = 2
 
 /**
  * The rarity popup (rarity.layer.tsx), opened from the top-right rarity button: width (its height fits its content),

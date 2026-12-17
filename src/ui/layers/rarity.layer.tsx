@@ -11,7 +11,6 @@ import {
   POPUP_COLOR_ACCENT,
   POPUP_COLOR_CARD,
   POPUP_COLOR_EDGE,
-  POPUP_COLOR_GOLD,
   POPUP_COLOR_MUTED,
   POPUP_COLOR_PANEL,
   POPUP_COLOR_TEXT,
@@ -21,6 +20,10 @@ import {
   RARITY_CHIP_HEIGHT,
   RARITY_CHIP_LABEL_FONT_SIZE,
   RARITY_CHIP_VALUE_FONT_SIZE,
+  RARITY_COLOR_HIGH,
+  RARITY_COLOR_LOW,
+  RARITY_COLOR_MID,
+  RARITY_COLOR_MID_LUCK,
   RARITY_HEADER_HEIGHT,
   RARITY_PADDING,
   RARITY_PANEL_WIDTH,
@@ -29,6 +32,19 @@ import {
   RARITY_PARAGRAPH_LINE_HEIGHT,
   RARITY_TITLE_FONT_SIZE
 } from '../constants'
+
+/**
+ * The color for a rarity multiplier: RARITY_COLOR_LOW (light green) at x1, RARITY_COLOR_MID (blue) at
+ * RARITY_COLOR_MID_LUCK, RARITY_COLOR_HIGH (purple) at COW_LUCK_MAX and above, blended linearly in between.
+ */
+export function rarityColor(luck: number): Color4 {
+  if (luck <= RARITY_COLOR_MID_LUCK) {
+    const t = (luck - 1) / Math.max(0.001, RARITY_COLOR_MID_LUCK - 1)
+    return Color4.lerp(RARITY_COLOR_LOW, RARITY_COLOR_MID, Math.min(1, Math.max(0, t)))
+  }
+  const t = (luck - RARITY_COLOR_MID_LUCK) / Math.max(0.001, COW_LUCK_MAX - RARITY_COLOR_MID_LUCK)
+  return Color4.lerp(RARITY_COLOR_MID, RARITY_COLOR_HIGH, Math.min(1, t))
+}
 
 /** "x1.5", "x2": a multiplier without trailing zeros. */
 export function formatMultiplier(luck: number): string {
@@ -78,7 +94,7 @@ function CrewChip(props: { key?: string; players: number; current: boolean }) {
         key={`rarity_chip_${props.players}_value`}
         value={formatMultiplier(luck)}
         fontSize={RARITY_CHIP_VALUE_FONT_SIZE}
-        fontColor={luck > 1 ? POPUP_COLOR_GOLD : POPUP_COLOR_TEXT}
+        fontColor={rarityColor(luck)}
       />
       <CenteredText
         key={`rarity_chip_${props.players}_label`}
@@ -162,7 +178,7 @@ class RarityLayer extends Layer {
             key="rarity_title"
             value={`Rarity ${formatMultiplier(cowLuck(players))}`}
             fontSize={RARITY_TITLE_FONT_SIZE}
-            fontColor={cowLuck(players) > 1 ? POPUP_COLOR_GOLD : POPUP_COLOR_TEXT}
+            fontColor={rarityColor(cowLuck(players))}
             uiTransform={{ width: 'auto', flexGrow: 1, flexShrink: 1, alignSelf: 'center' }}
           />
           <CloseButton id="rarity_close" onClose={() => this.close()} />

@@ -71,7 +71,7 @@ import {
 import { formatCountdown, redeemLayer } from './redeem.layer'
 import { settingsLayer } from './settings.layer'
 import { tutorialLayer } from './tutorial.layer'
-import { formatMultiplier, rarityLayer } from './rarity.layer'
+import { formatMultiplier, rarityColor, rarityLayer } from './rarity.layer'
 import { openFeedbackForm } from '../feedback'
 
 const hudHovered = new Map<string, boolean>()
@@ -217,8 +217,8 @@ function ButtonLines(props: { key?: string; id: string; children?: ReactEcs.JSX.
 }
 
 /**
- * The rarity button: the rarity multiplier the crew gives the next cow (`cowLuck`, gold once above x1, popping when it
- * changes) over the players in the crew (with an admin's pretend players). Opens the rarity popup, which explains it.
+ * The rarity button: the rarity multiplier the crew gives the next cow (`cowLuck`, popping when it changes) over the
+ * players in the crew, both in the rarity color (`rarityColor`: light green at x1, blue, purple at x3) (with an admin's pretend players). Opens the rarity popup, which explains it.
  * `dim` draws it as if under the popup backdrop.
  */
 function RarityButton(props: { now: number; dim: boolean }) {
@@ -239,7 +239,7 @@ function RarityButton(props: { now: number; dim: boolean }) {
             id="hud_crew_rarity"
             value={`Rarity ${formatMultiplier(luck)}`}
             fontSize={Math.round(HUD_CREW_RARITY_FONT_SIZE * pulse)}
-            color={luck > 1 ? POPUP_COLOR_GOLD : POPUP_COLOR_TEXT}
+            color={rarityColor(luck)}
             dim={props.dim}
           />
           <ButtonLine
@@ -247,7 +247,7 @@ function RarityButton(props: { now: number; dim: boolean }) {
             id="hud_crew_players"
             value={`(${players} ${players === 1 ? 'player' : 'players'})`}
             fontSize={HUD_CREW_PLAYERS_FONT_SIZE}
-            color={POPUP_COLOR_TEXT}
+            color={rarityColor(luck)}
             dim={props.dim}
           />
         </ButtonLines>
