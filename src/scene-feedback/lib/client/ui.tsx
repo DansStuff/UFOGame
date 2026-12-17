@@ -347,7 +347,13 @@ function questionPanel() {
       color={SNOW}
       textAlign="top-left"
       textWrap="wrap"
-      uiTransform={{ width: 500, minHeight: 24, margin: { top: (feedback.steps > 1 ? 32 : 0) - TEXT_NUDGE } }}
+      // UFOGame patch: sized to its wrapped lines like the mobile layout, since the explorer doesn't grow a wrapped
+      // Label's box (with minHeight 24 a two-line question ran under the comment field). Reported upstream.
+      uiTransform={{
+        width: 500,
+        height: Math.max(24, wrappedHeight(q.text, 20, 500)),
+        margin: { top: (feedback.steps > 1 ? 32 : 0) - TEXT_NUDGE }
+      }}
     />,
     ...(labels
       ? [
