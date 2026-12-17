@@ -167,7 +167,8 @@ class RarityLayer extends Layer {
           />
           <CloseButton id="rarity_close" onClose={() => this.close()} />
         </Row>
-        <Paragraph id="rarity_friends" lines={1} value="Bring friends to find rarer cows!" />
+        {/* Two lines tall, so a blank line sits between it and the chips. */}
+        <Paragraph id="rarity_friends" lines={2} value="Bring friends to find rarer cows!" />
         <Row key="rarity_chips" height={RARITY_CHIP_HEIGHT} spacing={RARITY_CHIP_GAP} uiTransform={{ flexShrink: 0 }}>
           {chips.map((n) => (
             <CrewChip key={`rarity_chip_${n}`} players={n} current={n === shownPlayers} />
