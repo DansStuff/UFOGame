@@ -140,11 +140,13 @@ export const HUD_CREW_PULSE_SECONDS = 0.6
 /**
  * The daily bonus button between the rarity button and Replay Tutorial, styled like it: the bonus on top (today's
  * while it waits, gold; tomorrow's once claimed), "Available" (alien lime) or the countdown to 00:00 UTC under it.
- * Its edge is gold while the bonus waits. Width in percent of screen height; font sizes in virtual pixels.
+ * While the bonus waits, its edge pulses from violet to gold and back every HUD_DAILY_PULSE_SECONDS. Width in percent
+ * of screen height; font sizes in virtual pixels.
  */
 export const HUD_DAILY_WIDTH = '25vh' as const
 export const HUD_DAILY_BONUS_FONT_SIZE = 28
 export const HUD_DAILY_STATUS_FONT_SIZE = 24
+export const HUD_DAILY_PULSE_SECONDS = 1.2
 
 /**
  * The payout "+N" under the Redeem Samples button whenever this player's sample total goes up, from anyone's probe or

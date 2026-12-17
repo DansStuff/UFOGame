@@ -21,6 +21,7 @@ import {
   HUD_CREW_RARITY_FONT_SIZE,
   HUD_CREW_WIDTH,
   HUD_DAILY_BONUS_FONT_SIZE,
+  HUD_DAILY_PULSE_SECONDS,
   HUD_DAILY_STATUS_FONT_SIZE,
   HUD_DAILY_WIDTH,
   HUD_PAYOUT_FADE_FRACTION,
@@ -251,9 +252,15 @@ function RarityButton(props: { now: number; dim: boolean }) {
   )
 }
 
+/** The daily button's edge while the bonus waits: violet to gold and back every HUD_DAILY_PULSE_SECONDS, smoothly. */
+function dailyEdge(now: number): Color4 {
+  const phase = (now / 1000 / HUD_DAILY_PULSE_SECONDS) * 2 * Math.PI
+  return Color4.lerp(POPUP_COLOR_EDGE, POPUP_COLOR_GOLD, (1 - Math.cos(phase)) / 2)
+}
+
 /**
  * The daily bonus button. While today's bonus waits for this player's first probe, "Daily Bonus +N" in gold over
- * "Available", on a gold edge; once claimed, tomorrow's bonus over the countdown to 00:00 UTC (this client's clock).
+ * "Available", its edge pulsing violet to gold (`dailyEdge`); once claimed, tomorrow's bonus over the countdown to 00:00 UTC (this client's clock).
  * Blank while the save loads. Opens the cow window on its Rewards tab, where the daily bonus card is. `dim` draws it
  * as if under the popup backdrop.
  */
@@ -268,7 +275,7 @@ function DailyButton(props: { now: number; dim: boolean }) {
       id="btn_daily_open"
       width={HUD_DAILY_WIDTH}
       dim={props.dim}
-      edge={ready ? POPUP_COLOR_GOLD : undefined}
+      edge={ready ? dailyEdge(props.now) : undefined}
       onClick={() => redeemLayer.open('rewards')}
       content={
         <ButtonLines key="hud_daily_lines" id="hud_daily_lines">
