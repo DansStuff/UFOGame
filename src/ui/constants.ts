@@ -153,8 +153,6 @@ export const HUD_DAILY_WIDTH = '25vh' as const
 export const HUD_DAILY_BONUS_FONT_SIZE = 28
 export const HUD_DAILY_STATUS_FONT_SIZE = 24
 export const HUD_DAILY_PULSE_SECONDS = 1.2
-/** The countdown under a claimed daily bonus: soft sky blue. */
-export const HUD_DAILY_COUNTDOWN_COLOR = Color4.create(0.55, 0.82, 1, 1)
 
 /**
  * The payout "+N" under the Redeem Samples button whenever this player's sample total goes up, from anyone's probe or

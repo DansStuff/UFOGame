@@ -21,7 +21,6 @@ import {
   HUD_CREW_RARITY_FONT_SIZE,
   HUD_CREW_WIDTH,
   HUD_DAILY_BONUS_FONT_SIZE,
-  HUD_DAILY_COUNTDOWN_COLOR,
   HUD_FEEDBACK_ICON,
   HUD_DAILY_PULSE_SECONDS,
   HUD_DAILY_STATUS_FONT_SIZE,
@@ -278,7 +277,7 @@ function dailyEdge(now: number): Color4 {
 /**
  * The daily bonus button. While today's bonus waits for this player's first probe, "Daily Bonus +N" in gold over
  * "Available", its edge pulsing violet to gold (`dailyEdge`); once claimed, tomorrow's bonus, still gold, over "in" and the countdown to 00:00 UTC (this client's clock) in
- * sky blue (HUD_DAILY_COUNTDOWN_COLOR).
+ * white.
  * Blank while the save loads. Opens the cow window on its Rewards tab, where the daily bonus card is. `dim` draws it
  * as if under the popup backdrop.
  */
@@ -310,7 +309,7 @@ function DailyButton(props: { now: number; dim: boolean }) {
             id="hud_daily_status"
             value={status}
             fontSize={HUD_DAILY_STATUS_FONT_SIZE}
-            color={ready ? POPUP_COLOR_ACCENT : HUD_DAILY_COUNTDOWN_COLOR}
+            color={ready ? POPUP_COLOR_ACCENT : POPUP_COLOR_TEXT}
             dim={props.dim}
           />
         </ButtonLines>
