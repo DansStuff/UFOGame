@@ -7,7 +7,8 @@ Builds the holiday present in mcp_models.blend: a green cube wrapped in a red ri
       gives it (PlanetProps "present", at its own scale).
 
   The box is a cube BOX_SIZE across with its edges beveled. Two ribbon bands cross over the top and run down the
-  sides to the bottom, standing RIBBON_THICKNESS proud of the box. The bow sits where they cross: two flat loops of
+  sides and under the bottom, standing RIBBON_THICKNESS proud of the box all round: the box sits on the ribbon,
+  RIBBON_THICKNESS up, so no ribbon face lies in the plane of a box face (they z-fought on the bottom). The bow sits where they cross: two flat loops of
   ribbon along X, a knot and two tails lying on the lid.
 
 Usage inside Blender, with mcp_models.blend open:
@@ -59,7 +60,7 @@ def _box(p, center, size, swatch):
 
 def _loop(p, direction):
     """One bow loop out along +X (direction 1) or -X (-1): a flat band around a tipped ellipse through the knot."""
-    top = BOX_SIZE + RIBBON_THICKNESS
+    top = BOX_SIZE + 2 * RIBBON_THICKNESS
     tilt = math.radians(BOW_LOOP_TILT)
     half_w = BOW_LOOP_WIDTH / 2
     half_t = BOW_LOOP_THICKNESS / 2
@@ -91,7 +92,7 @@ def _loop(p, direction):
 def present():
     p = _Painter()
     half = BOX_SIZE / 2
-    box = _box(p, Vector((0, 0, half)), (BOX_SIZE, BOX_SIZE, BOX_SIZE), WRAP)
+    box = _box(p, Vector((0, 0, RIBBON_THICKNESS + half)), (BOX_SIZE, BOX_SIZE, BOX_SIZE), WRAP)
     edges = list({e for v in box for e in v.link_edges})
     bmesh.ops.bevel(p.bm, geom=box + edges, offset=BOX_BEVEL, segments=1, affect="EDGES")
     for f in p.bm.faces:
@@ -99,7 +100,7 @@ def present():
             p.swatch[f] = WRAP
             p.flat.add(f)
     wrapped = BOX_SIZE + 2 * RIBBON_THICKNESS
-    height = BOX_SIZE + RIBBON_THICKNESS
+    height = BOX_SIZE + 2 * RIBBON_THICKNESS
     _box(p, Vector((0, 0, height / 2)), (wrapped, RIBBON_WIDTH, height), RIBBON)
     _box(p, Vector((0, 0, height / 2)), (RIBBON_WIDTH, wrapped, height), RIBBON)
     _loop(p, 1)
