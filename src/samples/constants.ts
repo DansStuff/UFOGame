@@ -40,7 +40,7 @@ export const DAILY_BONUS_MAX = 50
  * bonus (today's amount), and the save is left alone: no samples added, no streak or claim day written. Turn off
  * before release.
  */
-export const DAILY_BONUS_ALWAYS_DEBUG = true
+export const DAILY_BONUS_ALWAYS_DEBUG = false
 
 /** How often the server checks who is in the scene, to load joiners and save leavers. */
 export const SAMPLES_ROSTER_POLL_SECONDS = 1
