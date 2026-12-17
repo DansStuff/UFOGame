@@ -7,7 +7,7 @@
 export type Settings = {
   /** True hands the camera back to the Explorer's own first/third-person camera instead of the saucer camera. */
   defaultCameraControl: boolean
-  /** Background music. Off until the player turns it on in settings. */
+  /** Background music. On until the player turns it off in settings. */
   musicEnabled: boolean
   /**
    * "LMAO Mode": the native nametags are hidden around the ship and custom nameplates show the alienized names
@@ -18,7 +18,7 @@ export type Settings = {
 
 const settings: Settings = {
   defaultCameraControl: false,
-  musicEnabled: false,
+  musicEnabled: true,
   lmaoMode: false
 }
 

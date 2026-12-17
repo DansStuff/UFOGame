@@ -141,18 +141,18 @@ class SettingsLayer extends Layer {
           <CloseButton id="settings_close" onClose={() => this.close()} />
         </Row>
         <SettingRow
-          key="setting_camera"
-          id="setting_default_camera"
-          label="Free camera (default controls)"
-          value={settings.defaultCameraControl}
-          onChange={(value) => updateSettings({ defaultCameraControl: value })}
-        />
-        <SettingRow
           key="setting_music"
           id="setting_music"
           label="Music"
           value={settings.musicEnabled}
           onChange={(value) => updateSettings({ musicEnabled: value })}
+        />
+        <SettingRow
+          key="setting_camera"
+          id="setting_default_camera"
+          label="Free camera (default controls)"
+          value={settings.defaultCameraControl}
+          onChange={(value) => updateSettings({ defaultCameraControl: value })}
         />
         <SettingRow
           key="setting_lmao"
