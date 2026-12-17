@@ -87,6 +87,11 @@ export const HUD_TUTORIAL_BUTTON_WIDTH = '20vh' as const
 export const HUD_TUTORIAL_LABEL_FONT_SIZE = 30
 export const HUD_TUTORIAL_LABEL_OUTLINE_PIXELS = 2
 
+/** The Feedback button between the cow and the gear: a text button like Replay Tutorial, opening the feedback form. */
+export const HUD_FEEDBACK_LABEL = 'Feedback'
+export const HUD_FEEDBACK_BUTTON_WIDTH_VH = 18
+export const HUD_FEEDBACK_BUTTON_WIDTH = `${HUD_FEEDBACK_BUTTON_WIDTH_VH}vh` as const
+
 /** Gap between the top-right buttons, in virtual pixels. */
 export const HUD_BUTTON_GAP = 12
 

@@ -16,6 +16,7 @@ import { popupBackdropLayer } from './layers/popupBackdrop.layer'
 import { redeemLayer } from './layers/redeem.layer'
 import { settingsLayer } from './layers/settings.layer'
 import { rarityLayer } from './layers/rarity.layer'
+import { isFeedbackFormOpen } from './feedback'
 import { tutorialLayer } from './layers/tutorial.layer'
 
 /** Buttons the stock mobile HUD keeps hidden. This SDK build has no showDefault(). */
@@ -31,12 +32,12 @@ let hudWasHidden = false
 let controlsWereHidden = false
 
 /**
- * Hides the top-right buttons while the tutorial panel, redeem, settings or rarity popup is open, or the crash cutscene
+ * Hides the top-right buttons while the tutorial panel, redeem, settings or rarity popup or the feedback form is open, or the crash cutscene
  * plays, and the joystick and touch buttons then and during the tutorial's cow-button step too. The step itself
  * lifts the top-right buttons over the backdrop.
  */
 function syncPopupCovers(): void {
-  const hudHidden = tutorialLayer.isPanelOpen || redeemLayer.isOpen || settingsLayer.isOpen || rarityLayer.isOpen || isCutscenePlaying()
+  const hudHidden = tutorialLayer.isPanelOpen || redeemLayer.isOpen || settingsLayer.isOpen || rarityLayer.isOpen || isFeedbackFormOpen() || isCutscenePlaying()
   hudButtonsLayer.setRedeemSpotlight(tutorialLayer.isSpotlightingRedeem && !hudHidden)
   if (hudHidden !== hudWasHidden) {
     hudWasHidden = hudHidden

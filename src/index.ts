@@ -30,6 +30,8 @@ import { setupSurfaceZones } from './surfaceZones'
 import { setupTabloids } from './tabloids'
 import { registerUiBehaviors } from './ui/behaviors'
 import { setupUi } from './ui/index'
+// Scene Feedback starts itself on import, client and server (the server saves answers to Storage).
+import './scene-feedback'
 
 export function main() {
   setupGameState()

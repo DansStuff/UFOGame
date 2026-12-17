@@ -21,6 +21,9 @@ import {
   HUD_CREW_RARITY_FONT_SIZE,
   HUD_CREW_WIDTH,
   HUD_DAILY_BONUS_FONT_SIZE,
+  HUD_FEEDBACK_BUTTON_WIDTH,
+  HUD_FEEDBACK_BUTTON_WIDTH_VH,
+  HUD_FEEDBACK_LABEL,
   HUD_DAILY_PULSE_SECONDS,
   HUD_DAILY_STATUS_FONT_SIZE,
   HUD_DAILY_WIDTH,
@@ -69,6 +72,7 @@ import { formatCountdown, redeemLayer } from './redeem.layer'
 import { settingsLayer } from './settings.layer'
 import { tutorialLayer } from './tutorial.layer'
 import { formatMultiplier, rarityLayer } from './rarity.layer'
+import { openFeedbackForm } from '../feedback'
 
 const hudHovered = new Map<string, boolean>()
 
@@ -415,14 +419,15 @@ function RedeemSpotlight(props: { now: number }) {
 /**
  * Top-right buttons in the popup palette, all in one panel
  * (HUD_PANEL_*): the rarity button (`RarityButton`) opens the rarity popup, the daily
- * bonus button (`DailyButton`) opens the cow window on its Rewards tab, Replay Tutorial (a text button) replays the tutorial from its first page, the cow opens the cow window on its Cows tab (Rewards at the tutorial's end), the gear
+ * bonus button (`DailyButton`) opens the cow window on its Rewards tab, Replay Tutorial (a text button) replays the tutorial from its first page, the cow opens the cow window on its Cows tab (Rewards at the tutorial's end), Feedback
+ * (a text button) opens the feedback form (`ui/feedback.ts`), the gear
  * opens settings. Under the cow, a small "+N" shows every payout this player gets
  * (`PayoutText`), so a player who is not probing still sees the crew earning for them. The icons are full-color images
  * (HUD_REDEEM_ICON, HUD_SETTINGS_ICON).
  * src/ui/behaviors.ts slides the row away while any popup is open.
  *
  * For the tutorial's last step, `setRedeemSpotlight(true)` lifts the row over the popup backdrop and spotlights the
- * cow button (`RedeemSpotlight`), drawing the rarity and daily buttons, Replay Tutorial and the gear as if still under the backdrop, where
+ * cow button (`RedeemSpotlight`), drawing the rarity and daily buttons, Replay Tutorial, Feedback and the gear as if still under the backdrop, where
  * they cannot be clicked. `onRedeemClicked` listeners hear every click on the cow button, before the cow window opens.
  */
 class HudButtonsLayer extends Layer {
@@ -489,6 +494,14 @@ class HudButtonsLayer extends Layer {
             {payout !== null ? <PayoutText now={now} payout={payout} /> : null}
           </UiEntity>
           <HudIconButton
+            key="hud_feedback"
+            id="btn_feedback_open"
+            label={HUD_FEEDBACK_LABEL}
+            width={HUD_FEEDBACK_BUTTON_WIDTH}
+            dim={spotlit}
+            onClick={openFeedbackForm}
+          />
+          <HudIconButton
             key="hud_settings"
             id="btn_settings_open"
             icon={HUD_SETTINGS_ICON}
@@ -510,7 +523,7 @@ function virtualCanvasHeight(): number {
 
 /**
  * Center of the Redeem Samples button, in percent of the screen from the left and the top,
- * worked out from this layer's layout: [Rarity][gap][Daily][gap][Tutorial][gap][Redeem][gap][Settings] inside the panel's edge and padding,
+ * worked out from this layer's layout: [Rarity][gap][Daily][gap][Tutorial][gap][Redeem][gap][Feedback][gap][Settings] inside the panel's edge and padding,
  * against the zone's top-right inset, buttons HUD_BUTTON_SIZE_VH square. Pixel insets assume the canvas is scaled to fit
  * its height, which holds on screens at least as wide as the virtual canvas.
  */
@@ -522,8 +535,16 @@ export function redeemButtonCenterPercent(): { x: number; y: number } {
   const sizeWidthPercent = HUD_BUTTON_SIZE_VH / aspect
   // The zone inset, then the panel's edge and padding, before the buttons.
   const panelInset = HUD_ZONE_INSET + HUD_PANEL_BORDER + HUD_PANEL_PADDING
+  const gapWidthPercent = HUD_BUTTON_GAP * pixelToWidthPercent
+  const feedbackWidthPercent = HUD_FEEDBACK_BUTTON_WIDTH_VH / aspect
+  // Settings, then Feedback, then half the cow button.
   const fromRight =
-    panelInset * pixelToWidthPercent + sizeWidthPercent + HUD_BUTTON_GAP * pixelToWidthPercent + sizeWidthPercent / 2
+    panelInset * pixelToWidthPercent +
+    sizeWidthPercent +
+    gapWidthPercent +
+    feedbackWidthPercent +
+    gapWidthPercent +
+    sizeWidthPercent / 2
   return {
     x: 100 - fromRight,
     y: panelInset * pixelToHeightPercent + HUD_BUTTON_SIZE_VH / 2
