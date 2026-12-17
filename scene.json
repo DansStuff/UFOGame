@@ -2,7 +2,7 @@
   "ecs7": true,
   "runtimeVersion": "7",
   "display": {
-    "title": "NoPROBElem! (Under construction)",
+    "title": "NoPROBElem!",
     "description": "",
     "favicon": "favicon_asset",
     "navmapThumbnail": "assets/images/thumbnail_christmas.jpg"
@@ -13,7 +13,9 @@
     "email": ""
   },
   "main": "bin/index.js",
-  "tags": [],
+  "tags": [
+    "game"
+  ],
   "scene": {
     "base": "0,0",
     "parcels": [
