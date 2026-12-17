@@ -20,7 +20,6 @@ import {
 import { Quaternion, Vector2, Vector3 } from '@dcl/sdk/math'
 import { EntityNames } from '../../assets/scene/entity-names'
 import { getCowAboard } from '../abduction/cowAboard'
-import { guidePulseIntensity } from '../abduction/guidePulse'
 import { findNamed } from '../abduction/sceneLookup'
 import { isCutscenePlaying } from '../crash/cutsceneState'
 import { isInProbeMinigame } from './index'
@@ -28,6 +27,7 @@ import { SHIP_TILT_SAFE_RADIUS } from '../ship/constants'
 import { unrotate } from '../sphere/geometry'
 import {
   GUIDE_BEAM_EMISSIVE_COLOR,
+  GUIDE_BEAM_EMISSIVE_INTENSITY,
   GUIDE_BEAM_MAX_LOCAL_Y,
   GUIDE_BEAM_MIN_LOCAL_Y,
   GUIDE_BEAM_TARGET_HEIGHT,
@@ -40,8 +40,6 @@ import {
 let beam: Entity | null = null
 /** Times the texture currently repeats along the beam, or 0 before its material is set. */
 let repeats = 0
-/** Emissive intensity of the beam's current material. */
-let intensity = 0
 
 function createBeam(ship: Entity): Entity {
   const entity = engine.addEntity()
@@ -54,13 +52,11 @@ function createBeam(ship: Entity): Entity {
 
 /**
  * Tiles the texture `count` times along the beam (the plane's UVs run 0 to 1 whatever its length, so the tiling is
- * what keeps the chevrons their size) and glows at the guide pulse. Rewrites the material, so only when the count or
- * the rounded pulse changes.
+ * what keeps the chevrons their size). Rewrites the material, so only when the count changes.
  */
-function setMaterial(entity: Entity, count: number, glow: number): void {
-  if (count === repeats && glow === intensity) return
+function setRepeats(entity: Entity, count: number): void {
+  if (count === repeats) return
   repeats = count
-  intensity = glow
   Material.setPbrMaterial(entity, {
     albedoColor: { r: 1, g: 1, b: 1, a: 1 },
     texture: Material.Texture.Common({
@@ -71,7 +67,7 @@ function setMaterial(entity: Entity, count: number, glow: number): void {
     transparencyMode: MaterialTransparencyMode.MTM_ALPHA_TEST,
     alphaTest: 0.5,
     emissiveColor: GUIDE_BEAM_EMISSIVE_COLOR,
-    emissiveIntensity: glow,
+    emissiveIntensity: GUIDE_BEAM_EMISSIVE_INTENSITY,
     castShadows: false
   })
 }
@@ -90,7 +86,7 @@ function poseBeam(entity: Entity, from: Vector3, to: Vector3): void {
   transform.position = Vector3.lerp(from, to, 0.5)
   transform.rotation = Quaternion.lookRotation(z, dir)
   transform.scale = Vector3.create(GUIDE_BEAM_WIDTH, Math.max(length, 0.01), 1)
-  setMaterial(entity, Math.max(1, Math.round(length / GUIDE_BEAM_TILE_LENGTH)), guidePulseIntensity())
+  setRepeats(entity, Math.max(1, Math.round(length / GUIDE_BEAM_TILE_LENGTH)))
 }
 
 function setVisible(entity: Entity, visible: boolean): void {

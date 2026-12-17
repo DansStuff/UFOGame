@@ -1,10 +1,15 @@
 /**
  * Composite entities placed in Creator Hub and configured further in code.
  * Resolved once when the client starts, then read by the systems that drive them.
- * The guidance arrows do not cast shadows.
+ * The guidance arrows do not cast shadows, and CompassArrow glows bright.
  */
 import { engine, Entity, GltfNodeModifiers } from '@dcl/sdk/ecs'
 import { EntityNames } from '../../assets/scene/entity-names'
+import {
+  COMPASS_ARROW_ALBEDO_COLOR,
+  COMPASS_ARROW_EMISSIVE_COLOR,
+  COMPASS_ARROW_EMISSIVE_INTENSITY
+} from '../abduction/constants'
 
 type SceneEntity = Entity | null
 
@@ -47,6 +52,30 @@ function disableCastShadows(entity: Entity): void {
   })
 }
 
+/** Replaces the glTF's dim NeonGreen with a brightly glowing green, and turns its shadows off. */
+function setupCompassArrow(entity: Entity): void {
+  GltfNodeModifiers.createOrReplace(entity, {
+    modifiers: [
+      {
+        path: '',
+        castShadows: false,
+        material: {
+          material: {
+            $case: 'pbr',
+            pbr: {
+              albedoColor: COMPASS_ARROW_ALBEDO_COLOR,
+              metallic: 0,
+              roughness: 1,
+              emissiveColor: COMPASS_ARROW_EMISSIVE_COLOR,
+              emissiveIntensity: COMPASS_ARROW_EMISSIVE_INTENSITY
+            }
+          }
+        }
+      }
+    ]
+  })
+}
+
 export function setupSceneEntities(): void {
   sceneEntities.probe1 = load(EntityNames.Probe1)
   sceneEntities.probe2 = load(EntityNames.Probe2)
@@ -61,6 +90,6 @@ export function setupSceneEntities(): void {
   sceneEntities.beamRing = load(EntityNames.BeamRing)
 
   if (sceneEntities.abductableArrow !== null) disableCastShadows(sceneEntities.abductableArrow)
-  if (sceneEntities.compassArrow !== null) disableCastShadows(sceneEntities.compassArrow)
+  if (sceneEntities.compassArrow !== null) setupCompassArrow(sceneEntities.compassArrow)
   if (sceneEntities.redArrow !== null) disableCastShadows(sceneEntities.redArrow)
 }

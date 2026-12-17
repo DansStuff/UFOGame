@@ -8,17 +8,14 @@
  * arrow hides. CompassArrow shows past that limit. RedArrow shows past the outer one.
  * The angle is measured here from world positions, so it matches the planet this client shows.
  */
-import { engine, Entity, getWorldPosition, getWorldRotation, GltfNodeModifiers, Transform } from '@dcl/sdk/ecs'
+import { engine, Entity, getWorldPosition, getWorldRotation, Transform } from '@dcl/sdk/ecs'
 import { Quaternion, Vector3 } from '@dcl/sdk/math'
 import { EntityNames } from '../../assets/scene/entity-names'
 import {
   ABDUCTABLE_ARROW_MAX_ANGLE_DEGREES,
   ARROW_HIDE_ANGLE_DEGREES,
-  COMPASS_ARROW_ALBEDO_COLOR,
-  COMPASS_ARROW_EMISSIVE_COLOR,
   RED_ARROW_RING_Y
 } from './constants'
-import { guidePulseIntensity } from './guidePulse'
 import { sceneEntities } from '../scene/entities'
 import { findAbductable, findAbductableModel } from './components'
 import { cowTypeAt } from './models'
@@ -96,43 +93,10 @@ function deckDirection(arrow: Entity, target: Entity): Vector3 | null {
   return Vector3.create(local.x / length, 0, local.z / length)
 }
 
-/** Emissive intensity last written to CompassArrow's material, or -1 before the first write. */
-let compassIntensity = -1
-
-/**
- * Overrides the glTF's material with one glowing at the current pulse. Rewritten only when the rounded intensity
- * changes. Keeps the shadow opt-out the scene setup gave it.
- */
-function pulseCompassArrow(entity: Entity): void {
-  const intensity = guidePulseIntensity()
-  if (intensity === compassIntensity && GltfNodeModifiers.has(entity)) return
-  compassIntensity = intensity
-  GltfNodeModifiers.createOrReplace(entity, {
-    modifiers: [
-      {
-        path: '',
-        castShadows: false,
-        material: {
-          material: {
-            $case: 'pbr',
-            pbr: {
-              albedoColor: COMPASS_ARROW_ALBEDO_COLOR,
-              metallic: 0,
-              roughness: 1,
-              emissiveColor: COMPASS_ARROW_EMISSIVE_COLOR,
-              emissiveIntensity: intensity
-            }
-          }
-        }
-      }
-    ]
-  })
-}
-
 /**
  * Yaws CompassArrow around local up so its forward points at the abductable
  * across the deck. Pitch and roll stay at zero, so the arrow stays flat on the ship.
- * It hides inside the inner angle, and its glow pulses while it shows.
+ * It hides inside the inner angle.
  */
 export function CompassArrowSystem(): void {
   const entity = sceneEntities.compassArrow
@@ -146,7 +110,6 @@ export function CompassArrowSystem(): void {
 
   const angleDegrees = abductableAngleDegrees(abductable)
   if (angleDegrees !== null) setVisible(entity, angleDegrees > ARROW_HIDE_ANGLE_DEGREES)
-  pulseCompassArrow(entity)
 
   const direction = deckDirection(entity, abductable)
   if (direction === null) return

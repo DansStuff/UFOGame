@@ -30,10 +30,11 @@ export const GUIDE_BEAM_TARGET_HEIGHT = 0.15
 export const GUIDE_BEAM_WIDTH = 1.4
 /**
  * One tile of the texture along the beam, in meters: one chevron per tile. The texture is drawn for this tile size by
- * tools/make_guide_beam.py; change both together. Emissive intensity pulses (guidePulseIntensity).
+ * tools/make_guide_beam.py; change both together.
  */
 export const GUIDE_BEAM_TILE_LENGTH = 1.8
 export const GUIDE_BEAM_EMISSIVE_COLOR = { r: 1, g: 1, b: 0 }
+export const GUIDE_BEAM_EMISSIVE_INTENSITY = 1.5
 /** The player counts as aboard while their feet are within these ship-local heights of the deck. */
 export const GUIDE_BEAM_MIN_LOCAL_Y = -PROBE_MINIGAME_MAX_BELOW_SHIP_METERS
 export const GUIDE_BEAM_MAX_LOCAL_Y = 10
