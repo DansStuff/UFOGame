@@ -14,7 +14,8 @@
   },
   "main": "bin/index.js",
   "tags": [
-    "game"
+    "game",
+    "social"
   ],
   "scene": {
     "base": "0,0",
