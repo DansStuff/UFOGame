@@ -81,6 +81,8 @@ export const HUD_REDEEM_ICON = 'assets/images/ui/icon_cow.png'
 export const HUD_SETTINGS_ICON = 'assets/images/ui/icon_gear.png'
 /** The Feedback button's icon, between the cow and the gear: an alien with a notepad and "Feedback" drawn in. */
 export const HUD_FEEDBACK_ICON = 'assets/images/ui/icon_feedback.png'
+/** Its icon is drawn bigger than the others (HUD_BUTTON_ICON_SIZE), nearly filling the button, so its lettering reads. */
+export const HUD_FEEDBACK_ICON_SIZE = '11.5vh'
 
 /**
  * The Replay Tutorial button, left of the cow: a text label instead of an icon, on two lines so the button stays as
