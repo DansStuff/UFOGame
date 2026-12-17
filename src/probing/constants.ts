@@ -27,12 +27,12 @@ export const GUIDE_BEAM_WAIST_HEIGHT = 0.5
 /** Ship-local meters above the deck where the beam ends, on the safe zone's edge. */
 export const GUIDE_BEAM_TARGET_HEIGHT = 0.15
 /** Width of the beam plane, in meters. */
-export const GUIDE_BEAM_WIDTH = 0.9
+export const GUIDE_BEAM_WIDTH = 1.4
 /**
- * One tile of the texture along the beam, in meters: the texture is twice as tall as it is wide (one chevron per tile;
- * cropped from GiantMonsterGame's 1:4 texture so the chevrons come twice as often without being squashed).
+ * One tile of the texture along the beam, in meters: one chevron per tile. The texture is drawn for this tile size by
+ * tools/make_guide_beam.py; change both together. Emissive intensity pulses (guidePulseIntensity).
  */
-export const GUIDE_BEAM_TILE_LENGTH = GUIDE_BEAM_WIDTH * 2
+export const GUIDE_BEAM_TILE_LENGTH = 1.8
 export const GUIDE_BEAM_EMISSIVE_COLOR = { r: 1, g: 1, b: 0 }
 /** The player counts as aboard while their feet are within these ship-local heights of the deck. */
 export const GUIDE_BEAM_MIN_LOCAL_Y = -PROBE_MINIGAME_MAX_BELOW_SHIP_METERS
