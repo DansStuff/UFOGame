@@ -33,7 +33,7 @@ export const GUIDE_BEAM_WIDTH = 1.4
  * tools/make_guide_beam.py; change both together.
  */
 export const GUIDE_BEAM_TILE_LENGTH = 1.8
-export const GUIDE_BEAM_EMISSIVE_COLOR = { r: 1, g: 1, b: 0 }
+export const GUIDE_BEAM_EMISSIVE_COLOR = { r: 0, g: 1, b: 0.033 }
 export const GUIDE_BEAM_EMISSIVE_INTENSITY = 1.5
 /** The player counts as aboard while their feet are within these ship-local heights of the deck. */
 export const GUIDE_BEAM_MIN_LOCAL_Y = -PROBE_MINIGAME_MAX_BELOW_SHIP_METERS

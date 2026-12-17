@@ -1,4 +1,4 @@
-"""Draws one tile of the probe guide beam: a yellow chevron on transparent, apex up (+V, towards the safe zone).
+"""Draws one tile of the probe guide beam: a green chevron on transparent, apex up (+V, towards the safe zone).
 
 Usage: python tools/make_guide_beam.py
 Writes assets/images/guide_beam.png (128 x 256, RGBA).
@@ -20,7 +20,7 @@ TILE_LENGTH = 1.8
 HALF_SPAN = 0.64
 RISE = 0.5
 THICKNESS = 0.34
-COLOR = (255, 250, 0, 255)
+COLOR = (0, 255, 8, 255)
 
 out = Path(__file__).resolve().parent.parent / 'assets' / 'images' / 'guide_beam.png'
 
