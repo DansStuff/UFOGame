@@ -34,7 +34,7 @@ export function msUntilDailyReset(ms: number): number {
   return (utcDayNumber(ms) + 1) * MS_PER_DAY - ms
 }
 
-/** Samples a claim on this streak day gives: 10, 20, 30, 40, then 50 from day 5 on. */
+/** Samples a claim on this streak day gives: 20, 40, 60, 80, then 100 from day 5 on. */
 export function dailyBonusAmount(streakDay: number): number {
   return Math.min(DAILY_BONUS_MAX, DAILY_BONUS_FIRST + DAILY_BONUS_STEP * (Math.max(1, streakDay) - 1))
 }

@@ -30,11 +30,11 @@ export const SAVE_STORAGE_KEY = 'save'
 /**
  * A player's first successful probe each UTC day (it resets at 00:00 UTC) gives them bonus samples (`daily.ts`):
  * DAILY_BONUS_FIRST on the first day of a streak, DAILY_BONUS_STEP more for each day in a row after, up to
- * DAILY_BONUS_MAX (10, 20, 30, 40, then 50 every day). Missing a day starts the streak over at DAILY_BONUS_FIRST.
+ * DAILY_BONUS_MAX (20, 40, 60, 80, then 100 every day). Missing a day starts the streak over at DAILY_BONUS_FIRST.
  */
-export const DAILY_BONUS_FIRST = 10
-export const DAILY_BONUS_STEP = 10
-export const DAILY_BONUS_MAX = 50
+export const DAILY_BONUS_FIRST = 20
+export const DAILY_BONUS_STEP = 20
+export const DAILY_BONUS_MAX = 100
 /**
  * TEMPORARY, for tuning the daily bonus animation: while true, every successful probe is told it claimed the daily
  * bonus (today's amount), and the save is left alone: no samples added, no streak or claim day written. Turn off
