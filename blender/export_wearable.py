@@ -7,6 +7,9 @@ Run headless (never saves the .blend; all prep happens on the in-memory copy):
 
 Args after "--": <mesh object name> <output .glb> [category, default helmet].
 Relative output paths resolve against the current working directory.
+
+Works in Blender 4.5 and 5.x. Blender 5.x writes the bones in alphabetical order, which the
+Explorer misreads; the GLB is then patched back to the 4.5 order by scripts/patch_glb_joint_order.py.
 """
 import json
 import os
@@ -16,28 +19,19 @@ import sys
 import bpy
 from mathutils import Matrix
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "scripts"))
+# Joint order the Decentraland Explorer accepts (from the Blender 4.5 exporter; verified in-world
+# 2026-12-15). The Explorer appears to bind JOINTS_0 by index against this fixed order instead of
+# resolving the skin's joint list by name. Blender 5.3 writes Neck/Head right after the left hand,
+# so a head weighted to "Avatar_Head" rendered on the right shoulder in-world.
+from patch_glb_joint_order import EXPECTED_JOINTS, patch_file  # noqa: E402
+
 TRI_LIMITS = {
     "helmet": 4000,  # helmet that hides every head category; 1500 if it hides nothing
     "hat": 1500, "upper_body": 1500, "lower_body": 1500, "feet": 1500, "hair": 1500,
     "mask": 500, "eyewear": 500, "earring": 500, "tiara": 500, "top_head": 500, "facial_hair": 500,
     "hands_wear": 1500,
 }
-
-
-# Joint order the Decentraland Explorer accepts (from the Blender 4.5 exporter; verified in-world
-# 2026-12-15). The Explorer appears to bind JOINTS_0 by index against this fixed order instead of
-# resolving the skin's joint list by name. Blender 5.3 writes Neck/Head right after the left hand,
-# so a head weighted to "Avatar_Head" rendered on the right shoulder in-world.
-EXPECTED_JOINTS = [
-    "Avatar_Hips", "Avatar_LeftUpLeg", "Avatar_LeftLeg", "Avatar_LeftFoot", "Avatar_LeftToeBase",
-    "Avatar_RightUpLeg", "Avatar_RightLeg", "Avatar_RightFoot", "Avatar_RightToeBase",
-    "Avatar_Spine", "Avatar_Spine1", "Avatar_Spine2",
-    "Avatar_LeftShoulder", "Avatar_LeftArm", "Avatar_LeftForeArm", "Avatar_LeftHand",
-    *[f"Avatar_LeftHand{f}{i}" for f in ("Thumb", "Index", "Middle", "Ring", "Pinky") for i in range(1, 5)],
-    "Avatar_RightShoulder", "Avatar_RightArm", "Avatar_RightForeArm", "Avatar_RightHand",
-    *[f"Avatar_RightHand{f}{i}" for f in ("Thumb", "Index", "Middle", "Ring", "Pinky") for i in range(1, 5)],
-    "Avatar_Neck", "Avatar_Head",
-]
 
 
 def fail(msg):
@@ -69,6 +63,21 @@ for pb in arm.pose.bones:  # export in rest pose
     pb.matrix_basis = Matrix.Identity(4)
 
 # --- prep the mesh (in memory only) ------------------------------------------------------
+# The rig and the head may live in collections excluded from the view layer (TempHead, DCL_Rig);
+# include them in this in-memory copy so they can be selected and exported.
+def include_collections_of(o):
+    def walk(lc):
+        if any(o.name in c.all_objects for c in [lc.collection]):
+            lc.exclude = False
+            for child in lc.children:
+                walk(child)
+    for lc in bpy.context.view_layer.layer_collection.children:
+        walk(lc)
+
+
+for o in (arm, obj):
+    include_collections_of(o)
+bpy.context.view_layer.update()
 bpy.context.view_layer.objects.active = obj
 if obj.mode != 'OBJECT':
     bpy.ops.object.mode_set(mode='OBJECT')
@@ -144,6 +153,10 @@ if skipped:
 os.makedirs(os.path.dirname(out_path), exist_ok=True)
 bpy.ops.export_scene.gltf(**{k: v for k, v in wanted.items() if k in available})
 
+# --- put the bones back in the order the Explorer expects (a no-op for Blender 4.5 output) ---
+for line in patch_file(out_path):
+    print(f"patch: {line}")
+
 # --- verify the GLB ----------------------------------------------------------------------
 data = open(out_path, 'rb').read()
 jlen = struct.unpack('<I', data[12:16])[0]
@@ -165,7 +178,7 @@ joint_names = [g['nodes'][i]['name'] for i in g['skins'][0]['joints']] if joints
 if joint_names and joint_names != EXPECTED_JOINTS:
     first = next(i for i, (a, b) in enumerate(zip(joint_names, EXPECTED_JOINTS)) if a != b)
     problems.append(f"joint order differs from what the Explorer expects at slot {first} "
-                    f"({joint_names[first]} vs {EXPECTED_JOINTS[first]}); export with Blender 4.5")
+                    f"({joint_names[first]} vs {EXPECTED_JOINTS[first]}) even after patching")
 if len(mesh_nodes) != 1 or 'skin' not in mesh_nodes[0]: problems.append("mesh is not a single skinned node")
 if any(k in mesh_nodes[0] for k in ('translation', 'rotation', 'scale', 'matrix')):
     problems.append("mesh node carries its own transform")
