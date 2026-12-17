@@ -22,9 +22,7 @@ import {
   HUD_CREW_WIDTH,
   HUD_DAILY_BONUS_FONT_SIZE,
   HUD_DAILY_COUNTDOWN_COLOR,
-  HUD_FEEDBACK_BUTTON_WIDTH,
-  HUD_FEEDBACK_BUTTON_WIDTH_VH,
-  HUD_FEEDBACK_LABEL,
+  HUD_FEEDBACK_ICON,
   HUD_DAILY_PULSE_SECONDS,
   HUD_DAILY_STATUS_FONT_SIZE,
   HUD_DAILY_WIDTH,
@@ -422,10 +420,10 @@ function RedeemSpotlight(props: { now: number }) {
  * Top-right buttons in the popup palette, all in one panel
  * (HUD_PANEL_*): the rarity button (`RarityButton`) opens the rarity popup, the daily
  * bonus button (`DailyButton`) opens the cow window on its Rewards tab, Replay Tutorial (a text button) replays the tutorial from its first page, the cow opens the cow window on its Cows tab (Rewards at the tutorial's end), Feedback
- * (a text button) opens the feedback form (`ui/feedback.ts`), the gear
+ * (`HUD_FEEDBACK_ICON`) opens the feedback form (`ui/feedback.ts`), the gear
  * opens settings. Under the cow, a small "+N" shows every payout this player gets
  * (`PayoutText`), so a player who is not probing still sees the crew earning for them. The icons are full-color images
- * (HUD_REDEEM_ICON, HUD_SETTINGS_ICON).
+ * (HUD_REDEEM_ICON, HUD_FEEDBACK_ICON, HUD_SETTINGS_ICON).
  * src/ui/behaviors.ts slides the row away while any popup is open.
  *
  * For the tutorial's last step, `setRedeemSpotlight(true)` lifts the row over the popup backdrop and spotlights the
@@ -498,8 +496,7 @@ class HudButtonsLayer extends Layer {
           <HudIconButton
             key="hud_feedback"
             id="btn_feedback_open"
-            label={HUD_FEEDBACK_LABEL}
-            width={HUD_FEEDBACK_BUTTON_WIDTH}
+            icon={HUD_FEEDBACK_ICON}
             dim={spotlit}
             onClick={openFeedbackForm}
           />
@@ -538,15 +535,9 @@ export function redeemButtonCenterPercent(): { x: number; y: number } {
   // The zone inset, then the panel's edge and padding, before the buttons.
   const panelInset = HUD_ZONE_INSET + HUD_PANEL_BORDER + HUD_PANEL_PADDING
   const gapWidthPercent = HUD_BUTTON_GAP * pixelToWidthPercent
-  const feedbackWidthPercent = HUD_FEEDBACK_BUTTON_WIDTH_VH / aspect
   // Settings, then Feedback, then half the cow button.
   const fromRight =
-    panelInset * pixelToWidthPercent +
-    sizeWidthPercent +
-    gapWidthPercent +
-    feedbackWidthPercent +
-    gapWidthPercent +
-    sizeWidthPercent / 2
+    panelInset * pixelToWidthPercent + sizeWidthPercent + gapWidthPercent + sizeWidthPercent + gapWidthPercent + sizeWidthPercent / 2
   return {
     x: 100 - fromRight,
     y: panelInset * pixelToHeightPercent + HUD_BUTTON_SIZE_VH / 2
