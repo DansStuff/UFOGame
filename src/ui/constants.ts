@@ -65,7 +65,7 @@ export const HUD_BUTTON_SIZE_VH = 12
 export const HUD_BUTTON_SIZE = `${HUD_BUTTON_SIZE_VH}vh` as const
 
 /** Side of the icon inside each top-right button: nearly the whole button (HUD_BUTTON_SIZE), just inside its edge. */
-export const HUD_BUTTON_ICON_SIZE = '11.5vh'
+export const HUD_BUTTON_ICON_SIZE = '11vh'
 
 /**
  * Height of each text line on the rarity and daily buttons, as a multiple of its font size: about the spacing of the
