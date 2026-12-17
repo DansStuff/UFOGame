@@ -260,7 +260,7 @@ function GoalCard(props: { key?: string; samples: number | null }) {
       >
         <GoalText
           id="goal_kicker"
-          value={reached ? 'Wearable earned' : 'Wearable reward, coming soon'}
+          value={reached ? 'Wearable earned' : 'Wearable reward, awaiting approval'}
           fontSize={REDEEM_SMALL_FONT_SIZE + 2}
           fontColor={reached ? POPUP_COLOR_ACCENT : POPUP_COLOR_MUTED}
         />
