@@ -3,9 +3,7 @@ A from-scratch raster-to-vector tracer (no potrace / OpenCV / app trace).
 
   python tools/vectorize_raster.py <in.png> <out.svg> [--colors 32] [--speckle 5] [--smooth 2] [--epsilon 0.9] [--flat]
 
-The tutorial frames (references/tutorial/*.svg) were traced with --speckle 3 --smooth 3 --epsilon 0.7, from sources
-whose fully transparent pixels were first cleared to (0,0,0,0), then rendered at 2x to references/tutorial/*.png (an
-SVG renderer: Affinity's PNG export was used) and shrunk with tools/shrink_ui_image.py --width 1024.
+Tip: clear fully transparent pixels to (0,0,0,0) first; leftover color under alpha 0 traces as solid shapes.
 
 1. Quantize to a palette (imagequant), alpha kept per color.
 2. Mode-filter the palette indices to remove speckles (each pixel takes its neighborhood's most common color).

@@ -394,10 +394,10 @@ export const TUTORIAL_PAGES: TutorialPage[] = [
     title: 'Balance the UFO to fly!',
     // Ship rocking: center, right, mirrored center, mirrored right.
     frames: [
-      'assets/images/tutorial/TutCenter.png',
-      'assets/images/tutorial/TutRight.png',
-      { src: 'assets/images/tutorial/TutCenter.png', xmirror: true },
-      { src: 'assets/images/tutorial/TutRight.png', xmirror: true }
+      'assets/images/tutorial/TutCenter.jpg',
+      'assets/images/tutorial/TutRight.jpg',
+      { src: 'assets/images/tutorial/TutCenter.jpg', xmirror: true },
+      { src: 'assets/images/tutorial/TutRight.jpg', xmirror: true }
     ],
     sequence: [0, 1, 2, 3],
     fps: 1.25,
@@ -405,7 +405,7 @@ export const TUTORIAL_PAGES: TutorialPage[] = [
   },
   {
     title: 'Camera follows the ship!',
-    frames: ['assets/images/tutorial/cameraman1.png', 'assets/images/tutorial/cameraman2.png'],
+    frames: ['assets/images/tutorial/cameraman1.jpg', 'assets/images/tutorial/cameraman2.jpg'],
     sequence: [0, 1],
     fps: 1.25,
     aspect: 16 / 9
@@ -414,8 +414,8 @@ export const TUTORIAL_PAGES: TutorialPage[] = [
     title: 'Abduct cows for samples!',
     // Probe frames alternate back and forth.
     frames: [
-      'assets/images/tutorial/alien_cow_probe_flipbook_frame_1.png',
-      'assets/images/tutorial/alien_cow_probe_flipbook_frame_2.png'
+      'assets/images/tutorial/alien_cow_probe_flipbook_frame_1.jpg',
+      'assets/images/tutorial/alien_cow_probe_flipbook_frame_2.jpg'
     ],
     sequence: [0, 1],
     fps: 1.25,
