@@ -1893,14 +1893,8 @@
             ],
             "author": "DanL",
             "email": "",
-            "tags": [
-              ""
-            ],
+            "tags": [],
             "layout": {
-              "base": {
-                "x": 0,
-                "y": 0
-              },
               "parcels": [
                 {
                   "x": 0,
@@ -2802,7 +2796,11 @@
                   "x": 14,
                   "y": 0
                 }
-              ]
+              ],
+              "base": {
+                "x": 0,
+                "y": 0
+              }
             },
             "silenceVoiceChat": false,
             "disablePortableExperiences": false,
@@ -2819,8 +2817,11 @@
                     ]
                   },
                   "y": {
-                    "$case": "single",
-                    "value": 67.75
+                    "$case": "range",
+                    "value": [
+                      67.75,
+                      67.75
+                    ]
                   },
                   "z": {
                     "$case": "range",
