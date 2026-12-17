@@ -404,6 +404,14 @@ export const TUTORIAL_PAGES: TutorialPage[] = [
     aspect: 4 / 3
   },
   {
+    title: 'Unwanted cargo knocks you off course!',
+    // A gift slides into the alien, who loses their footing.
+    frames: ['assets/images/tutorial/TutGift1.png', 'assets/images/tutorial/TutGift2.png'],
+    sequence: [0, 1],
+    fps: 1.25,
+    aspect: 4 / 3
+  },
+  {
     title: 'Camera follows the ship!',
     frames: ['assets/images/tutorial/cameraman1.png', 'assets/images/tutorial/cameraman2.png'],
     sequence: [0, 1],
