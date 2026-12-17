@@ -93,9 +93,9 @@ function CrewChip(props: { key?: string; players: number; current: boolean }) {
 // MARK: RarityLayer
 /**
  * Rarity popup in the popup palette, centered over the dimmed popup backdrop (`popupBackdropLayer`; clicking it closes
- * this), opened from the top-right rarity button. Explains the crew rarity boost (`cowLuck`, abduction/constants.ts):
- * how it tilts every new cow's kind and golden rolls, and that friends raise it, with a chip per crew size from 1 up
- * to the size at COW_LUCK_MAX, the crew's size now lit.
+ * this), opened from the top-right rarity button. Shows the crew rarity boost (`cowLuck`, abduction/constants.ts) in
+ * one line, that friends raise it, and a chip per crew size from 1 up to the size at COW_LUCK_MAX, the crew's size
+ * now lit.
  */
 class RarityLayer extends Layer {
   constructor() {
@@ -167,22 +167,7 @@ class RarityLayer extends Layer {
           />
           <CloseButton id="rarity_close" onClose={() => this.close()} />
         </Row>
-        <Paragraph
-          id="rarity_what"
-          lines={2}
-          value="Every new cow rolls for what kind it is and whether it is golden. Rarity is your crew's luck on those rolls."
-        />
-        <Paragraph
-          id="rarity_how"
-          lines={2}
-          value="At x2 it is like rolling twice and keeping the rarer cow, so rare kinds and golden cows turn up more often."
-        />
-        <Paragraph
-          id="rarity_friends"
-          lines={2}
-          color={POPUP_COLOR_ACCENT}
-          value={`Bring friends! Each extra player in the crew adds ${formatMultiplier(COW_LUCK_PER_EXTRA_PLAYER).slice(1)}, up to ${formatMultiplier(COW_LUCK_MAX)} with ${MAX_LUCK_PLAYERS} players.`}
-        />
+        <Paragraph id="rarity_friends" lines={1} value="Bring friends to find rarer cows!" />
         <Row key="rarity_chips" height={RARITY_CHIP_HEIGHT} spacing={RARITY_CHIP_GAP} uiTransform={{ flexShrink: 0 }}>
           {chips.map((n) => (
             <CrewChip key={`rarity_chip_${n}`} players={n} current={n === shownPlayers} />
