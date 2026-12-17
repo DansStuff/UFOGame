@@ -1,16 +1,17 @@
 /**
  * Tunable values for per-player samples: the count each player keeps across visits,
- * and the reward tiers it unlocks.
+ * and the goal that unlocks the wearable reward.
  */
 
 /**
- * Samples needed for each wearable reward tier, lowest first. A player earns about 12.8 samples per cow solo, about
- * half that again for each extra player up to the 5-player luck cap (39.5 at 5), then about 0.3x solo per player
- * (tools/cow_rarity_sim), at about 8 cows per 10-minute session (design/gdd.md):
- * 60 is about 5 cows, in the first session; 400 is a few short daily sessions solo (about 31 cows), fewer with
- * friends; 2000 is for grinders (about 156 cows, ~3 weeks of daily play solo) or a steady group (about 51 cows at 5).
+ * Samples needed to unlock the one wearable reward, the alien head. It is the game's only long-term goal, so it is
+ * set to take real commitment. A player earns about 12.8 samples per cow solo, about half that again for each extra
+ * player up to the 5-player luck cap (39.5 at 5) (tools/cow_rarity_sim), at about 8 cows per 10-minute session
+ * (design/gdd.md), plus the daily bonus (10 to 50 a day):
+ * - solo: about 234 cows, about 5 hours of play, or about 3 weeks of one 10-minute session a day;
+ * - a steady crew of 5: about 76 cows, about 1.5 hours of play, or about 9 days of one session a day.
  */
-export const SAMPLE_REWARD_TIERS = [60, 400, 2000]
+export const SAMPLE_REWARD_GOAL = 3000
 
 /**
  * Player Storage key holding a player's whole save, one JSON object:

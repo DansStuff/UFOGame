@@ -19,10 +19,10 @@ import {
   getLocalPlayerDailyBonus,
   getLocalPlayerSamples,
   getLocalPlayerStats,
-  sampleTierProgress,
+  sampleGoalProgress,
   type LocalDailyBonus
 } from '../../samples'
-import { DAILY_BONUS_FIRST, DAILY_BONUS_MAX, DAILY_BONUS_STEP, SAMPLE_REWARD_TIERS } from '../../samples/constants'
+import { DAILY_BONUS_FIRST, DAILY_BONUS_MAX, DAILY_BONUS_STEP, SAMPLE_REWARD_GOAL } from '../../samples/constants'
 import type { CowTally } from '../../samples/state'
 import { dailyBonusAmount } from '../../samples/daily'
 import { IS_CHRISTMAS } from '../../season'
@@ -37,10 +37,7 @@ import {
   COWS_PORTRAIT_SIZE,
   COWS_SILHOUETTE_COLOR,
   REDEEM_CARD_GAP,
-  REDEEM_CARD_HEIGHT,
-  REDEEM_CARD_ICON_SIZE,
   REDEEM_CARD_RADIUS,
-  REDEEM_CARD_WIDTH_PERCENT,
   POPUP_COLOR_ACCENT,
   POPUP_COLOR_CARD,
   POPUP_COLOR_CARD_LOCKED,
@@ -63,17 +60,26 @@ import {
   REDEEM_DAILY_TIMER_FONT_SIZE,
   REDEEM_DAILY_TITLE_FONT_SIZE,
   REDEEM_DAILY_WIDTH_PERCENT,
-  REDEEM_MARKER_IMAGE,
-  REDEEM_MARKER_SIZE,
+  REDEEM_GOAL_BADGE_ICON_SIZE,
+  REDEEM_GOAL_BADGE_SIZE,
+  REDEEM_GOAL_BAR_FONT_SIZE,
+  REDEEM_GOAL_BAR_HEIGHT,
+  REDEEM_GOAL_LINE_GAP,
+  REDEEM_GOAL_PADDING,
+  REDEEM_GOAL_PORTRAIT_SIZE,
+  REDEEM_GOAL_SECTION_GAP,
+  REDEEM_GOAL_TAGLINE_FONT_SIZE,
+  REDEEM_GOAL_TITLE_FONT_SIZE,
+  REDEEM_GOAL_WIDTH_PERCENT,
+  REDEEM_REWARD_IMAGE,
+  REDEEM_REWARD_NAME,
+  REDEEM_REWARD_TAGLINE,
   REDEEM_PILL_HEIGHT,
   REDEEM_SMALL_FONT_SIZE,
   REDEEM_SUMMARY_FONT_SIZE,
   REDEEM_TAB_FONT_SIZE,
   REDEEM_TAB_HEIGHT,
   REDEEM_TEXT_FONT_SIZE,
-  REDEEM_TIER_PIP_SIZE,
-  REDEEM_TRACK_HEIGHT,
-  REDEEM_TRACK_INSET_PERCENT,
   REDEEM_WINDOW_HEIGHT,
   REDEEM_WINDOW_WIDTH,
   STATS_CARD_GAP,
@@ -84,44 +90,21 @@ import {
 import { popupBackdropLayer } from './popupBackdrop.layer'
 import { CenteredText, CloseButton } from './popupParts'
 
-// MARK: Track math
-// The track runs left to right across the tab. Tiers sit at even steps along it
-// (like a battle pass), not at distances proportional to their thresholds, and the
-// marker moves in a straight line between the tiers on either side of the total.
+// MARK: Goal text
 
-/** Where tier `index` sits along the track, 0 to 1. */
-function tierFraction(index: number): number {
-  return (index + 1) / (SAMPLE_REWARD_TIERS.length + 1)
+/** "3,000". */
+function formatCount(n: number): string {
+  return `${Math.floor(n)}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
 }
 
-/** Where the marker sits along the track for this many samples, 0 to 1. Stops at the last tier. */
-function markerFraction(samples: number): number {
-  let fromSamples = 0
-  let fromFraction = 0
-  for (let index = 0; index < SAMPLE_REWARD_TIERS.length; index++) {
-    const threshold = SAMPLE_REWARD_TIERS[index]
-    const toFraction = tierFraction(index)
-    if (samples < threshold) {
-      const t = (samples - fromSamples) / (threshold - fromSamples)
-      return fromFraction + (toFraction - fromFraction) * Math.max(0, t)
-    }
-    fromSamples = threshold
-    fromFraction = toFraction
-  }
-  return fromFraction
-}
-
-/** Percent from the left of the track area, with the track inset from both edges. */
-function trackPercent(fraction: number): number {
-  return REDEEM_TRACK_INSET_PERCENT + fraction * (100 - 2 * REDEEM_TRACK_INSET_PERCENT)
-}
-
-/** Line under the track: what the next unlock needs. */
-function nextUnlockText(samples: number): string {
-  const { tiersReached, next } = sampleTierProgress(samples)
-  if (next === null) return `All ${SAMPLE_REWARD_TIERS.length} rewards unlocked`
-  const left = next - samples
-  return `${left} more ${left === 1 ? 'sample' : 'samples'} to unlock reward ${tiersReached + 1}`
+/**
+ * Line under the goal bar: what is still needed, or that the reward is earned. The wearable is not out yet, so it is
+ * not redeemed in game: wallets that reach the goal are read from the saves and sent it once it is available.
+ */
+function goalStatusText(samples: number): string {
+  const { left, reached } = sampleGoalProgress(samples)
+  if (reached) return `Earned! It will be sent to your wallet once it's available`
+  return `${formatCount(left)} more ${left === 1 ? 'sample' : 'samples'} to earn it`
 }
 
 // MARK: Pieces
@@ -179,85 +162,151 @@ function Summary(props: { key?: string; id: string; count: string; label: string
   )
 }
 
-/** One reward card above its tier on the track. Placeholder art: a lock, or a gift once unlocked. */
-function RewardCard(props: { key?: string; index: number; unlocked: boolean }) {
-  const threshold = SAMPLE_REWARD_TIERS[props.index]
-  const left = trackPercent(tierFraction(props.index))
-  const id = `reward_card_${props.index}`
-  const well = REDEEM_CARD_ICON_SIZE + 32
+/** Left-aligned text sized to its words, for the goal card. */
+function GoalText(props: { key?: string; id: string; value: string; fontSize: number; fontColor: Color4 }) {
   return (
-    <Column
-      key={id}
-      width={`${REDEEM_CARD_WIDTH_PERCENT}%`}
-      height={REDEEM_CARD_HEIGHT}
-      spacing={12}
-      justifyContent="center"
-      alignItems="center"
-      uiTransform={{
-        positionType: 'absolute',
-        position: { left: `${left - REDEEM_CARD_WIDTH_PERCENT / 2}%`, top: 0 }
-      }}
-    >
-      <Background
-        key={`${id}_chrome`}
-        backgroundColor={props.unlocked ? POPUP_COLOR_CARD : POPUP_COLOR_CARD_LOCKED}
-        borderColor={props.unlocked ? POPUP_COLOR_ACCENT : POPUP_COLOR_EDGE}
-        borderRadius={REDEEM_CARD_RADIUS}
-        borderWidth={2}
-      />
-      <CenteredText
-        key={`${id}_title`}
-        value={`Reward ${props.index + 1}`}
-        fontSize={REDEEM_TEXT_FONT_SIZE}
-        fontColor={props.unlocked ? POPUP_COLOR_TEXT : POPUP_COLOR_MUTED}
-      />
-      <UiEntity
-        key={`${id}_well`}
-        uiTransform={{
-          width: well,
-          height: well,
-          borderRadius: well / 2,
-          alignItems: 'center',
-          justifyContent: 'center',
-          flexShrink: 0
-        }}
-        uiBackground={{ color: POPUP_COLOR_WELL }}
-      >
-        <Icon
-          key={`${id}_icon`}
-          src={atlasIconsFontAwesome.source}
-          uvs={props.unlocked ? atlasIconsFontAwesome.uv.gift : atlasIconsFontAwesome.uv.lock}
-          width={REDEEM_CARD_ICON_SIZE}
-          height={REDEEM_CARD_ICON_SIZE}
-          iconColor={props.unlocked ? POPUP_COLOR_ACCENT : POPUP_COLOR_EDGE}
-        />
-      </UiEntity>
-      <Pill
-        id={`${id}_need`}
-        value={`${threshold} samples`}
-        fontColor={props.unlocked ? POPUP_COLOR_ACCENT : POPUP_COLOR_MUTED}
-      />
-    </Column>
+    <Text
+      key={props.id}
+      value={props.value}
+      fontSize={props.fontSize}
+      fontColor={props.fontColor}
+      textAlign="middle-left"
+      textWrap="nowrap"
+      uiTransform={{ width: 'auto', flexShrink: 0 }}
+    />
   )
 }
 
-/** A circle on the track at a tier, filled once it is reached. */
-function TierPip(props: { key?: string; index: number; reached: boolean }) {
+/**
+ * The one reward: the wearable's thumbnail on a violet backing with a lock badge (a gift once unlocked), then its
+ * name, tagline, a bar filling toward SAMPLE_REWARD_GOAL with this player's count on it, and what is left to go.
+ * `samples` is null while this player's save loads.
+ */
+function GoalCard(props: { key?: string; samples: number | null }) {
+  const { samples } = props
+  const { fraction, reached } = sampleGoalProgress(samples ?? 0)
+  const badge = REDEEM_GOAL_BADGE_SIZE
+  const barText =
+    samples === null
+      ? 'Loading samples...'
+      : reached
+        ? `${formatCount(samples)} samples`
+        : `${formatCount(samples)} / ${formatCount(SAMPLE_REWARD_GOAL)} samples`
   return (
     <UiEntity
-      key={`tier_pip_${props.index}`}
+      key="goal_card"
       uiTransform={{
-        positionType: 'absolute',
-        position: { left: `${trackPercent(tierFraction(props.index))}%`, top: '50%' },
-        width: REDEEM_TIER_PIP_SIZE,
-        height: REDEEM_TIER_PIP_SIZE,
-        margin: { left: -REDEEM_TIER_PIP_SIZE / 2, top: -REDEEM_TIER_PIP_SIZE / 2 },
-        borderWidth: 3,
-        borderColor: props.reached ? POPUP_COLOR_SAMPLE : POPUP_COLOR_EDGE,
-        borderRadius: REDEEM_TIER_PIP_SIZE / 2
+        width: `${REDEEM_GOAL_WIDTH_PERCENT}%`,
+        height: 'auto',
+        padding: REDEEM_GOAL_PADDING,
+        flexDirection: 'row',
+        alignItems: 'center',
+        borderRadius: REDEEM_CARD_RADIUS,
+        borderWidth: 2,
+        borderColor: reached ? POPUP_COLOR_ACCENT : POPUP_COLOR_EDGE,
+        flexShrink: 0
       }}
-      uiBackground={{ color: props.reached ? POPUP_COLOR_SAMPLE : POPUP_COLOR_WELL }}
-    />
+      uiBackground={{ color: POPUP_COLOR_CARD }}
+    >
+      <UiEntity
+        key="goal_portrait"
+        uiTransform={{
+          width: REDEEM_GOAL_PORTRAIT_SIZE,
+          height: REDEEM_GOAL_PORTRAIT_SIZE,
+          borderRadius: REDEEM_CARD_RADIUS - 4,
+          margin: { right: REDEEM_GOAL_SECTION_GAP },
+          flexShrink: 0
+        }}
+        uiBackground={{ color: COWS_PORTRAIT_BACKING }}
+      >
+        <UiEntity
+          key="goal_portrait_image"
+          uiTransform={{ width: '100%', height: '100%' }}
+          uiBackground={{ textureMode: 'stretch', texture: { src: REDEEM_REWARD_IMAGE } }}
+        />
+        <UiEntity
+          key="goal_badge"
+          uiTransform={{
+            positionType: 'absolute',
+            position: { top: -badge / 4, right: -badge / 4 },
+            width: badge,
+            height: badge,
+            borderRadius: badge / 2,
+            borderWidth: 2,
+            borderColor: reached ? POPUP_COLOR_ACCENT : POPUP_COLOR_EDGE,
+            alignItems: 'center',
+            justifyContent: 'center'
+          }}
+          uiBackground={{ color: POPUP_COLOR_WELL }}
+        >
+          <Icon
+            key="goal_badge_icon"
+            src={atlasIconsFontAwesome.source}
+            uvs={reached ? atlasIconsFontAwesome.uv.gift : atlasIconsFontAwesome.uv.lock}
+            width={REDEEM_GOAL_BADGE_ICON_SIZE}
+            height={REDEEM_GOAL_BADGE_ICON_SIZE}
+            iconColor={reached ? POPUP_COLOR_ACCENT : POPUP_COLOR_MUTED}
+          />
+        </UiEntity>
+      </UiEntity>
+      <Column
+        key="goal_info"
+        width="auto"
+        height="auto"
+        spacing={REDEEM_GOAL_LINE_GAP}
+        alignItems="flex-start"
+        justifyContent="center"
+        uiTransform={{ flexGrow: 1, flexShrink: 1 }}
+      >
+        <GoalText
+          id="goal_kicker"
+          value={reached ? 'Wearable earned' : 'Wearable reward, coming soon'}
+          fontSize={REDEEM_SMALL_FONT_SIZE + 2}
+          fontColor={reached ? POPUP_COLOR_ACCENT : POPUP_COLOR_MUTED}
+        />
+        <GoalText
+          id="goal_name"
+          value={REDEEM_REWARD_NAME}
+          fontSize={REDEEM_GOAL_TITLE_FONT_SIZE}
+          fontColor={reached ? POPUP_COLOR_ACCENT : POPUP_COLOR_TEXT}
+        />
+        <GoalText
+          id="goal_tagline"
+          value={REDEEM_REWARD_TAGLINE}
+          fontSize={REDEEM_GOAL_TAGLINE_FONT_SIZE}
+          fontColor={POPUP_COLOR_GOLD}
+        />
+        <ProgressBar
+          key="goal_bar"
+          id="goal_bar"
+          value={fraction}
+          minValue={0}
+          maxValue={1}
+          width="100%"
+          height={REDEEM_GOAL_BAR_HEIGHT}
+          fillColor={reached ? POPUP_COLOR_ACCENT : POPUP_COLOR_SAMPLE}
+          backgroundColor={POPUP_COLOR_WELL}
+          borderColor={POPUP_COLOR_EDGE}
+          borderWidth={1}
+          uiTransform={{ margin: { top: REDEEM_GOAL_LINE_GAP }, flexShrink: 0 }}
+        >
+          <CenteredText
+            key="goal_bar_text"
+            value={barText}
+            fontSize={REDEEM_GOAL_BAR_FONT_SIZE}
+            fontColor={reached ? POPUP_COLOR_ON_ACCENT : POPUP_COLOR_TEXT}
+          />
+        </ProgressBar>
+        {samples !== null ? (
+          <GoalText
+            id="goal_status"
+            value={goalStatusText(samples)}
+            fontSize={REDEEM_TEXT_FONT_SIZE}
+            fontColor={reached ? POPUP_COLOR_ACCENT : POPUP_COLOR_MUTED}
+          />
+        ) : null}
+      </Column>
+    </UiEntity>
   )
 }
 
@@ -595,9 +644,9 @@ const TABS: Array<{ tab: RedeemTab; label: string }> = (
  * The cow window, opened from the top-right cow button: the kit's Tabs, REDEEM_WINDOW_WIDTH x
  * REDEEM_WINDOW_HEIGHT, centered over the dimmed popup backdrop (`popupBackdropLayer`; clicking it closes this),
  * with a round close button at the right end of the tab row. No frame or title of its own; the tabs name what is shown.
- * Rewards, laid out like a battle pass: a reward card per tier above a track, with the alien head marking this
- * player's progress along it (`samples/`), and the daily bonus card under it (`DailyBonusCard`: ready or claimed,
- * the streak, the countdown to 00:00 UTC); the cards are placeholders, and redeeming is not built yet. Cows: a
+ * Rewards: one goal, the alien head wearable (`GoalCard`: its thumbnail, name, tagline and a bar filling toward
+ * SAMPLE_REWARD_GOAL with this player's samples, `samples/`), and the daily bonus card under it (`DailyBonusCard`:
+ * ready or claimed, the streak, the countdown to 00:00 UTC); redeeming is not built yet. Cows: a
  * card per kind of cow in play this season (`cowInSeason`: a holiday kind only in its season) with its portrait, name
  * and rarity, golden once this player has found it golden, a silhouette until found (`getLocalPlayerCows`). Seasonal,
  * only while there is a holiday kind (`season`), all year: how many seasonal cows this player has abducted in all,
@@ -790,86 +839,9 @@ class RedeemLayer extends Layer {
   }
 
   private rewardsBody() {
-    const samples = getLocalPlayerSamples()
-    const { tiersReached } = sampleTierProgress(samples ?? 0)
-    const marker = markerFraction(samples ?? 0)
     return (
       <Column key="redeem_body" width="100%" flexGrow={1} spacing={0} justifyContent="center" alignItems="center">
-        {samples === null ? (
-          <CenteredText
-            key="redeem_loading"
-            value="Loading samples..."
-            fontSize={REDEEM_SUMMARY_FONT_SIZE}
-            fontColor={POPUP_COLOR_MUTED}
-          />
-        ) : (
-          <Summary
-            id="redeem_total"
-            count={`${samples}`}
-            label={samples === 1 ? 'sample collected' : 'samples collected'}
-            countColor={POPUP_COLOR_SAMPLE}
-          />
-        )}
-        {/* Reward cards, each centered over its tier. */}
-        <UiEntity
-          key="redeem_cards"
-          uiTransform={{ width: '100%', height: REDEEM_CARD_HEIGHT, margin: { top: REDEEM_CARD_GAP }, flexShrink: 0 }}
-        >
-          {SAMPLE_REWARD_TIERS.map((_, index) => (
-            <RewardCard key={`reward_${index}`} index={index} unlocked={index < tiersReached} />
-          ))}
-        </UiEntity>
-        {/* Track: the bar fills up to the marker; pips at each tier; the alien head on top. */}
-        <UiEntity
-          key="redeem_track"
-          uiTransform={{
-            width: '100%',
-            height: REDEEM_MARKER_SIZE,
-            margin: { top: REDEEM_CARD_GAP / 2 },
-            flexShrink: 0
-          }}
-        >
-          <ProgressBar
-            key="redeem_track_bar"
-            id="redeem_track_bar"
-            value={marker}
-            minValue={0}
-            maxValue={1}
-            height={REDEEM_TRACK_HEIGHT}
-            fillColor={POPUP_COLOR_SAMPLE}
-            backgroundColor={POPUP_COLOR_WELL}
-            borderColor={POPUP_COLOR_EDGE}
-            borderWidth={1}
-            uiTransform={{
-              positionType: 'absolute',
-              position: { left: `${trackPercent(0)}%`, top: '50%' },
-              width: `${100 - 2 * REDEEM_TRACK_INSET_PERCENT}%`,
-              margin: { top: -REDEEM_TRACK_HEIGHT / 2 }
-            }}
-          />
-          {SAMPLE_REWARD_TIERS.map((_, index) => (
-            <TierPip key={`pip_${index}`} index={index} reached={index < tiersReached} />
-          ))}
-          <UiEntity
-            key="redeem_marker"
-            uiTransform={{
-              positionType: 'absolute',
-              position: { left: `${trackPercent(marker)}%`, top: 0 },
-              width: REDEEM_MARKER_SIZE,
-              height: REDEEM_MARKER_SIZE,
-              margin: { left: -REDEEM_MARKER_SIZE / 2 }
-            }}
-            uiBackground={{ textureMode: 'stretch', texture: { src: REDEEM_MARKER_IMAGE } }}
-          />
-        </UiEntity>
-        {samples !== null ? (
-          <CenteredText
-            key="redeem_next"
-            value={nextUnlockText(samples)}
-            fontSize={REDEEM_TEXT_FONT_SIZE}
-            fontColor={POPUP_COLOR_MUTED}
-          />
-        ) : null}
+        <GoalCard samples={getLocalPlayerSamples()} />
         <DailyBonusCard />
       </Column>
     )

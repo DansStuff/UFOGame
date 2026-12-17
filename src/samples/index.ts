@@ -22,7 +22,7 @@ import { isServer } from '@dcl/sdk/network'
 import { Storage } from '@dcl/sdk/server'
 import { getPlayer } from '@dcl/sdk/src/players'
 import {
-  SAMPLE_REWARD_TIERS,
+  SAMPLE_REWARD_GOAL,
   SAMPLES_FLUSH_SECONDS,
   SAMPLES_LOAD_RETRY_SECONDS,
   SAMPLES_MAX_CONCURRENT_LOADS,
@@ -468,25 +468,19 @@ export function getLocalPlayerDailyBonus(now: number = Date.now()): LocalDailyBo
   return { ...dailyBonusStatus(record, utcDayNumber(now)), msUntilReset: msUntilDailyReset(now) }
 }
 
-export type SampleTierProgress = {
-  /** Tiers reached, 0 to SAMPLE_REWARD_TIERS.length. */
-  tiersReached: number
-  /** Samples at the last tier reached (0 before the first). */
-  from: number
-  /** Samples needed for the next tier, or null once every tier is reached. */
-  next: number | null
+export type SampleGoalProgress = {
+  /** How far along the goal, 0 to 1. Stops at 1. */
+  fraction: number
+  /** Samples still needed, 0 once reached. */
+  left: number
+  /** True once `samples` is at or past SAMPLE_REWARD_GOAL. */
+  reached: boolean
 }
 
-/** Where `samples` sits between the reward tiers. */
-export function sampleTierProgress(samples: number): SampleTierProgress {
-  let tiersReached = 0
-  let from = 0
-  for (const threshold of SAMPLE_REWARD_TIERS) {
-    if (samples < threshold) return { tiersReached, from, next: threshold }
-    tiersReached++
-    from = threshold
-  }
-  return { tiersReached, from, next: null }
+/** Where `samples` sits on the way to the wearable reward (SAMPLE_REWARD_GOAL). */
+export function sampleGoalProgress(samples: number): SampleGoalProgress {
+  const left = Math.max(0, SAMPLE_REWARD_GOAL - samples)
+  return { fraction: Math.min(1, Math.max(0, samples / SAMPLE_REWARD_GOAL)), left, reached: left === 0 }
 }
 
 export function setupSamples(): void {

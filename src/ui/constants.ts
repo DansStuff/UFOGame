@@ -115,7 +115,7 @@ export const HUD_SPOTLIGHT_RING_GAP = 8
 export const HUD_SPOTLIGHT_RING_PULSE = 10
 export const HUD_SPOTLIGHT_RING_WIDTH = 5
 export const HUD_SPOTLIGHT_RING_PERIOD_SECONDS = 1.2
-export const HUD_SPOTLIGHT_CAPTION = 'Redeem samples for wearables!'
+export const HUD_SPOTLIGHT_CAPTION = 'Collect samples to earn a wearable!'
 export const HUD_SPOTLIGHT_CAPTION_WIDTH = 720
 export const HUD_SPOTLIGHT_CAPTION_HEIGHT = 60
 export const HUD_SPOTLIGHT_CAPTION_GAP = 30
@@ -173,20 +173,30 @@ export const REDEEM_SMALL_FONT_SIZE = 13
 export const REDEEM_CARD_RADIUS = 12
 export const REDEEM_PILL_HEIGHT = 28
 
-/** Reward cards above the track. Width is a percent of the tab's inner width; height and gaps are virtual pixels. */
-export const REDEEM_CARD_WIDTH_PERCENT = 18
-export const REDEEM_CARD_HEIGHT = 220
-export const REDEEM_CARD_ICON_SIZE = 44
+/** Gap between the goal card and the daily bonus card. Virtual pixels. */
 export const REDEEM_CARD_GAP = 24
 
-/** The track: its inset from each side (percent), bar thickness and tier pips (virtual pixels). */
-export const REDEEM_TRACK_INSET_PERCENT = 6
-export const REDEEM_TRACK_HEIGHT = 12
-export const REDEEM_TIER_PIP_SIZE = 26
-
-/** The progress marker riding the track: the alien head, rendered by `tools/render_ui_alien_head.py`. */
-export const REDEEM_MARKER_IMAGE = 'assets/images/ui/alien_head.png'
-export const REDEEM_MARKER_SIZE = 84
+/**
+ * The Rewards tab's goal card: the one wearable reward, its picture at the left (the wearable's own thumbnail,
+ * `wearables/alien_head_thumbnail.png`, shrunk with tools/shrink_ui_image.py), then its name, tagline and a bar
+ * filling toward SAMPLE_REWARD_GOAL. Width is a percent of the tab, the rest virtual pixels.
+ */
+export const REDEEM_REWARD_NAME = 'Alien Head'
+export const REDEEM_REWARD_TAGLINE = 'Be an alien anywhere!'
+export const REDEEM_REWARD_IMAGE = 'assets/images/ui/alien_head_thumbnail.png'
+export const REDEEM_GOAL_WIDTH_PERCENT = 88
+export const REDEEM_GOAL_PADDING = 24
+export const REDEEM_GOAL_PORTRAIT_SIZE = 280
+/** Gap between the picture and the text, and between the text lines. */
+export const REDEEM_GOAL_SECTION_GAP = 32
+export const REDEEM_GOAL_LINE_GAP = 10
+export const REDEEM_GOAL_TITLE_FONT_SIZE = 44
+export const REDEEM_GOAL_TAGLINE_FONT_SIZE = 26
+export const REDEEM_GOAL_BAR_HEIGHT = 44
+export const REDEEM_GOAL_BAR_FONT_SIZE = 20
+/** The round lock (or gift, once unlocked) badge on the picture's top-right corner, and its icon. */
+export const REDEEM_GOAL_BADGE_SIZE = 56
+export const REDEEM_GOAL_BADGE_ICON_SIZE = 28
 
 /**
  * The daily bonus card under the track (`samples/daily.ts`): status on the left, a chip per streak day (+10 to +50)
