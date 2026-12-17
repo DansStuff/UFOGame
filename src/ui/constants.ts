@@ -67,8 +67,11 @@ export const HUD_BUTTON_SIZE = `${HUD_BUTTON_SIZE_VH}vh` as const
 /** Side of the icon inside each top-right button. */
 export const HUD_BUTTON_ICON_SIZE = '9vh'
 
-/** Inset of the two text lines on the rarity and daily buttons from the button's top and bottom, in virtual pixels. */
-export const HUD_BUTTON_LINES_INSET = 10
+/**
+ * Height of each text line on the rarity and daily buttons, as a multiple of its font size: about the spacing of the
+ * two lines in Replay Tutorial's label. The pair is centered in the button.
+ */
+export const HUD_BUTTON_LINE_HEIGHT_EM = 1.15
 
 /**
  * The top-right buttons' icons: full-color cartoon art cut from one generated sheet (originals in references/ui/),

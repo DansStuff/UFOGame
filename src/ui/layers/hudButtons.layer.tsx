@@ -11,7 +11,7 @@ import { withClick } from '../../sfx'
 import {
   HUD_BUTTON_GAP,
   HUD_BUTTON_ICON_SIZE,
-  HUD_BUTTON_LINES_INSET,
+  HUD_BUTTON_LINE_HEIGHT_EM,
   HUD_BUTTON_SIZE,
   HUD_BUTTON_SIZE_VH,
   HUD_CREW_OUTLINE_PIXELS,
@@ -180,10 +180,23 @@ function luckPulse(luck: number, now: number): number {
   return lerp(HUD_CREW_PULSE_SCALE, 1, easingFunctions.easeOutCubic(t))
 }
 
-/** One centered outlined line of a two-line HUD button. `dim` draws it as if under the popup backdrop. */
-function ButtonLine(props: { key?: string; id: string; value: string; fontSize: number; color: Color4; dim: boolean }) {
+/**
+ * One centered outlined line of a two-line HUD button, HUD_BUTTON_LINE_HEIGHT_EM times `baseFontSize` tall (its
+ * `fontSize` when left out), so a line whose text pops bigger for a moment keeps its place. `dim` draws it as if under
+ * the popup backdrop.
+ */
+function ButtonLine(props: {
+  key?: string
+  id: string
+  value: string
+  fontSize: number
+  baseFontSize?: number
+  color: Color4
+  dim: boolean
+}) {
+  const height = Math.round((props.baseFontSize ?? props.fontSize) * HUD_BUTTON_LINE_HEIGHT_EM)
   return (
-    <UiEntity key={props.id} uiTransform={{ width: '100%', height: '50%', flexShrink: 0, pointerFilter: 'none' }}>
+    <UiEntity key={props.id} uiTransform={{ width: '100%', height, flexShrink: 0, pointerFilter: 'none' }}>
       <OutlinedText
         key={`${props.id}_text`}
         id={props.id}
@@ -197,7 +210,7 @@ function ButtonLine(props: { key?: string; id: string; value: string; fontSize: 
   )
 }
 
-/** Two outlined lines filling a HUD button, a little in from its top and bottom edges. */
+/** Two outlined lines centered in a HUD button, one under the other. */
 function ButtonLines(props: { key?: string; id: string; children?: ReactEcs.JSX.Element[] }) {
   return (
     <UiEntity
@@ -206,7 +219,7 @@ function ButtonLines(props: { key?: string; id: string; children?: ReactEcs.JSX.
         width: '100%',
         height: '100%',
         flexDirection: 'column',
-        padding: { top: HUD_BUTTON_LINES_INSET, bottom: HUD_BUTTON_LINES_INSET },
+        justifyContent: 'center',
         pointerFilter: 'none'
       }}
     >
@@ -238,6 +251,7 @@ function RarityButton(props: { now: number; dim: boolean }) {
             id="hud_crew_rarity"
             value={`Rarity ${formatMultiplier(luck)}`}
             fontSize={Math.round(HUD_CREW_RARITY_FONT_SIZE * pulse)}
+            baseFontSize={HUD_CREW_RARITY_FONT_SIZE}
             color={rarityColor(luck)}
             dim={props.dim}
           />
