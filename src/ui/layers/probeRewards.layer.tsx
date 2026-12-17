@@ -3,6 +3,7 @@ import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 import { Layer, ZoneType, easingFunctions, lerp } from '@stom66/dcl-ui-component-kit'
 import { setOnDailyBonus } from '../../networking/client'
 import { onProbeTargetHit } from '../../probing'
+import { playSfx } from '../../sfx'
 import {
   PROBE_DAILY_BONUS_FLY_SECONDS,
   PROBE_DAILY_BONUS_FONT_SIZE,
@@ -75,7 +76,7 @@ function flyerPose(flyer: Flyer, t: number, to: { x: number; y: number }): { x: 
  * "+N" rewards flying from each circle this player hits in the probe minigame to the Redeem
  * Samples button, light blue, or gold from a golden cow. Shown on the hit, before the server confirms it.
  * When the server says a probe claimed the daily bonus (`notifyDailyBonus`), a gold "Daily Bonus! +N" pops up above
- * the last circle hit, holds a moment, and flies the same way.
+ * the last circle hit with the reward chime, holds a moment, and flies the same way.
  */
 class ProbeRewardsLayer extends Layer {
   constructor() {
@@ -95,6 +96,7 @@ class ProbeRewardsLayer extends Layer {
       })
     })
     setOnDailyBonus((amount) => {
+      playSfx('rewardChime')
       flyers.push({
         id: nextFlyerId++,
         text: `Daily Bonus! +${amount}`,

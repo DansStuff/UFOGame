@@ -19,6 +19,7 @@ export type SfxName =
   | 'crash'
   | 'probed'
   | 'cutsceneMoo'
+  | 'rewardChime'
 
 export type SfxClip = {
   src: string
@@ -54,7 +55,10 @@ export const SFX_CLIPS: Record<SfxName, SfxClip> = {
   // speakers. A CC0 Freesound recording, trimmed and driven (see attributions).
   probed: { src: 'assets/scene/Sounds/probed.ogg', volume: 0.9, pitchSpread: 0 },
   // The scientist cow reaches the foot of the table in the crash cutscene. The abductable cow's unpitched moo.
-  cutsceneMoo: { src: 'assets/scene/Sounds/cow_moo_3.mp3', volume: 1, pitchSpread: 0 }
+  cutsceneMoo: { src: 'assets/scene/Sounds/cow_moo_3.mp3', volume: 1, pitchSpread: 0 },
+  // "Daily Bonus! +N" pops up: a rising bell arpeggio landing on a shimmering chord. Synthesized by
+  // tools/synth_reward.py.
+  rewardChime: { src: 'assets/scene/Sounds/reward_chime.ogg', volume: 0.7, pitchSpread: 0 }
 }
 
 /** Speakers per clip, used round-robin so quick repeats overlap instead of cutting each other off. */
