@@ -35,6 +35,12 @@ export const SAVE_STORAGE_KEY = 'save'
 export const DAILY_BONUS_FIRST = 10
 export const DAILY_BONUS_STEP = 10
 export const DAILY_BONUS_MAX = 50
+/**
+ * TEMPORARY, for tuning the daily bonus animation: while true, every successful probe is told it claimed the daily
+ * bonus (today's amount), and the save is left alone: no samples added, no streak or claim day written. Turn off
+ * before release.
+ */
+export const DAILY_BONUS_ALWAYS_DEBUG = true
 
 /** How often the server checks who is in the scene, to load joiners and save leavers. */
 export const SAMPLES_ROSTER_POLL_SECONDS = 1

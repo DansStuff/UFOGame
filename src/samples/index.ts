@@ -22,6 +22,7 @@ import { isServer } from '@dcl/sdk/network'
 import { Storage } from '@dcl/sdk/server'
 import { getPlayer } from '@dcl/sdk/src/players'
 import {
+  DAILY_BONUS_ALWAYS_DEBUG,
   SAMPLE_REWARD_GOAL,
   SAMPLES_FLUSH_SECONDS,
   SAMPLES_LOAD_RETRY_SECONDS,
@@ -410,6 +411,7 @@ export function claimDailyBonus(playerAddress: string, now: number = Date.now())
   if (entry === undefined) return 0
   const today = utcDayNumber(now)
   const status = dailyBonusStatus({ lastDay: entry.dailyDay, streak: entry.dailyStreak }, today)
+  if (DAILY_BONUS_ALWAYS_DEBUG) return status.bonus
   if (status.claimedToday) return 0
   entry.dailyDay = today
   entry.dailyStreak = status.streakDay
