@@ -437,7 +437,7 @@ function RedeemSpotlight(props: { now: number }) {
 /**
  * Top-right buttons in the popup palette, all in one panel
  * (HUD_PANEL_*): the rarity button (`RarityButton`) opens the rarity popup, the daily
- * bonus button (`DailyButton`) opens the cow window on its Rewards tab, Replay Tutorial (a text button) replays the tutorial from its first page, the cow opens the cow window on its Cows tab (Rewards at the tutorial's end), Feedback
+ * bonus button (`DailyButton`) opens the cow window on its Rewards tab, Replay Tutorial (a text button) replays the tutorial from its first page, the cow opens the cow window on its Rewards tab, Feedback
  * (`HUD_FEEDBACK_ICON`) opens the feedback form (`ui/feedback.ts`), the gear
  * opens settings. Under the cow, a small "+N" shows every payout this player gets
  * (`PayoutText`), so a player who is not probing still sees the crew earning for them. The icons are full-color images
@@ -505,8 +505,7 @@ class HudButtonsLayer extends Layer {
               lit={spotlit}
               onClick={() => {
                 for (const listener of this.redeemClickListeners) listener()
-                // The Cows tab, except at the tutorial's end, whose caption is about the wearable on Rewards.
-                redeemLayer.open(spotlit ? 'rewards' : 'cows')
+                redeemLayer.open('rewards')
               }}
             />
             {payout !== null ? <PayoutText now={now} payout={payout} /> : null}
