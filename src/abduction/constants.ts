@@ -303,7 +303,7 @@ export const COMPASS_ARROW_EMISSIVE_INTENSITY = 1.5
  * The abductable rises toward the ship while the angle from the planet center
  * is within this many degrees. 0 is directly under the ship.
  */
-export const ABDUCTABLE_LIFT_MAX_ANGLE_DEGREES = 4
+export const ABDUCTABLE_LIFT_MAX_ANGLE_DEGREES = 4.5
 
 /** Client-only rise toward the ship, in meters per second, along the ship's up. */
 export const ABDUCTABLE_LIFT_METERS_PER_SECOND = 6
