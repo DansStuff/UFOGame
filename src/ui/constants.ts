@@ -61,11 +61,11 @@ export const POPUP_RADIUS = 16
 // MARK: HUD buttons
 
 /** Side of each square top-right icon button (Replay tutorial, Redeem Samples, Settings), in percent of screen height. */
-export const HUD_BUTTON_SIZE_VH = 12
+export const HUD_BUTTON_SIZE_VH = 13.2
 export const HUD_BUTTON_SIZE = `${HUD_BUTTON_SIZE_VH}vh` as const
 
 /** Side of the icon inside each top-right button: nearly the whole button (HUD_BUTTON_SIZE), just inside its edge. */
-export const HUD_BUTTON_ICON_SIZE = '11vh'
+export const HUD_BUTTON_ICON_SIZE = `${HUD_BUTTON_SIZE_VH - 1}vh` as const
 
 /**
  * Height of each text line on the rarity and daily buttons, as a multiple of its font size: about the spacing of the
@@ -88,7 +88,7 @@ export const HUD_FEEDBACK_ICON = 'assets/images/ui/icon_feedback.png'
  * like the buttons; font size and outline in virtual pixels.
  */
 export const HUD_TUTORIAL_LABEL = 'Replay\nTutorial'
-export const HUD_TUTORIAL_BUTTON_WIDTH = '20vh' as const
+export const HUD_TUTORIAL_BUTTON_WIDTH = '22vh' as const
 export const HUD_TUTORIAL_LABEL_FONT_SIZE = 30
 export const HUD_TUTORIAL_LABEL_OUTLINE_PIXELS = 2
 
@@ -136,7 +136,7 @@ export const HUD_SPOTLIGHT_CAPTION_FONT_SIZE = 40
  * outline in virtual pixels. When the multiplier changes, its line pops HUD_CREW_PULSE_SCALE times bigger and eases
  * back over HUD_CREW_PULSE_SECONDS.
  */
-export const HUD_CREW_WIDTH = '23vh' as const
+export const HUD_CREW_WIDTH = '25.3vh' as const
 export const HUD_CREW_RARITY_FONT_SIZE = 36
 export const HUD_CREW_PLAYERS_FONT_SIZE = 24
 export const HUD_CREW_OUTLINE_PIXELS = 2
@@ -147,9 +147,10 @@ export const HUD_CREW_PULSE_SECONDS = 0.6
  * The daily bonus button between the rarity button and Replay Tutorial, styled like it: the bonus on top (today's
  * while it waits, gold; tomorrow's once claimed), "Available" (alien lime) or the countdown to 00:00 UTC under it.
  * While the bonus waits, its edge pulses from violet to gold and back every HUD_DAILY_PULSE_SECONDS. Width in percent
- * of screen height; font sizes in virtual pixels.
+ * of screen height; font sizes in virtual pixels. Wider than the text needs on desktop: mobile's virtual canvas is
+ * 720 tall, not 1080, so its text is 1.5 times bigger against the vh-sized buttons and "Daily Bonus +N" needs the room.
  */
-export const HUD_DAILY_WIDTH = '25vh' as const
+export const HUD_DAILY_WIDTH = '30vh' as const
 export const HUD_DAILY_BONUS_FONT_SIZE = 28
 export const HUD_DAILY_STATUS_FONT_SIZE = 24
 export const HUD_DAILY_PULSE_SECONDS = 1.2
