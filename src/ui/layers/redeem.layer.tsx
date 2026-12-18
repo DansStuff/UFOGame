@@ -77,6 +77,13 @@ import {
   REDEEM_REWARD_TAGLINE,
   REDEEM_PILL_HEIGHT,
   REDEEM_SMALL_FONT_SIZE,
+  REDEEM_SOON_COLOR,
+  REDEEM_SOON_LINE_GAP,
+  REDEEM_SOON_SHOWN,
+  REDEEM_SOON_TEXT,
+  REDEEM_SOON_TEXT_FONT_SIZE,
+  REDEEM_SOON_TITLE,
+  REDEEM_SOON_TITLE_FONT_SIZE,
   REDEEM_SUMMARY_FONT_SIZE,
   REDEEM_TAB_FONT_SIZE,
   REDEEM_TAB_HEIGHT,
@@ -99,12 +106,12 @@ function formatCount(n: number): string {
 }
 
 /**
- * Line under the goal bar: what is still needed, or that the reward is earned. It is not redeemed in game: wallets
- * that reach the goal are read from the saves and sent it by hand.
+ * Line under the goal bar: what is still needed, or that the reward is earned. The wearable is not out yet, so it is
+ * not redeemed in game: wallets that reach the goal are read from the saves and sent it once it is available.
  */
 function goalStatusText(samples: number): string {
   const { left, reached } = sampleGoalProgress(samples)
-  if (reached) return `Earned! It will be sent to your wallet soon`
+  if (reached) return `Earned! It will be sent to your wallet once it's available`
   return `${formatCount(left)} more ${left === 1 ? 'sample' : 'samples'} to earn it`
 }
 
@@ -307,6 +314,41 @@ function GoalCard(props: { key?: string; samples: number | null }) {
           />
         ) : null}
       </Column>
+    </UiEntity>
+  )
+}
+
+// MARK: Coming soon
+
+/** See-through cover over the whole Rewards tab with a two-line note, while the reward awaits approval. */
+function ComingSoonCover() {
+  return (
+    <UiEntity
+      key="soon_cover"
+      uiTransform={{
+        positionType: 'absolute',
+        position: { top: 0, left: 0 },
+        width: '100%',
+        height: '100%',
+        flexDirection: 'column',
+        justifyContent: 'center',
+        alignItems: 'center'
+      }}
+      uiBackground={{ color: REDEEM_SOON_COLOR }}
+    >
+      <CenteredText
+        key="soon_title"
+        value={REDEEM_SOON_TITLE}
+        fontSize={REDEEM_SOON_TITLE_FONT_SIZE}
+        fontColor={POPUP_COLOR_ACCENT}
+      />
+      <UiEntity key="soon_gap" uiTransform={{ width: 1, height: REDEEM_SOON_LINE_GAP, flexShrink: 0 }} />
+      <CenteredText
+        key="soon_text"
+        value={REDEEM_SOON_TEXT}
+        fontSize={REDEEM_SOON_TEXT_FONT_SIZE}
+        fontColor={POPUP_COLOR_TEXT}
+      />
     </UiEntity>
   )
 }
@@ -647,7 +689,8 @@ const TABS: Array<{ tab: RedeemTab; label: string }> = (
  * with a round close button at the right end of the tab row. No frame or title of its own; the tabs name what is shown.
  * Rewards: one goal, the alien head wearable (`GoalCard`: its thumbnail, name, tagline and a bar filling toward
  * SAMPLE_REWARD_GOAL with this player's samples, `samples/`), and the daily bonus card under it (`DailyBonusCard`:
- * ready or claimed, the streak, the countdown to 00:00 UTC); redeeming is not built yet. Cows: a
+ * ready or claimed, the streak, the countdown to 00:00 UTC); redeeming is not built yet, and while REDEEM_SOON_SHOWN
+ * a see-through cover says the reward is coming (`ComingSoonCover`). Cows: a
  * card per kind of cow in play this season (`cowInSeason`: a holiday kind only in its season) with its portrait, name
  * and rarity, golden once this player has found it golden, a silhouette until found (`getLocalPlayerCows`). Seasonal,
  * only while there is a holiday kind (`season`), all year: how many seasonal cows this player has abducted in all,
@@ -855,6 +898,7 @@ class RedeemLayer extends Layer {
       <Column key="redeem_body" width="100%" flexGrow={1} spacing={0} justifyContent="center" alignItems="center">
         <GoalCard samples={getLocalPlayerSamples()} />
         <DailyBonusCard />
+        {REDEEM_SOON_SHOWN ? <ComingSoonCover /> : null}
       </Column>
     )
   }
