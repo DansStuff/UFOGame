@@ -1,3 +1,4 @@
+import { AssetLoad, engine } from '@dcl/sdk/ecs'
 import ReactEcs, { UiEntity } from '@dcl/sdk/react-ecs'
 import {
   Background,
@@ -84,7 +85,20 @@ function pageFrameIndex(page: TutorialPage, elapsed: number): number {
   return sequence[step]
 }
 
-const FRAME_SHOWN = { r: 1, g: 1, b: 1, a: 1 }
+/** Loads every tutorial frame image up front, like the sound preloads, so no page opens on blank frames. */
+export function preloadTutorialImages(): void {
+  const assets: string[] = []
+  for (const page of TUTORIAL_PAGES) {
+    for (const frame of page.frames) {
+      const src = frameSrc(frame)
+      if (!assets.includes(src)) assets.push(src)
+    }
+  }
+  if (assets.length === 0) return
+  AssetLoad.create(engine.addEntity(), { assets })
+}
+
+const FRAME_SHOWN ={ r: 1, g: 1, b: 1, a: 1 }
 const FRAME_HIDDEN = { r: 1, g: 1, b: 1, a: 0 }
 
 // MARK: TutorialLayer

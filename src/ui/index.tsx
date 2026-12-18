@@ -1,5 +1,6 @@
 import { SetupUiComponentKit } from '@stom66/dcl-ui-component-kit'
 import { ufo } from './theme'
+import { preloadTutorialImages } from './layers/tutorial.layer'
 
 /**
  * Mounts the HUD through DUCK (@stom66/dcl-ui-component-kit). Every layer shares
@@ -13,4 +14,5 @@ export function setupUi() {
     layers: ufo.layers,
     screenInset: 'none'
   })
+  preloadTutorialImages()
 }
