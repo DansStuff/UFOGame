@@ -239,7 +239,8 @@ export const REDEEM_DAILY_TIMER_FONT_SIZE = 26
 
 /**
  * Until the reward wearable is approved, the Rewards tab sits under a see-through panel-colored cover with a
- * two-line note: REDEEM_SOON_TITLE large in the accent color, REDEEM_SOON_TEXT under it. Set REDEEM_SOON_SHOWN to
+ * two-line note: REDEEM_SOON_TITLE large in the accent color, REDEEM_SOON_TEXT under it, then "You're at x/3,000
+ * samples" in gold. Set REDEEM_SOON_SHOWN to
  * false to take it away.
  */
 export const REDEEM_SOON_SHOWN = true

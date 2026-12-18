@@ -320,8 +320,11 @@ function GoalCard(props: { key?: string; samples: number | null }) {
 
 // MARK: Coming soon
 
-/** See-through cover over the whole Rewards tab with a two-line note, while the reward awaits approval. */
-function ComingSoonCover() {
+/**
+ * See-through cover over the whole Rewards tab with a two-line note while the reward awaits approval, and under it, in
+ * gold, this player's progress toward SAMPLE_REWARD_GOAL (left out while the save loads).
+ */
+function ComingSoonCover(props: { samples: number | null }) {
   return (
     <UiEntity
       key="soon_cover"
@@ -349,6 +352,14 @@ function ComingSoonCover() {
         fontSize={REDEEM_SOON_TEXT_FONT_SIZE}
         fontColor={POPUP_COLOR_TEXT}
       />
+      {props.samples !== null ? (
+        <CenteredText
+          key="soon_progress"
+          value={`You're at ${formatCount(props.samples)}/${formatCount(SAMPLE_REWARD_GOAL)} samples`}
+          fontSize={REDEEM_SOON_TEXT_FONT_SIZE}
+          fontColor={POPUP_COLOR_GOLD}
+        />
+      ) : null}
     </UiEntity>
   )
 }
@@ -690,7 +701,7 @@ const TABS: Array<{ tab: RedeemTab; label: string }> = (
  * Rewards: one goal, the alien head wearable (`GoalCard`: its thumbnail, name, tagline and a bar filling toward
  * SAMPLE_REWARD_GOAL with this player's samples, `samples/`), and the daily bonus card under it (`DailyBonusCard`:
  * ready or claimed, the streak, the countdown to 00:00 UTC); redeeming is not built yet, and while REDEEM_SOON_SHOWN
- * a see-through cover says the reward is coming (`ComingSoonCover`). Cows: a
+ * a see-through cover says the reward is coming and shows this player's progress (`ComingSoonCover`). Cows: a
  * card per kind of cow in play this season (`cowInSeason`: a holiday kind only in its season) with its portrait, name
  * and rarity, golden once this player has found it golden, a silhouette until found (`getLocalPlayerCows`). Seasonal,
  * only while there is a holiday kind (`season`), all year: how many seasonal cows this player has abducted in all,
@@ -898,7 +909,7 @@ class RedeemLayer extends Layer {
       <Column key="redeem_body" width="100%" flexGrow={1} spacing={0} justifyContent="center" alignItems="center">
         <GoalCard samples={getLocalPlayerSamples()} />
         <DailyBonusCard />
-        {REDEEM_SOON_SHOWN ? <ComingSoonCover /> : null}
+        {REDEEM_SOON_SHOWN ? <ComingSoonCover samples={getLocalPlayerSamples()} /> : null}
       </Column>
     )
   }
