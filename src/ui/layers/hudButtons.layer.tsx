@@ -496,7 +496,8 @@ class HudButtonsLayer extends Layer {
             dim={spotlit}
             onClick={() => tutorialLayer.open()}
           />
-          <UiEntity key="hud_redeem_slot" uiTransform={{ flexDirection: 'column', flexShrink: 0 }}>
+          {/* Lifted while spotlit: the ring reaches past the slot, and Feedback, the next sibling, drew over it. */}
+          <UiEntity key="hud_redeem_slot" uiTransform={{ flexDirection: 'column', flexShrink: 0, zIndex: spotlit ? 1 : 0 }}>
             {spotlit ? RedeemSpotlight({ now }) : null}
             <HudIconButton
               key="hud_redeem"
