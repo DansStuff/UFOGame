@@ -43,7 +43,7 @@ python promote/tools/research_venues.py shorts "decentraland free wearable"   # 
 - **Scene metadata, proposed but not applied** (`copy.md` has both descriptions):
   - The deployed description still says "Wearable reward coming soon!" and links to the forum review thread. The reward is live, so `listing.short` is the proposed replacement. Redeploy after changing it, because the link card on X and Discord shows the deployed text.
   - The cover art spells the title "NoProbelem!", while `scene.json` and the posts use "NoPROBElem!". Pick one spelling for everything.
-  - The thumbnail is 1600×900, under 1 MB, and its text sits inside the central square. The Foundation asks for 1920×1080 with a gameplay screenshot behind the logo.
+  - The thumbnail is 1920×1080, under 1 MB, and its text sits inside the central square. The Foundation also suggests a gameplay screenshot behind the logo.
   - Tags `game` and `social` are fine.
 - **Creator Fund:** published games whose creator owns the World can enroll from the **Earn** tab in the Creator Hub. It pays on new Decentraland players, playtime and returning players, which is what this kit aims at. The beta season ends 2026-12-31, and 2027 plans had not been announced as of 2026-12-22.
 
@@ -58,7 +58,7 @@ python promote/tools/research_venues.py shorts "decentraland free wearable"   # 
 | Short description | in the kit (`listing.short`), not yet in `scene.json` |
 | Long description | in the kit (`listing.long`) |
 | Recurring moments (UTC) | missing: none scheduled; the plan proposes a weekly crew night |
-| Scene thumbnail 16:9 | done (Christmas cover, 1600×900); `images/social/keyart_1920x1080.png` is an evergreen candidate |
+| Scene thumbnail 16:9 | done (Christmas cover, 1920×1080); the non-seasonal farm cover waits in `references/covers/thumbnail_normal.jpg` |
 | In-world 16:9 screenshot with people | shot list |
 | Social square 1080×1080 | in the kit |
 | Event banners | not made (set `"event_banners": true` and re-run `compose_social.py` when you run events) |
