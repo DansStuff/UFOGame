@@ -48,6 +48,7 @@ import {
   getPlayerDaily,
   getPlayerCounts,
   getPlayerSamples,
+  getPlayerRewardSent,
   getPlayerTutorialSeen,
   resetPlayerSamplesState,
   writePlayerSamples,
@@ -232,7 +233,8 @@ function publish(): void {
       cows: Object.keys(entry.cows).map((id) => ({ id, count: entry.cows[id].count, golden: entry.cows[id].golden })),
       dailyDay: entry.dailyDay,
       dailyStreak: entry.dailyStreak,
-      tutorialSeen: entry.tutorialSeen
+      tutorialSeen: entry.tutorialSeen,
+      rewardSent: entry.rewardSent
     })
   }
   writePlayerSamples(players)
@@ -337,6 +339,7 @@ async function claimReward(address: string): Promise<void> {
       entry.rewardSent = true
       dirty.add(address)
       rewardRetryAt.delete(address)
+      publish()
     } else if (!sent) {
       rewardRetryAt.set(address, Date.now() + REWARD_RETRY_SECONDS * 1000)
     }
@@ -497,6 +500,13 @@ export function getLocalPlayerTutorialSeen(): boolean | null {
   const address = getPlayer()?.userId
   if (!address) return null
   return getPlayerTutorialSeen(address)
+}
+
+/** Whether this player has been sent the wearable reward, or null until the save has loaded and synced. */
+export function getLocalPlayerRewardSent(): boolean | null {
+  const address = getPlayer()?.userId
+  if (!address) return null
+  return getPlayerRewardSent(address)
 }
 
 export type LocalDailyBonus = DailyBonusStatus & {

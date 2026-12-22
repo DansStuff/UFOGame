@@ -337,6 +337,25 @@ export const SETTINGS_ROW_GAP = 12
 export const SETTINGS_ROW_FONT_SIZE = 20
 export const SETTINGS_TOGGLE_HEIGHT = 40
 
+// MARK: Reward sent
+
+/**
+ * The reward sent popup (rewardSent.layer.tsx), shown once when the server reports the wearable was assigned to this
+ * player: width (its height fits its content), padding, title, the wearable's picture (REDEEM_REWARD_IMAGE), the
+ * line under it and the OK button. Virtual pixels.
+ */
+export const REWARD_SENT_PANEL_WIDTH = 640
+export const REWARD_SENT_PADDING = 28
+export const REWARD_SENT_GAP = 18
+export const REWARD_SENT_TITLE = 'Reward unlocked!'
+export const REWARD_SENT_TITLE_FONT_SIZE = 32
+export const REWARD_SENT_IMAGE_SIZE = 220
+export const REWARD_SENT_TEXT = 'Your Alien Head is on its way to your wallet.'
+export const REWARD_SENT_TEXT_FONT_SIZE = 22
+export const REWARD_SENT_BUTTON_WIDTH = 260
+export const REWARD_SENT_BUTTON_HEIGHT = 80
+export const REWARD_SENT_BUTTON_FONT_SIZE = 28
+
 // MARK: Rarity
 
 /**

@@ -29,7 +29,9 @@ export const PlayerSamplesState = engine.defineComponent('samples:PlayerState', 
       dailyDay: Schemas.Int,
       dailyStreak: Schemas.Int,
       /** True once this player has finished the tutorial. */
-      tutorialSeen: Schemas.Boolean
+      tutorialSeen: Schemas.Boolean,
+      /** True once the Rewards service has assigned this player the wearable. */
+      rewardSent: Schemas.Boolean
     })
   )
 })
@@ -52,6 +54,7 @@ export type PlayerSamplesEntry = {
   dailyDay: number
   dailyStreak: number
   tutorialSeen: boolean
+  rewardSent: boolean
 }
 
 let stateEntity: Entity | null = null
@@ -124,6 +127,15 @@ export function getPlayerTutorialSeen(address: string): boolean | null {
   const key = address.toLowerCase()
   const entry = PlayerSamplesState.get(stateEntity).players.find((player) => player.address === key)
   return entry === undefined ? null : entry.tutorialSeen
+}
+
+/** Whether this player has been sent the wearable, or null until the server has loaded it and the state has synced. */
+export function getPlayerRewardSent(address: string): boolean | null {
+  stateEntity = findSyncedSingleton(PlayerSamplesState, stateEntity)
+  if (stateEntity === null) return null
+  const key = address.toLowerCase()
+  const entry = PlayerSamplesState.get(stateEntity).players.find((player) => player.address === key)
+  return entry === undefined ? null : entry.rewardSent
 }
 
 /** Server-only. Replaces the synced list. */

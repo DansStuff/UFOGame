@@ -1,7 +1,8 @@
 /**
  * Opens the tutorial when the camera fly-in lands, for a player whose save says they have not finished it, advances
  * its flipbook, runs its last step (the cow button spotlit over the backdrop until clicked) and tells the server when
- * it is finished. Hides the top-right buttons and the mobile controls while a popup covers them.
+ * it is finished. Opens the reward sent popup when the server reports the wearable assigned to this player during the
+ * visit. Hides the top-right buttons and the mobile controls while a popup covers them.
  * Layout lives in src/ui/layers. This file is the only thing that changes those values.
  */
 import { engine, InputAction, TouchScreenControls } from '@dcl/sdk/ecs'
@@ -9,13 +10,14 @@ import { isServer } from '@dcl/sdk/network'
 import { onIntroFinished } from '../camera/intro'
 import { isCutscenePlaying } from '../crash/cutsceneState'
 import { requestTutorialSeen } from '../networking/client'
-import { getLocalPlayerTutorialSeen } from '../samples'
+import { getLocalPlayerRewardSent, getLocalPlayerTutorialSeen } from '../samples'
 import { TUTORIAL_SEEN_WAIT_SECONDS } from './constants'
 import { hudButtonsLayer, tickPayout } from './layers/hudButtons.layer'
 import { popupBackdropLayer } from './layers/popupBackdrop.layer'
 import { redeemLayer } from './layers/redeem.layer'
 import { settingsLayer } from './layers/settings.layer'
 import { rarityLayer } from './layers/rarity.layer'
+import { rewardSentLayer } from './layers/rewardSent.layer'
 import { isFeedbackFormOpen } from './feedback'
 import { tutorialLayer } from './layers/tutorial.layer'
 
@@ -37,7 +39,7 @@ let controlsWereHidden = false
  * lifts the top-right buttons over the backdrop.
  */
 function syncPopupCovers(): void {
-  const hudHidden = tutorialLayer.isPanelOpen || redeemLayer.isOpen || settingsLayer.isOpen || rarityLayer.isOpen || isFeedbackFormOpen() || isCutscenePlaying()
+  const hudHidden = tutorialLayer.isPanelOpen || redeemLayer.isOpen || settingsLayer.isOpen || rarityLayer.isOpen || rewardSentLayer.isOpen || isFeedbackFormOpen() || isCutscenePlaying()
   hudButtonsLayer.setRedeemSpotlight(tutorialLayer.isSpotlightingRedeem && !hudHidden)
   if (hudHidden !== hudWasHidden) {
     hudWasHidden = hudHidden
@@ -78,6 +80,28 @@ function tickTutorialSave(dt: number): void {
   if (tutorialSeenUnsent && requestTutorialSeen()) tutorialSeenUnsent = false
 }
 
+/** The last `rewardSent` read for this player (null until the save has loaded), and whether the popup is owed. */
+let lastRewardSent: boolean | null = null
+let rewardPopupOwed = false
+
+/**
+ * Owes the reward sent popup when `rewardSent` turns from false to true while this player is here, so a player who
+ * was sent it on an earlier visit never sees it. Shows it once nothing else covers the screen.
+ */
+function tickRewardSent(): void {
+  const sent = getLocalPlayerRewardSent()
+  if (sent !== null) {
+    if (lastRewardSent === false && sent) rewardPopupOwed = true
+    lastRewardSent = sent
+  }
+  if (!rewardPopupOwed) return
+  const covered =
+    tutorialLayer.isOpen || redeemLayer.isOpen || settingsLayer.isOpen || rarityLayer.isOpen || isFeedbackFormOpen() || isCutscenePlaying()
+  if (covered) return
+  rewardPopupOwed = false
+  rewardSentLayer.open()
+}
+
 export function registerUiBehaviors(): void {
   if (isServer()) return
   onIntroFinished(() => {
@@ -89,6 +113,7 @@ export function registerUiBehaviors(): void {
   hudButtonsLayer.onRedeemClicked(() => tutorialLayer.finish())
   engine.addSystem(function UiBehaviorSystem(dt: number) {
     tickTutorialSave(dt)
+    tickRewardSent()
     tutorialLayer.tick(dt)
     popupBackdropLayer.tick(dt)
     tickPayout()
