@@ -21,6 +21,7 @@ export const SAMPLE_REWARD_GOAL = 3000
  * - `daily`: `{ day, streak }`, the UTC day number (days since 1970-01-01) of the last daily bonus claim and the
  *   streak day it was; `day` is -1 before the first claim.
  * - `tutorialSeen`: true once the player has finished the tutorial.
+ * - `rewardSent`: true once the Rewards service has assigned this player the wearable (`rewards/`).
  * A field that is missing or malformed reads as its starting value.
  */
 export const SAVE_STORAGE_KEY = 'save'

@@ -15,12 +15,17 @@
  * The save also keeps whether the player has finished the tutorial (`recordTutorialSeen`), so it shows only once, and
  * the Stats tab's counts: corn cobs and presents this player ate (`recordCornEaten`, `recordGiftEaten`), and newsstands flown over
  * (`recordTabloidsRead`) and crashes (`recordCrash`) while they were in the scene.
+ * Wearable reward: at each roster poll, a loaded player at or past SAMPLE_REWARD_GOAL whose save has no `rewardSent`
+ * is sent the wearable (`rewards/`), whether they just crossed the goal or arrived already past it. `rewardSent` is
+ * saved once the Rewards service assigns it; a failed claim is retried after REWARD_RETRY_SECONDS.
  * Client: `getLocalPlayerSamples` reads this player's entry for the HUD.
  */
 import { engine, PlayerIdentityData } from '@dcl/sdk/ecs'
 import { isServer } from '@dcl/sdk/network'
 import { Storage } from '@dcl/sdk/server'
 import { getPlayer } from '@dcl/sdk/src/players'
+import { sendWearableReward } from '../rewards'
+import { REWARD_RETRY_SECONDS } from '../rewards/constants'
 import {
   DAILY_BONUS_ALWAYS_DEBUG,
   SAMPLE_REWARD_GOAL,
@@ -76,6 +81,8 @@ type PlayerStats = {
   dailyStreak: number
   /** True once this player has finished the tutorial. Sticks once set. */
   tutorialSeen: boolean
+  /** True once the Rewards service has assigned this player the wearable. Sticks once set. Not added by `addStats`. */
+  rewardSent: boolean
 }
 
 /** The stats that only ever count up; `addStats` adds them, and a save loading adds what was earned meanwhile. */
@@ -96,7 +103,8 @@ function emptyStats(): PlayerStats {
     cows: noCows(),
     dailyDay: -1,
     dailyStreak: 0,
-    tutorialSeen: false
+    tutorialSeen: false,
+    rewardSent: false
   }
 }
 
@@ -149,6 +157,7 @@ type StoredSave = {
   cows: Record<string, CowTally>
   daily: { day: number; streak: number }
   tutorialSeen: boolean
+  rewardSent: boolean
 }
 
 function toStoredSave(entry: PlayerStats): StoredSave {
@@ -161,7 +170,8 @@ function toStoredSave(entry: PlayerStats): StoredSave {
     crashes: entry.crashes,
     cows: cowsForStorage(entry.cows),
     daily: { day: entry.dailyDay, streak: entry.dailyStreak },
-    tutorialSeen: entry.tutorialSeen
+    tutorialSeen: entry.tutorialSeen,
+    rewardSent: entry.rewardSent
   }
 }
 
@@ -182,7 +192,8 @@ function fromStoredSave(value: unknown): PlayerStats {
     cows: parseStoredCows(stored.cows),
     dailyDay: daily.lastDay,
     dailyStreak: daily.streak,
-    tutorialSeen: stored.tutorialSeen === true
+    tutorialSeen: stored.tutorialSeen === true,
+    rewardSent: stored.rewardSent === true
   }
 }
 
@@ -200,6 +211,10 @@ let present = new Set<string>()
 let rosterElapsed = 0
 let flushElapsed = 0
 let flushing = false
+/** Addresses with a reward claim in flight. Their stats are kept in memory until it settles. */
+const rewardInFlight = new Set<string>()
+/** Server time, ms, before which a failed reward claim is not retried. */
+const rewardRetryAt = new Map<string, number>()
 
 function publish(): void {
   const players: PlayerSamplesEntry[] = []
@@ -272,7 +287,7 @@ async function flushAll(): Promise<void> {
     for (const address of Array.from(dirty)) await save(address)
     // Drop players who left once their stats are safely saved.
     for (const address of Object.keys(stats)) {
-      if (!present.has(address) && !dirty.has(address)) delete stats[address]
+      if (!present.has(address) && !dirty.has(address) && !rewardInFlight.has(address)) delete stats[address]
     }
   } finally {
     flushing = false
@@ -299,6 +314,34 @@ function pollRoster(): void {
   if (someoneLeft) {
     publish()
     void flushAll()
+  }
+  claimEarnedRewards(now)
+}
+
+/** Sends the wearable to every loaded player in the scene who has reached the goal and not been sent it. */
+function claimEarnedRewards(now: number): void {
+  for (const address of present) {
+    const entry = stats[address]
+    if (entry === undefined || entry.rewardSent || entry.samples < SAMPLE_REWARD_GOAL) continue
+    if (rewardInFlight.has(address) || (rewardRetryAt.get(address) ?? 0) > now) continue
+    void claimReward(address)
+  }
+}
+
+async function claimReward(address: string): Promise<void> {
+  rewardInFlight.add(address)
+  try {
+    const sent = await sendWearableReward(address)
+    const entry = stats[address]
+    if (sent && entry !== undefined) {
+      entry.rewardSent = true
+      dirty.add(address)
+      rewardRetryAt.delete(address)
+    } else if (!sent) {
+      rewardRetryAt.set(address, Date.now() + REWARD_RETRY_SECONDS * 1000)
+    }
+  } finally {
+    rewardInFlight.delete(address)
   }
 }
 
@@ -493,6 +536,8 @@ export function setupSamples(): void {
   dirty.clear()
   loading.clear()
   retryAt.clear()
+  rewardInFlight.clear()
+  rewardRetryAt.clear()
   present = new Set()
   rosterElapsed = SAMPLES_ROSTER_POLL_SECONDS
   flushElapsed = 0
