@@ -2,6 +2,8 @@
 
 Open **`index.html`** in a browser (it works offline). It has six tabs: Audience, X / Twitter, Instagram, Reddit, YouTube Shorts, and Brand & assets. Each post can be edited, previewed, copied and downloaded there. Nothing in this folder posts anything anywhere: you choose what goes out and post it yourself. The folder is in `.dclignore`, so it is never deployed.
 
+**On a fresh clone, run `python promote/tools/build_kit.py` first.** The page reads `kit-data.js`, which the repo's `.gitignore` (`*.js`) keeps out of git. It is generated from `posts.json` and the images, so the build recreates it.
+
 **Link:** https://decentraland.org/jump/?realm=noprobelem.dcl.eth (World `noprobelem.dcl.eth`)
 
 ## What is here
