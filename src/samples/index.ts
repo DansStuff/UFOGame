@@ -340,6 +340,9 @@ async function claimReward(address: string): Promise<void> {
       dirty.add(address)
       rewardRetryAt.delete(address)
       publish()
+      // Saved now, not at the next flush: a restart before it would claim again, and the dispenser's one-per-player
+      // limit would refuse that claim at every retry.
+      void save(address)
     } else if (!sent) {
       rewardRetryAt.set(address, Date.now() + REWARD_RETRY_SECONDS * 1000)
     }

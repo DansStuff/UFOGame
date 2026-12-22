@@ -19,6 +19,7 @@ import { settingsLayer } from './layers/settings.layer'
 import { rarityLayer } from './layers/rarity.layer'
 import { rewardSentLayer } from './layers/rewardSent.layer'
 import { isFeedbackFormOpen } from './feedback'
+import { isInProbeMinigame } from '../probing'
 import { tutorialLayer } from './layers/tutorial.layer'
 
 /** Buttons the stock mobile HUD keeps hidden. This SDK build has no showDefault(). */
@@ -86,7 +87,8 @@ let rewardPopupOwed = false
 
 /**
  * Owes the reward sent popup when `rewardSent` turns from false to true while this player is here, so a player who
- * was sent it on an earlier visit never sees it. Shows it once nothing else covers the screen.
+ * was sent it on an earlier visit never sees it. Shows it once nothing else covers the screen and this player is out
+ * of the probe minigame (the probe that crosses the goal usually lands mid-minigame).
  */
 function tickRewardSent(): void {
   const sent = getLocalPlayerRewardSent()
@@ -96,7 +98,7 @@ function tickRewardSent(): void {
   }
   if (!rewardPopupOwed) return
   const covered =
-    tutorialLayer.isOpen || redeemLayer.isOpen || settingsLayer.isOpen || rarityLayer.isOpen || isFeedbackFormOpen() || isCutscenePlaying()
+    tutorialLayer.isOpen || redeemLayer.isOpen || settingsLayer.isOpen || rarityLayer.isOpen || isFeedbackFormOpen() || isCutscenePlaying() || isInProbeMinigame()
   if (covered) return
   rewardPopupOwed = false
   rewardSentLayer.open()
