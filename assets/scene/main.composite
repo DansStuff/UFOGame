@@ -1884,8 +1884,8 @@
         "0": {
           "json": {
             "name": "NoPROBElem!",
-            "description": "Crew a flying saucer with your friends! Beam up cows from the planet below and probe them for samples, but whatever you do, stay away from Roswell and Area 51! \n\nWearable reward coming soon! https://forum.decentraland.org/t/collection-noprobelem-created-by-danl-is-ready-for-review/26229",
-            "thumbnail": "assets/images/thumbnail_christmas.jpg",
+            "description": "Crew a flying saucer with your friends! Beam up cows from the planet below and probe them for samples, but whatever you do, stay away from Roswell and Area 51! Reach 3,000 samples to earn the free alien head Wearable!",
+            "thumbnail": "assets/images/navmapThumbnail.jpg",
             "ageRating": "A",
             "categories": [
               "game",

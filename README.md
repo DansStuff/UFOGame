@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/images/thumbnail_christmas.jpg" alt="NoPROBElem! Two alien crew members in Santa hats on the saucer deck, one thinking about a cow" width="100%">
+<img src="assets/images/navmapThumbnail.jpg" alt="NoPROBElem! Two alien crew members in Santa hats on the saucer deck, one thinking about a cow" width="100%">
 
 # NoPROBElem!
 

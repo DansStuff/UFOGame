@@ -126,7 +126,7 @@
     "quote_cargo": {"file": "images/social/quote_cargo.png", "alt": "The corn field and newsstand with the tutorial line: Unwanted cargo knocks you off course!"},
     "logo_lockup": {"file": "logo/noprobelem_lockup_on_black.png", "alt": "NoPROBElem! wordmark with the tagline Beam up cows. Probe them. Stay away from Roswell."},
     "icon": {"file": "logo/noprobelem_icon_1024.png", "alt": "A glowing green NP! between the words BEAM UP and PROBE."},
-    "cover_christmas": {"file": "../assets/images/thumbnail_christmas.jpg", "alt": "The game's Christmas cover: two aliens in Santa hats on the saucer deck beside a present, one thinking about a cow, the NoProbelem! title below."}
+    "cover_christmas": {"file": "../assets/images/navmapThumbnail.jpg", "alt": "The game's Christmas cover: two aliens in Santa hats on the saucer deck beside a present, one thinking about a cow, the NoProbelem! title below."}
   },
   "shotlist_tips": [
     "Record in the Decentraland desktop Explorer at 1920x1080 or higher; keep the cursor out of the frame and hide the HUD except where it is the point (the probe circles, the countdown).",

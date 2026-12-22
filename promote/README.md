@@ -33,7 +33,7 @@ python promote/tools/research_venues.py shorts "decentraland free wearable"   # 
 
 ## Notes
 
-- **Seasonal:** the renders use the normal planet, so they stay usable after Christmas. `soon-02` (the Christmas Cow) uses your Christmas cover, `assets/images/thumbnail_christmas.jpg`. Its last day is a `[CHECK]`.
+- **Seasonal:** the renders use the normal planet, so they stay usable after Christmas. `soon-02` (the Christmas Cow) uses your Christmas cover, `assets/images/navmapThumbnail.jpg`. Its last day is a `[CHECK]`.
 - **Not rendered:** the crew. Players are avatars, and avatars have no model Blender can load. So the steering, beam, probing and crash-countdown moments are footage posts and Shorts, listed in `footage-shotlist.md`. Footage posts show a placeholder until you record them. The **Copy video prompt** button on each card asks an AI assistant to cut that one video. Put your recordings in `promote/footage/`.
 - **The crash stays secret.** Posts show only the TOO CLOSE TO countdown, never the lab, the cow in the clean-room suit or the PROBED card.
 - **Inspirations** (claw machine, gacha) are left out of the copy. They appear only in the audience notes, quoted from the GDD.
@@ -70,7 +70,7 @@ The kit only flags these. Clearing them is up to you. References: the [Decentral
 - **Title:** "NoPROBElem!" has not been checked against trademarks or other games (the GDD says "name screening: not searched").
 - **Cow model:** `attributions` credits the base cow to poly.pizza (https://poly.pizza/m/5XSc2Fka3F). Check its license; if it is CC BY, credit it wherever renders of the cows are posted.
 - **Music:** "UFO Arcade Groove" was made with Suno. Before you use it in trailers or Shorts, check that your Suno plan allows commercial use.
-- **Christmas cover** (`thumbnail_christmas.jpg`): confirm where its art came from before using it in ads or the `soon-02` post.
+- **Christmas cover** (`navmapThumbnail.jpg`): confirm where its art came from before using it in ads or the `soon-02` post.
 - **Place names:** Roswell, Area 51, Kecksburg and Shag Harbour are real places. They are used as landmarks with no logos or brands.
 - **Fonts:** Lilita One (SIL OFL), shipped in `assets/fonts/`. The small text uses Windows Bahnschrift, which is a system font, so do not redistribute the file.
 - **Decentraland:** the posts name Decentraland as the platform only, never as an official or partnered release, and no Decentraland logo is used.

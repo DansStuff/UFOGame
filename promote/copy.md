@@ -180,7 +180,7 @@ Image: `logo/noprobelem_lockup_on_black.png`
 >
 > [CHECK: last day of the Christmas season]
 
-Image: `../assets/images/thumbnail_christmas.jpg`
+Image: `../assets/images/navmapThumbnail.jpg`
 
 ### Teaser: daily bonus  (`soon-03`)
 
