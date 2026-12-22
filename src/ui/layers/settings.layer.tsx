@@ -161,6 +161,13 @@ class SettingsLayer extends Layer {
           value={settings.lmaoMode}
           onChange={(value) => updateSettings({ lmaoMode: value })}
         />
+        <SettingRow
+          key="setting_photosensitive"
+          id="setting_photosensitive_mode"
+          label="Photosensitive mode"
+          value={settings.photosensitiveMode}
+          onChange={(value) => updateSettings({ photosensitiveMode: value })}
+        />
       </Column>
     )
   }

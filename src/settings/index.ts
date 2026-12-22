@@ -14,12 +14,15 @@ export type Settings = {
    * ('AYY' / 'LMAO' in color). Off shows Decentraland's own nametags.
    */
   lmaoMode: boolean
+  /** Photosensitive mode: hides the saucer's beam-up rings. The beam itself still shows. */
+  photosensitiveMode: boolean
 }
 
 const settings: Settings = {
   defaultCameraControl: false,
   musicEnabled: true,
-  lmaoMode: false
+  lmaoMode: false,
+  photosensitiveMode: false
 }
 
 const listeners: Array<(settings: Readonly<Settings>) => void> = []

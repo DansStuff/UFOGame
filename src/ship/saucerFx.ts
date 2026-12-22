@@ -10,7 +10,8 @@
  * phase, full size at the bottom and smaller at the top. Opacity is the
  * authored alpha times that progress, and it drops to 0 just before the snap
  * back to the bottom. The beam and the rings show only while the ship is below
- * the speed threshold, and they do not cast shadows.
+ * the speed threshold, and they do not cast shadows. Photosensitive mode in
+ * settings hides the rings (not the beam) and stops their travel.
  */
 import {
   engine,
@@ -48,6 +49,7 @@ import {
   SIMULATION_MAX_DELTA_SECONDS
 } from './constants'
 import { sceneEntities } from '../scene/entities'
+import { getSettings } from '../settings'
 import { shipSpeedFraction } from './speed'
 
 type LightRing = {
@@ -252,15 +254,20 @@ function setVisible(entity: Entity, visible: boolean): void {
   VisibilityComponent.createOrReplace(entity, { visible })
 }
 
-/** The beam and every ring share one visibility, on while the ship is below the threshold. */
+/**
+ * The beam and every ring share one visibility, on while the ship is below the threshold.
+ * Photosensitive mode keeps the rings hidden.
+ */
 function updateBeamVisibility(speedFraction: number): void {
   const visible = speedFraction < BEAM_MAX_VISIBLE_SPEED_FRACTION
   if (beam !== null) setVisible(beam, visible)
-  for (const ring of beamRings) setVisible(ring, visible)
+  const ringsVisible = visible && !getSettings().photosensitiveMode
+  for (const ring of beamRings) setVisible(ring, ringsVisible)
 }
 
 function advanceBeamRing(step: number): void {
   if (beamRings.length === 0 || BEAM_RING_CYCLES_PER_SECOND <= 0) return
+  if (getSettings().photosensitiveMode) return
 
   beamPhase = frac(beamPhase + BEAM_RING_CYCLES_PER_SECOND * step)
   for (let i = 0; i < beamRings.length; i++) {
