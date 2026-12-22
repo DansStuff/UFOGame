@@ -8,7 +8,8 @@ tabloid_rustle.ogg: "Paper Rustle" by BenjaminNelan, https://freesound.org/s/353
 ui_click.ogg: first sweep of "Blip Wave" by Breviceps, CC0, https://freesound.org/s/452998/ (trimmed, pitched down 15%)
 ui_whoosh_in.ogg / ui_whoosh_out.ogg: "Swosh swoosh whoosh air sound" by qubodup, CC0, https://freesound.org/s/60026/ (in = reversed)
 Music (original and earlier candidates in references/music/):
-music_ufo_arcade_groove.ogg: "UFO Arcade Groove", made with Suno for this game (re-encoded to OGG, turned down 2.45 dB)
+music_ufo_arcade_groove.ogg: "UFO Arcade Groove", generated for this game on 2026-12-22 with Suno, model v6.1-wild, on a Suno Pro subscription (for commercial use rights); Suno id 8e225d36-22bd-4a60-90f9-d0b48cdd732d (re-encoded to OGG, turned down 0.6 dB; original in references/music/ufo_arcade_groove.mp3)
+  Prompt: "Theremin electro swing, playful UFO arcade atmosphere, groovy and lighthearted, breezy ambient underscore, minimalist arrangement, 75 BPM, sparse swung upright-bass pulse, crisp brushed percussion, occasional cheeky brass punctuation, curious theremin glides as the central motif, generous space and restrained dynamics, clean game-ready loop-friendly production"
 the_cow_abduction_swoop.mp3 (references only, no longer in the game): "The Cow Abduction Swoop", made with Suno for this game
 ship_speedup.ogg / ship_slowdown.ogg: synthesized for this project (tools/synth_ufo_speed.py), no third-party source
 probed.ogg: "Boom" by Barcker, CC0, https://freesound.org/s/236956/ (trimmed to 1.8 s, faded, saturated; ffmpeg atrim=0:1.8,afade=t=out:st=1.2:d=0.6,volume=14dB,asoftclip=type=tanh,volume=-4.5dB)

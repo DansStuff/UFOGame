@@ -73,7 +73,7 @@ The kit only flags these. Clearing them is up to you. References: the [Decentral
 
 - **Title:** "NoPROBElem!" has not been checked against trademarks or other games (the GDD says "name screening: not searched").
 - **Cow model:** `attributions` credits the base cow to poly.pizza (https://poly.pizza/m/5XSc2Fka3F). Check its license; if it is CC BY, credit it wherever renders of the cows are posted.
-- **Music:** "UFO Arcade Groove" was made with Suno. Before you use it in trailers or Shorts, check that your Suno plan allows commercial use.
+- **Music:** "UFO Arcade Groove" was generated on a Suno Pro subscription, taken out for the commercial use rights (model, prompt and Suno id in `attributions`). Use this version in trailers and Shorts, not footage recorded with the earlier tracks.
 - **Christmas cover** (`navmapThumbnail.jpg`): confirm where its art came from before using it in ads or the `soon-02` post.
 - **Place names:** Roswell, Area 51, Kecksburg and Shag Harbour are real places. They are used as landmarks with no logos or brands.
 - **Fonts:** Lilita One (SIL OFL), shipped in `assets/fonts/`. The small text uses Windows Bahnschrift, which is a system font, so do not redistribute the file.
