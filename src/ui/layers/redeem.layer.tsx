@@ -18,6 +18,7 @@ import { cowTypeOneIn } from '../../abduction/models'
 import {
   getLocalPlayerCows,
   getLocalPlayerDailyBonus,
+  getLocalPlayerRewardSent,
   getLocalPlayerSamples,
   getLocalPlayerStats,
   sampleGoalProgress,
@@ -77,13 +78,6 @@ import {
   REDEEM_REWARD_TAGLINE,
   REDEEM_PILL_HEIGHT,
   REDEEM_SMALL_FONT_SIZE,
-  REDEEM_SOON_COLOR,
-  REDEEM_SOON_LINE_GAP,
-  REDEEM_SOON_SHOWN,
-  REDEEM_SOON_TEXT,
-  REDEEM_SOON_TEXT_FONT_SIZE,
-  REDEEM_SOON_TITLE,
-  REDEEM_SOON_TITLE_FONT_SIZE,
   REDEEM_SUMMARY_FONT_SIZE,
   REDEEM_TAB_FONT_SIZE,
   REDEEM_TAB_HEIGHT,
@@ -106,12 +100,12 @@ function formatCount(n: number): string {
 }
 
 /**
- * Line under the goal bar: what is still needed, or that the reward is earned. The wearable is not out yet, so it is
- * not redeemed in game: wallets that reach the goal are read from the saves and sent it once it is available.
+ * Line under the goal bar: what is still needed, or that the reward is earned. It is not redeemed in game: the server
+ * sends it once the goal is reached (`rewards/`), so an earned reward reads as sending until `rewardSent` syncs true.
  */
-function goalStatusText(samples: number): string {
+function goalStatusText(samples: number, rewardSent: boolean | null): string {
   const { left, reached } = sampleGoalProgress(samples)
-  if (reached) return `Earned! It will be sent to your wallet once it's available`
+  if (reached) return rewardSent === true ? 'Earned! Sent to your wallet' : 'Earned! Sending it to your wallet'
   return `${formatCount(left)} more ${left === 1 ? 'sample' : 'samples'} to earn it`
 }
 
@@ -188,9 +182,9 @@ function GoalText(props: { key?: string; id: string; value: string; fontSize: nu
 /**
  * The one reward: the wearable's thumbnail on a violet backing with a lock badge (a gift once unlocked), then its
  * name, tagline, a bar filling toward SAMPLE_REWARD_GOAL with this player's count on it, and what is left to go.
- * `samples` is null while this player's save loads.
+ * `samples` and `rewardSent` are null while this player's save loads.
  */
-function GoalCard(props: { key?: string; samples: number | null }) {
+function GoalCard(props: { key?: string; samples: number | null; rewardSent: boolean | null }) {
   const { samples } = props
   const { fraction, reached } = sampleGoalProgress(samples ?? 0)
   const badge = REDEEM_GOAL_BADGE_SIZE
@@ -308,58 +302,12 @@ function GoalCard(props: { key?: string; samples: number | null }) {
         {samples !== null ? (
           <GoalText
             id="goal_status"
-            value={goalStatusText(samples)}
+            value={goalStatusText(samples, props.rewardSent)}
             fontSize={REDEEM_TEXT_FONT_SIZE}
             fontColor={reached ? POPUP_COLOR_ACCENT : POPUP_COLOR_MUTED}
           />
         ) : null}
       </Column>
-    </UiEntity>
-  )
-}
-
-// MARK: Coming soon
-
-/**
- * See-through cover over the whole Rewards tab with a two-line note while the reward awaits approval, and under it, in
- * gold, this player's progress toward SAMPLE_REWARD_GOAL (left out while the save loads).
- */
-function ComingSoonCover(props: { samples: number | null }) {
-  return (
-    <UiEntity
-      key="soon_cover"
-      uiTransform={{
-        positionType: 'absolute',
-        position: { top: 0, left: 0 },
-        width: '100%',
-        height: '100%',
-        flexDirection: 'column',
-        justifyContent: 'center',
-        alignItems: 'center'
-      }}
-      uiBackground={{ color: REDEEM_SOON_COLOR }}
-    >
-      <CenteredText
-        key="soon_title"
-        value={REDEEM_SOON_TITLE}
-        fontSize={REDEEM_SOON_TITLE_FONT_SIZE}
-        fontColor={POPUP_COLOR_ACCENT}
-      />
-      <UiEntity key="soon_gap" uiTransform={{ width: 1, height: REDEEM_SOON_LINE_GAP, flexShrink: 0 }} />
-      <CenteredText
-        key="soon_text"
-        value={REDEEM_SOON_TEXT}
-        fontSize={REDEEM_SOON_TEXT_FONT_SIZE}
-        fontColor={POPUP_COLOR_TEXT}
-      />
-      {props.samples !== null ? (
-        <CenteredText
-          key="soon_progress"
-          value={`You're at ${formatCount(props.samples)}/${formatCount(SAMPLE_REWARD_GOAL)} samples`}
-          fontSize={REDEEM_SOON_TEXT_FONT_SIZE}
-          fontColor={POPUP_COLOR_GOLD}
-        />
-      ) : null}
     </UiEntity>
   )
 }
@@ -700,8 +648,8 @@ const TABS: Array<{ tab: RedeemTab; label: string }> = (
  * with a round close button at the right end of the tab row. No frame or title of its own; the tabs name what is shown.
  * Rewards: one goal, the alien head wearable (`GoalCard`: its thumbnail, name, tagline and a bar filling toward
  * SAMPLE_REWARD_GOAL with this player's samples, `samples/`), and the daily bonus card under it (`DailyBonusCard`:
- * ready or claimed, the streak, the countdown to 00:00 UTC); redeeming is not built yet, and while REDEEM_SOON_SHOWN
- * a see-through cover says the reward is coming and shows this player's progress (`ComingSoonCover`). Cows: a
+ * ready or claimed, the streak, the countdown to 00:00 UTC); the server sends the wearable once the goal is reached,
+ * and the card's line under the bar says whether it is sending or sent. Cows: a
  * card per kind of cow in play this season (`cowInSeason`: a holiday kind only in its season) with its portrait, name
  * and rarity, golden once this player has found it golden, a silhouette until found (`getLocalPlayerCows`). Seasonal,
  * only while there is a holiday kind (`season`), all year: how many seasonal cows this player has abducted in all,
@@ -907,9 +855,8 @@ class RedeemLayer extends Layer {
   private rewardsBody() {
     return (
       <Column key="redeem_body" width="100%" flexGrow={1} spacing={0} justifyContent="center" alignItems="center">
-        <GoalCard samples={getLocalPlayerSamples()} />
+        <GoalCard samples={getLocalPlayerSamples()} rewardSent={getLocalPlayerRewardSent()} />
         <DailyBonusCard />
-        {REDEEM_SOON_SHOWN ? <ComingSoonCover samples={getLocalPlayerSamples()} /> : null}
       </Column>
     )
   }

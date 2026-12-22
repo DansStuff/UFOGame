@@ -237,20 +237,6 @@ export const REDEEM_DAILY_CHIP_GAP = 8
 export const REDEEM_DAILY_TITLE_FONT_SIZE = 20
 export const REDEEM_DAILY_TIMER_FONT_SIZE = 26
 
-/**
- * Until the reward wearable is approved, the Rewards tab sits under a see-through panel-colored cover with a
- * two-line note: REDEEM_SOON_TITLE large in the accent color, REDEEM_SOON_TEXT under it, then "You're at x/3,000
- * samples" in gold. Set REDEEM_SOON_SHOWN to
- * false to take it away.
- */
-export const REDEEM_SOON_SHOWN = true
-export const REDEEM_SOON_COLOR = Color4.create(0.11, 0.1, 0.22, 0.75)
-export const REDEEM_SOON_TITLE = 'Coming very soon!'
-export const REDEEM_SOON_TEXT = "I'll send it when it's approved!"
-export const REDEEM_SOON_TITLE_FONT_SIZE = 64
-export const REDEEM_SOON_TEXT_FONT_SIZE = 34
-export const REDEEM_SOON_LINE_GAP = 16
-
 // MARK: Cow collection
 
 /**
