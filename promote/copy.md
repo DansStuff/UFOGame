@@ -4,7 +4,7 @@ Link to the game: https://decentraland.org/jump/?realm=noprobelem.dcl.eth
 
 Hashtags: #NoPROBElem #Decentraland #MultiplayerGame #UFO #IndieGame #IndieDev #CoopGame #gamedev
 
-Placeholders: `{LINK}` is the game link; `{N}` and `{DATE}` are yours; `[FOOTAGE]` marks where a clip goes.
+Placeholders: `{LINK}` is the game link; `{WHEN}` is the event time; `{N}` and `{DATE}` are yours; `[FOOTAGE]` marks where a clip goes.
 
 ## Scene description
 
@@ -71,7 +71,7 @@ Who the posts are for and where they are. Every row names its source; `assumed` 
 - Why: The GDD's 'biggest and easiest driver': one shared ship means one event reaches the crew threshold.
 - Rules (read 2026-12-22): A governance proposal said event submission only accepted Genesis City coordinates and proposed allowing Worlds; whether that was adopted is unconfirmed. [CHECK: try submitting a World event]
 - How to walk in: Submit a weekly crew night at a fixed UTC time. If Worlds are not accepted, ask in the Decentraland Discord how World scenes get listed.
-- Post for it: `soon-01`
+- Post for it: none (comments only)
 
 #### Free-Wearable walkthrough YouTubers (creator, Small channels: ~100 to ~1.5k views per walkthrough)
 
@@ -161,42 +161,35 @@ Image: `images/renders/herd.png`
 
 Image: `images/social/quote_friends.png`
 
-## Coming soon
-
-### Upcoming: crew night countdown  (`soon-01`)
-
-> {N} days until crew night.
->
-> The saucer needs five aboard for ×3 rarity.
-> {DATE}, UTC. Bring friends.
-
-Image: `logo/noprobelem_lockup_on_black.png`
-
-### Upcoming: the Christmas Cow (seasonal)  (`soon-02`)
+### Launch: the Christmas Cow (seasonal)  (`soon-02`)
 
 > The Christmas Cow is only here for the season.
 >
 > 1 in 61 for a solo crew. Rarer cows show up more often the more of you are aboard.
 >
+> Go find it: https://decentraland.org/jump/?realm=noprobelem.dcl.eth
+>
 > [CHECK: last day of the Christmas season]
 
 Image: `../assets/images/navmapThumbnail.jpg`
 
-### Teaser: daily bonus  (`soon-03`)
+### Launch: daily bonus  (`soon-03`)
 
 > Daily Bonus! +20
 >
 > Your first probe each day pays a bonus: 20 on day one, up to 100 on a five-day streak.
 >
-> Come back tomorrow.
+> Start your streak today: https://decentraland.org/jump/?realm=noprobelem.dcl.eth
 
 Image: `images/renders/deck.png`
 
-### For Wearable hunters  (`soon-04`)
+### Launch: for Wearable hunters  (`soon-04`)
 
 > Free Wearable hunters: this one you earn with a crew.
 >
 > Reach 3,000 samples and the alien head is sent to your wallet, so you can be an alien anywhere.
+>
+> Start probing: https://decentraland.org/jump/?realm=noprobelem.dcl.eth
 
 Image: `images/renders/hero.png`
 

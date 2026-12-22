@@ -6,6 +6,8 @@ Open **`index.html`** in a browser (it works offline). It has six tabs: Audience
 
 **Link:** https://decentraland.org/jump/?realm=noprobelem.dcl.eth (World `noprobelem.dcl.eth`)
 
+**Updated 2026-12-22:** the World is live, so the coming-soon posts are launch posts now (`soon-02` to `soon-04` keep their ids, with `{LINK}`), and the `{N}`/`{DATE}` crew-night countdown (`soon-01`) is gone, as no event is planned. Tools refreshed from the updated promote-scene skill; `build_kit.py --skill <skill>/scripts` checks the copies here against it.
+
 ## What is here
 
 | Path | What it is |
@@ -29,7 +31,7 @@ B="C:/Program Files/Blender Foundation/Blender 5.3/blender.exe"
 "$B" -b --factory-startup -P promote/tools/render_shots.py -- keyart
 python promote/tools/make_logo.py
 python promote/tools/compose_social.py
-python promote/tools/build_kit.py     # after any edit to posts.json
+python promote/tools/build_kit.py     # after any edit to posts.json (add --skill .claude/skills/promote-scene/scripts to check the tools are current)
 python promote/tools/research_venues.py shorts "decentraland free wearable"   # venue evidence (Reddit feeds now need a login)
 ```
 

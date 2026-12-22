@@ -4,6 +4,7 @@ What to record in the Explorer for the footage posts and the Shorts, and how.
 
 ## Tips
 
+- Before recording: in the Explorer press U to hide its interface (press it again to hide the game's own UI too) and N to hide nametags, then wait 3 s for the notice to fade. Enter or opening the map brings the UI back.
 - Required: one clean in-world 16:9 screenshot, 1920x1080 or larger, with no text or overlays, just gameplay with people playing.
 - Recommended: 2-4 more 16:9 gameplay stills, at least 1920x1080, for social posts, the newsletter and press.
 - Trailer (strongly recommended): under 30 s, 16:9 1920x1080, with people in motion in the first three seconds.
