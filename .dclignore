@@ -22,6 +22,9 @@ src
 blender
 references
 tools
+design
+# Marketing kit (promote-scene), never deployed
+promote
 # Pulled server logs, for debugging only
 logs
 # Editor and agent files, never part of the deployed scene
