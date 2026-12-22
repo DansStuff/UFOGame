@@ -25,13 +25,15 @@ export async function sendWearableReward(address: string): Promise<boolean> {
       body: JSON.stringify({ campaign_key: key, beneficiary: address })
     })
     const text = await response.text()
-    let body: { ok?: unknown } | null = null
+    let body: { ok?: unknown; data?: unknown } | null = null
     try {
-      body = JSON.parse(text) as { ok?: unknown }
+      body = JSON.parse(text) as { ok?: unknown; data?: unknown }
     } catch {
       body = null
     }
-    if (response.ok && body !== null && body.ok === true) {
+    // The service answers a dispenser with no stock left with ok true and an empty data list: nothing was assigned.
+    const assigned = body !== null && body.ok === true && Array.isArray(body.data) && body.data.length > 0
+    if (response.ok && assigned) {
       console.log(`[SERVER] Wearable reward assigned to ${address}: ${text}`)
       return true
     }
