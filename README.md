@@ -29,7 +29,7 @@ Everyone aboard shares one saucer, and **your feet are the controller**.
 |---|---|
 | 🌽 **Corn fields** | Fly over one to beam a cob aboard. Walk into it to eat it, but until then it weighs down that side of the ship. |
 | 📰 **Newsstands** | Fly over one and the tabloids fly at your screen. |
-| 🛸 **Roswell & Area 51** | Linger over a landmark and a countdown starts. If it hits zero you crash, and the crew wakes up strapped to a table in an underground lab while a cow in a clean-room suit looks you over. |
+| 🛸 **UFO landmarks** | Four famous UFO sites dot the planet. Linger over one and a countdown starts. If it hits zero you crash, and the crew wakes up strapped to a table in an underground lab while a cow in a clean-room suit looks you over. |
 | 🎁 **Daily bonus** | Your first probe each day gives bonus samples: 20 on day one, up to 100 for a five-day streak. |
 | 👽 **The reward** | Reach **3,000 samples** and the server sends the alien head wearable to your wallet, so you can be an alien anywhere. |
 
