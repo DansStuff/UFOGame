@@ -170,7 +170,7 @@ Legs, arms, head and props may leave the root cylinder — a kick or a cartwheel
 
 ## RULE: Loops must close; one-shots must land where the scene resumes
 
-- **Looping** clip: make the first and last keyframes **identical** (e.g. frame 1 and frame 121 for a 4 s loop) or the loop pops.
+- **Looping** clip: make the first and last keyframes **identical** (e.g. frame 1 and frame 121 for a 4 s loop) or the loop pops. Identical ends are not enough when the scene **re-triggers** the clip (an `AvatarShape` NPC plays custom clips once, so a held pose is replayed): each restart blends in from idle and the avatar visibly re-poses. For a held or idle pose that will be re-triggered, author 10–15 s of repeated cycles (**npcs** → `references/avatar-shape-npcs.md`). Whether the player's own `loop: true` boundary blends the same way is unchecked.
 - **One-shot** clip: start *and* end in the resting pose the scene returns to — for a seated game, the seated holding pose; otherwise `Starting_Pose`.
 
 ## RULE: Export one clip per file, armature only
@@ -230,6 +230,7 @@ A clip can carry an animated prop or bone-driven particles (`Armature_Prop` + a 
 | Deform-bone keys | location + rotation + scale on the **first and last** frame, every bone | docs |
 | Animation area | root ≤ **1 m** in each horizontal direction (2 m across); **every mesh part and prop** inside the **4 × 4 × 4 m** `Animation_Area_Reference` box (see RULE above) | docs + measured |
 | **Filename** | must end **`_emote.glb`** (case-insensitive) | **player-avatar** |
+| Textures (props) | **embedded in the GLB**. The client builds a scene emote with a single content entry, the GLB's own hash (unity-explorer `LoadSceneEmotesSystem`), so an external texture file has nothing to resolve against: the emote plays nothing, with no error, while the hover prompt and click still work (six emotes in one production scene broke this way, 2026). A build step that externalizes or dedupes textures across GLBs must skip `*_emote.glb`. | Explorer source + observed |
 
 Conventional location in the scene: `assets/animations/`. The glTF animation's *name* is irrelevant to the runtime — the file path is the identifier.
 

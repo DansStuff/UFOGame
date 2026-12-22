@@ -52,7 +52,16 @@ Verified in the desktop Explorer's `AvatarModifierAreaHandlerSystem` (unity-expl
 - **Dropping a modifier in place leaves its effect on.** On any field change the client re-applies only the modifiers now listed to the avatars inside; nothing restores an effect whose modifier was removed. `getMutable(area).modifiers = []`, or swapping `AMT_HIDE_AVATARS` for `AMT_HIDE_NAMETAGS`, leaves the avatars hidden. Adding a modifier in place does apply.
 - Observed with the same in-place pattern: a nametag kept showing during a camera-locked killcam until the area was deleted and recreated.
 
-**Pattern that works:** one scene-wide area hiding everyone. To switch mode, `engine.removeEntity` it and create the replacement in the same frame: deleting an area re-shows every avatar inside it, and the replacement applies its own modifiers as its trigger registers them. Whether that leaves avatars visible for a frame was not measured.
+**Pattern that works:** one scene-wide area hiding everyone. On desktop it can miss an avatar that entered before its avatar finished building: the Explorer applies the area to an avatar on its enter event or when the area component changes, and drops an enter that arrives too early (unity-explorer `AvatarModifierAreaHandlerSystem`). Rewrite the area's component every second or so (any value change marks it dirty), which re-applies it to everyone inside (Creator Fund review 2026-12: two scenes had stray visible avatars until they did). To switch mode, `engine.removeEntity` it and create the replacement in the same frame: deleting an area re-shows every avatar inside it, and the replacement applies its own modifiers as its trigger registers them. Whether that leaves avatars visible for a frame was not measured.
+
+**Switching one area off and on:** move its entity out of reach (e.g. `Transform.getMutable(area).position.y = -50`) and back, keeping the component. Avatars that end up outside it are re-shown as they leave, like any exit. A production team found removing and recreating the component the less reliable of the two for this (observed 2026, cause not established).
+
+**One area entity per feature.** A shared hide area that several features move about gets pulled out from under whichever feature is using it. Give each feature its own entity, and keep overlapping areas in agreement (above).
+
+## Recipes
+
+- **Clicking other players.** A pointer box attached to a remote avatar (**player-avatar** → *Attach to a Specific Player*) competes with the client's own passport hitbox, which often wins, nearly always on touch. While the mechanic is armed, cover the play space with an area carrying `AMT_DISABLE_PASSPORTS`; on desktop, also offer a key that targets the avatar nearest the centre of the camera's view.
+- **Over-the-shoulder dialog shot.** The player's own body sits between a dialog camera and the NPC. For the length of the dialog, place a small area with `AMT_HIDE_AVATARS` (no `excludeIds`) at the locked player's position; it hides bystanders standing there too. The mobile app keeps showing the local avatar under a scene `VirtualCamera` regardless (**sdk-scenes** → `references/mobile-parity.md`), so frame the shot to work with the avatar visible. Remove or park the area on every way the dialog can end. Camera side: **camera-control** → `references/camera-patterns.md` → *Dialog shots*.
 
 ## GOTCHA — an explicit `area` wins over `Transform.scale` for the life of the component
 

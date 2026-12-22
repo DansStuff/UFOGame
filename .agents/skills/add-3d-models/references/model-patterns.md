@@ -279,16 +279,20 @@ engine.addSystem(() => {
 
 `LoadingState` values: `UNKNOWN`, `LOADING`, `FINISHED`, `FINISHED_WITH_ERROR`, `NOT_FOUND` (missing file — distinct from `FINISHED_WITH_ERROR`, which is a corrupt/failed asset).
 
+**A gate on this state needs a timeout.** When something waits for it (a loading screen, a delayed start), treat `FINISHED`, `FINISHED_WITH_ERROR` and `NOT_FOUND` as terminal and also proceed after a fixed time. The mobile app has an open report of the state never reaching `FINISHED` although the model renders (godot-explorer issue 3123, app 1.15.1, open as of 2026-12-03); a gate without a timeout then never opens.
+
+**Waiting for every model** (an intro that starts once the world is in, a start gate): each tick, count the entities with `GltfContainer` and how many have a terminal state. Treat the scene as loaded only after every one has been terminal for about 1 s with no new model created meanwhile, so models the code adds a little later are waited for too. Keep any cover up for a minimum time (about 1.5 s) so it does not flash, let other subsystems hold the gate by name (`hold('playerData')` / `release('playerData')`) for waits that are not models, and give up after a hard cap (about 30 s), logging the paths and holds still pending. Remove the system once the gate opens.
+
 ## Preloading Assets (AssetLoad)
 
-`AssetLoad` starts loading a list of assets (GLB, textures, audio, video) before they are used, so they appear instantly when first referenced. `assetLoadLoadingStateSystem` reports per-asset load state via a callback.
+`AssetLoad` starts loading a list of assets (GLB, audio, video) before they are used. It does not load them faster, it loads them earlier: an asset whose preload has finished by the time it is first referenced appears immediately, so start the preload a few seconds or more before the asset is needed. A preloaded `.png`/`.jpg` does not help `Material`, `ParticleSystem` or UI (`uiBackground`) textures, which are cached under a different key (**optimize-scene** → `references/asset-preloading.md`). `assetLoadLoadingStateSystem` reports per-asset load state via a callback.
 
 ```typescript
 import { AssetLoad, LoadingState, assetLoadLoadingStateSystem } from '@dcl/sdk/ecs'
 
 const loader = engine.addEntity()
 AssetLoad.getOrCreateMutable(loader, {
-  assets: ['assets/Models/chicken.glb', 'assets/Images/Logo.png'],
+  assets: ['assets/Models/chicken.glb', 'assets/Sounds/cluck.mp3'],
 })
 
 // Optional: react to each asset's state change
@@ -300,4 +304,4 @@ assetLoadLoadingStateSystem.registerAssetLoadLoadingStateEntity(loader, (state) 
 
 - `assets` is a `string[]` of asset paths. Keep **≤40 paths per `AssetLoad` entity** and add another entity for more: past about 50 assets on one entity the state callback silently stops firing (**optimize-scene** → `references/asset-preloading.md` → *40 paths per entity*).
 - The callback fires once per asset per state transition; `state.asset` matches the path string exactly (useful for mapping back to an entity).
-- Preloading does not place anything in the world — you still create the `GltfContainer` / `Material` / `AudioSource` etc. when you actually want the asset shown.
+- Preloading does not place anything in the world — you still create the `GltfContainer` / `AudioSource` / `VideoPlayer` etc. when you actually want the asset shown.

@@ -1,5 +1,5 @@
 ---
-description: "Create NPCs in Decentraland: GLB or primitive bodies, NPC Toolkit dialogue and paths, or AvatarShape wearables and emotes. Use for shopkeepers, guards, quest givers and other non-player characters; choose SDK/FSM, HTN or hybrid behavior. For the live player see player-avatar."
+description: "Create NPCs in Decentraland: GLB or primitive bodies, NPC Toolkit dialogue and paths, or AvatarShape wearables and emotes. Use for shopkeepers, guards, quest givers and other non-player characters; choose SDK/FSM, HTN or hybrid behavior. For obstacle-aware ground movement, load npc-navigation. For the live player see player-avatar."
 ---
 # NPCs in Decentraland
 
@@ -11,9 +11,15 @@ Choose the character's representation and decision logic separately.
 | **AvatarShape** | Decentraland avatar appearance: wearables, expressions or a copy of the player |
 | **GLB or primitives with SDK components** | Custom movement/animation, or a prototype body; the game owns interactions |
 
+An AvatarShape or GLB-body NPC standing in the scene at load is a composite entity (through the MCP, `search_catalog` for an NPC item first), and code attaches its behaviour after a lookup by name (**sdk-scenes** → *CRITICAL RULE — Composite-first scene authoring*). `npc.create` builds its own entity, so an NPC Toolkit character is created in code.
+
+**Scene open in the Creator Hub and the NPC only talks?** Place the **NPC** Smart Item (Social category): an `AvatarShape` plus a script with click-to-talk and a branching conversation in its `dialogs.json`, editable without code. Params, dialog format and events: **script-components** → `references/smart-items.md` → *NPC*. Dress any NPC in the editor with the entity's **+** menu → **Avatar Shape (NPC)**: body, skin and hair colours, one wearable row per slot picked from the scene's `.glb` wearables, the base avatars or the Marketplace catalog (or a pasted URN or path), and an **Animation** row (scene `_emote.glb`, built-in or catalog emote) with **Play again**. Write code instead when the NPC moves, follows paths or runs game logic.
+
 For behavior selection, extensions or integration, read [behavior-selection.md](references/behavior-selection.md).
 Choose SDK systems, FSM/HFSM, HTN or a hybrid from the actual tasks, reuse, recovery and available cost evidence.
 For chosen HTN behavior, load `htn-npcs` for domain authoring, module setup and host contracts.
+For paths around obstacles, stacked floors, changing geometry or traversal actions, load
+`npc-navigation` for pathfinding, the movement executor and scene verification.
 
 Animation, sound and movement adapters can serve either controller. Give movement and rotation one owner at a time.
 Stop or coordinate Toolkit path-following, tweens and `faceUser` before another executor drives the same Transform.
@@ -72,7 +78,13 @@ For full dialogue scripting, movement paths, state machines, and all config opti
 - **`faceUser: true` — place fixed-world objects unparented, beside the NPC.** `faceUser` rewrites the NPC entity's `Transform.rotation` every frame (via `TrackUserFlag` + `faceUserSystem`) to look at the player. Any child placed at a local offset inherits that rotation and **orbits** the NPC as the player moves, landing in unintended places (behind a door, occluded, unclickable). Fix: spawn such objects **unparented at a computed world position** (derive a stable world spot from a non-rotating reference like a door, plus the NPC's position). The same caveat applies to any entity whose Transform you rotate every frame.
 - **An NPC that approaches or confronts the player moves in world space.** Pick its spot once (a ground point in front of the player at approach time) and let the player turn away from it. Parenting it to `engine.PlayerEntity` / `engine.CameraEntity`, or re-targeting it to a point in front of the camera every frame, makes it follow the camera when the player turns, which reads as broken (owner report and in-world camera-turn check, 2026-11-06).
 
-- **dcl-npc-toolkit must be statically imported from the entry point.** The toolkit calls `engine.defineComponent(...)` at module-load time. `engine.defineComponent` throws `"Engine is already sealed. No components can be added at this stage"` if it runs after the engine seals. A dynamic `await import('./client-setup')` defers that registration past the seal point. So any module that imports the toolkit must be reached via a **static** `import` from `index.ts`. In an authoritative-server scene, keep the client setup (which imports the toolkit) static and dynamically import only the server-only branch. See **authoritative-server**.
+- **dcl-npc-toolkit must be statically imported from the entry point.** The toolkit calls `engine.defineComponent(...)` at module-load time. `engine.defineComponent` throws `"Engine is already sealed. No components can be added at this stage"` if it runs after the engine seals. A dynamic `await import('./client-setup')` defers that registration past the seal point. So any module that imports the toolkit must be reached via a **static** `import` from `index.ts`. In an authoritative-server scene, import the server modules statically too and branch only the calls on `isServer()` inside `main()`: **authoritative-server** → *Module-load timing*.
+
+### GLB NPCs, with or without the toolkit
+
+- **Every clip that can hold for an unknown time loops** (idle, talking, waiting for the player's click). A one-shot that ends leaves the NPC frozen or in its bind pose, depending on the client. Switch clips only on state changes: `playSingleAnimation` restarts a clip that is already playing. To switch without a pop, author the clips to share their first and last pose and switch at the end of a loop, which needs a scene-side clock (**animations-tweens** → *Looping clips report nothing*). On mobile keep at most two clips playing at once (**animations-tweens** → *Blending, and the mobile client*).
+- **Give the NPC its own click target:** a child entity with `MeshCollider.setBox(child, ColliderLayer.CL_POINTER)` sized to the body. A slim model gives the pointer little to hit, and a pointer-only collider on an NPC that moves never shoves the player.
+- **Conversation cameras** (framing from the NPC's facing, hiding the player's own avatar, releasing everything when the talk ends): **camera-control** → `references/camera-patterns.md` → *Dialog shots*.
 
 ---
 
@@ -106,10 +118,12 @@ AvatarShape.create(npc, {
 ```
 
 **Notes:**
-- Always include eyebrows, mouth, and eyes wearables — the avatar won't render face features without them.
+- Include eyebrows, mouth and eyes wearables to choose the face; without them the avatar shows the default face.
 - `id` is required and must be unique per AvatarShape entity. **The Explorer prints the last 4 characters of `id` after the name**, in faded text, the way an unclaimed player name shows its address. An NPC has no profile, so it always gets the suffix and no field turns it off: `id: 'guard-1'` with `name: 'Guard'` renders as "Guard" with a faded "rd-1" appended. Choose ids whose last four characters look intentional, such as `guard-0001` (an id shorter than 4 characters shows `0000`). The only way to lose the suffix is to drop the whole tag.
 - Set `name: ''` (empty string) to suppress the name tag above the NPC's head, suffix included.
+- `wearables` also takes paths of wearable `.glb` files shipped in the scene (file rules: **player-avatar** → `references/scene-wearables.md`). Of two items in the same category, only the later one renders.
 - Moving the `Transform` position causes the NPC to walk/run to the destination (it does not teleport). This mutation DOES take effect — unlike the read-only player `Transform`. You can also drive movement with `Tween` (`Tween.Mode.Move`) + `TweenSequence` for scripted paths; the avatar plays its walk animation along the tween. For an NPC that continuously chases the player (or another moving target), use `Tween.setMoveContinuous`; re-creating `setMove` tweens every frame jitters. See the **animations-tweens** skill ("PITFALL — a CONSTANTLY changing target") and the [`79,-4-tween-following-cube`](https://github.com/decentraland/sdk7-test-scenes/tree/main/scenes/79,-4-tween-following-cube) test scene.
+- **Server-moved NPCs** (Multiplayer Server): sync the route plus a teleport counter, not a position, and tween each client's copy along it: **npc-navigation** → `references/movement-and-recovery.md` → *Server-moved `AvatarShape` NPCs*.
 - Use `expressionTriggerTimestamp` as a Lamport timestamp to replay the same emote: first play = 0, second play = 1, etc.
 - **Clone the current player's look:** read `getPlayer()` and pass `userData.wearables` and `userData.emotes` straight into `AvatarShape.create`. `getPlayer()` may return null / empty emotes on the first frames — poll in a system until `userData.emotes.length > 0` before spawning (test scene 4,21).
 
@@ -134,7 +148,7 @@ AvatarShape.getMutable(npc).expressionTriggerId = 'wave'
 AvatarShape.getMutable(npc).expressionTriggerTimestamp = 1
 ```
 
-`expressionTriggerId` accepts either a **built-in emote name** (`'robot'`, `'wave'`, ...) OR a **scene-emote `.glb` path** (e.g. `'animations/Snowball_Throw_emote.glb'`) — the same `_emote.glb`-suffixed files used with `triggerSceneEmote`. This is how you play a custom emote on an NPC (there is no `triggerSceneEmote` equivalent for AvatarShape entities). To cycle through the player's own emotes, set `expressionTriggerId = userData.emotes[i]`.
+`expressionTriggerId` accepts a **built-in emote name** (`'robot'`, `'wave'`, ...) OR a **scene-emote `.glb` path** (e.g. `'animations/Snowball_Throw_emote.glb'`) — the same `_emote.glb`-suffixed files used with `triggerSceneEmote`. This is how you play a custom emote on an NPC (there is no `triggerSceneEmote` equivalent for AvatarShape entities). To cycle through the player's own emotes, set `expressionTriggerId = userData.emotes[i]`. A published Marketplace emote also works: pass its URN (`urn:decentraland:matic:collections-v2:<contract>:<itemId>`). The Explorer fetches it from the catalyst on first use and loops it if the emote is a looping one; it doesn't need to be listed in `emotes` [source; not yet seen in-world]. To find looping dances: `https://marketplace-api.decentraland.org/v1/catalog?category=emote&emoteCategory=dance&emotePlayMode=loop&first=100`.
 
 **Before authoring a custom clip for an NPC pose (sit, idle variant), check the embedded emotes first.** The Explorer ships 21 emotes that `expressionTriggerId` accepts by name; the sitting ones **loop** and hold the pose with no re-trigger. Full list with ids and loop flags (single source of truth): `{baseDir}/../avatar-animations/references/embedded-emotes.md`. A built-in sit often reads more naturally than a hand-authored one. Next, the Creator Hub's Avatar Animations pack has 45 downloadable `_emote.glb` clips (stools, puffs, bean bags, ledges, chess, fishing, drinking, crafting…) that `expressionTriggerId` plays by file path — catalogued with previews in `{baseDir}/../avatar-animations/references/animation-catalog.md`. Only author a custom clip (**avatar-animations**) when neither fits.
 
@@ -142,14 +156,14 @@ Note: replaying the **same** `expressionTriggerId` value back-to-back requires b
 
 **AvatarShape playback limits** (mechanisms and workarounds: `{baseDir}/references/avatar-shape-npcs.md`):
 
-- **Custom clips do not loop** on an `AvatarShape`; only built-in emotes whose loop flag is `yes` in the **avatar-animations** catalog (sitting poses, several social dances) hold a pose. For a sustained custom pose, retrigger a long clip before it ends.
+- **Custom clips do not loop** on an `AvatarShape`; only built-in emotes whose loop flag is `yes` in the **avatar-animations** catalog (sitting poses, several social dances) hold a pose. For a sustained custom pose, retrigger a long clip (10–15 s) before it ends: each restart blends in from idle, so a short clip visibly re-poses every cycle (`{baseDir}/references/avatar-shape-npcs.md`).
 - **Moving the NPC cancels its emote** (Transform write or `Tween`). Bake travel during an emote into the `_emote.glb` as root motion.
 - **Hide it by scaling to `0.001`**, not by moving it away: a moved `AvatarShape` visibly walks there.
 - **No masked (upper-body) emotes**: `expressionTriggerId` is always full-body.
 
 ### Copies of the player
 
-A lookalike of the player — a line-up of "you", a clone posing in a shop, a twin that waves back — is an `AvatarShape` fed from live `getPlayer()` data (field mapping in **player-avatar**, clone bullet above), so it wears whatever the player wears.
+A lookalike of the player — a line-up of "you", a clone posing in a shop, a twin that waves back — is an `AvatarShape` fed from live `getPlayer()` data (field mapping in **player-avatar**, clone bullet above), so it wears whatever the player's profile wears, not a scene's `AvatarShape` outfit on the player. To change what the live player wears, write `AvatarShape` on the player entity instead: **player-avatar** → *Dress the Player*.
 
 - **An `AvatarShape` cannot be puppeted frame by frame:** the engine walks it toward the authored position and turns it to face its travel. For a mirror double, shadow or replay ghost, use a rigged humanoid GLB with an `Animator` and write its `Transform` each frame.
 - **What a copy can visibly differ in** is decided by wearable categories (readable from the catalyst); scaling the copy (`1.07`, `0.93`, `1.10`) always shows.
@@ -227,7 +241,7 @@ When the controller selection above favours HTN, load `htn-npcs` for the matchin
 - **Behaviour lives in `.domain` files**, compiled to `.htn.ts` modules with `pnpm run htn:generate` (rerun after every `.domain` or include change; commit sources, `htn.config.json` and generated output together; never edit the generated file). TypeScript supplies perception (facts), executes primitive actions (`!move_to`, `!chase`, `!look_around`, …) and decides when to replan.
 - **Host:** `GuardSquad` (`new GuardSquad({ planner: plannerFor(guardDomain), reasoning: 'reasoning' })`, then `guards.spawn([{ id, route, body }])`) registers one system for many NPCs; `createCapsuleBody` gives a model-free first guard, `possessEntityBody` drives an existing figure (GLB or `AvatarShape`). Positions and routes are **scene coordinates**. Call `guards.despawn()` when the encounter ends.
 - **Kit:** sight (range, FOV cone, raycast line of sight), hearing (player footsteps and landings, noise bus), a seeded RNG and a pausable scene clock; example domains for a guard and a stalker.
-- **NPCs run on each client.** The module gives no multiplayer authority or sync: the game owns it (**multiplayer-sync**, **authoritative-server**). [UNVERIFIED: no obstacle-aware pathfinding appears in the module; read `npc/actions.ts` before routing an NPC around walls.]
+- **The sample runs its NPCs on each client.** The game owns multiplayer authority and sync (**multiplayer-sync**, **authoritative-server**). The HTN module does not supply obstacle-aware pathfinding. Load `npc-navigation` to implement obstacle-aware move actions or shared server-owned routes. [HTN/HFSM delivery recipe](https://github.com/decentraland/sdk7-test-scenes/blob/main/scenes/95,-11-ground-navigation/docs/htn-delivery.md)
 - **Install:** follow the module guide (`src/htn-planner/README.md` → *Install by copying*): copy the library, the domain compiler, the notice command and the game-owned guard files, add the package scripts/hooks and `.dclignore` exclusions, keep the licence notices. The scene README holds a ready prompt for an agent-driven install; recipes in `src/htn-planner/HOW-TO.md`, domain design in `docs/htn-guidance.md`, examples in `docs/htn-examples-catalog.md`.
 - A clean build proves nothing about the encounter: walk up to the NPC in the Explorer and check it patrols, notices and gives up as designed.
 
@@ -238,7 +252,7 @@ When the controller selection above favours HTN, load `htn-npcs` for the matchin
 Engine-team test scenes for the `AvatarShape` approach (exercised against the real engine):
 
 - [4,20-avatar-shape](https://github.com/decentraland/sdk7-test-scenes/tree/main/scenes/4,20-avatar-shape) — spawn AvatarShape NPCs with base-avatar wearables and with on-chain collection wearable URNs; `name: ''` to hide the name tag.
-- [4,19-avatar-shape-movement](https://github.com/decentraland/sdk7-test-scenes/tree/main/scenes/4,19-avatar-shape-movement) — moving an AvatarShape by mutating its `Transform` (walks to target) and by `Tween`/`TweenSequence`; an `AvatarAttach` box on the NPC's hand via its `id`.
+- [4,19-avatar-shape-movement](https://github.com/decentraland/sdk7-test-scenes/tree/main/scenes/4,19-avatar-shape-movement) — moving an AvatarShape by mutating its `Transform` (walks to target) and by `Tween`/`TweenSequence`; an `AvatarAttach` box on the NPC's hand via its `id` (Unity desktop only: **player-avatar** → *Attach to a Specific Player*).
 - [4,21-avatar-shape-emotes](https://github.com/decentraland/sdk7-test-scenes/tree/main/scenes/4,21-avatar-shape-emotes) — clone the local player onto an NPC using `getPlayer().wearables` / `.emotes`, then cycle emotes via `expressionTriggerId`.
 - [4,22-avatar-shape-scene-emotes](https://github.com/decentraland/sdk7-test-scenes/tree/main/scenes/4,22-avatar-shape-scene-emotes) — play custom scene emotes on an NPC by setting `expressionTriggerId` to an `_emote.glb` path.
 

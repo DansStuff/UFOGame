@@ -26,6 +26,8 @@ Never print, echo or paste the token into chat, a log or a commit. Read it from 
 | Windows | `%APPDATA%\creator-hub` |
 | Linux | `~/.config/creator-hub` (Electron `app.getPath('userData')`; `$XDG_CONFIG_HOME` if set) |
 
+Scenes are not under `<userData>` by default: new scenes go to `~/Decentraland/Scenes` on every OS. An install whose old `<userData>/Scenes` already held scenes, or whose user picked a folder, keeps that folder until **Reset** in the Hub's Settings switches it.
+
 ```bash
 F="$HOME/Library/Application Support/creator-hub/mcp-server.json"   # path per OS: table above
 ```
@@ -139,7 +141,7 @@ Current strings, in case a user reads you a different one:
 | **Connect** (accordion) | One row per provider, status **Connected** or an amber-dot **Sign-in needed**. Only **Codex** gets in-app **Sign in** / **Sign out** buttons, and only when the Creator Hub installed it (not a Codex already on `PATH`); Claude, Cursor and Gemini sign in from a terminal. Each row's **Via Terminal** section gives the install and sign-in commands; on *Sign-in needed* a terminal-signed provider gets the re-login pair instead (a Hub-installed Codex: **Sign out**, then **Sign in**): `claude auth logout` / `claude auth login`, `codex logout` / `codex login`, `cursor-agent logout` / `cursor-agent login`, Gemini: run `gemini`, then `/auth logout`, `/auth login`. Then **Recheck** and resend the message. |
 | **Allow other AI apps to edit your scenes** | Outside access, off by default, below a divider and not nested under the assistant. While on: the snippet, **Copy configuration** and the note from step 4. |
 
-**Settings > Experimental holds only the Bevy renderer toggle.** The UI Editor is always on (see **build-ui**), gated only by the scene's SDK version.
+**The renderer switch is in Settings > Editor** (*Scene renderer*, **Use the Bevy renderer**, on by default). The UI Editor is always on (see **build-ui**), gated only by the scene's SDK version.
 
 **Out-of-date CLI warning.** The assistant refuses to use newer models behind an old CLI and shows: *"Your Claude CLI (vX) is out of date — run `claude update` in a terminal to use the latest models."* The minimum is Claude CLI **2.1.251**. The fix is `claude update` in a terminal, not anything in the Creator Hub. An unreadable version string is treated as up to date.
 
@@ -160,4 +162,4 @@ curl -s -m 2 "$(node -p 'require(process.argv[1]).url' "$F")" -X POST \
 | Tools bind but answer `No scene is open.` | No scene is open in the editor (the creator is on the scene list or closed it). Ask them to open the scene; no reconnect needed. |
 | `No editor window is open.` | A scene is bound but the Hub's main window is gone. Ask the creator to bring the Creator Hub window back (or restart it), then re-read the files. |
 
-The probe is only for diagnosing a connection. Drive the scene through the bound MCP tools, not over curl.
+The probe is only for diagnosing a connection. Driving the scene, batches included: main skill → Workflow → *Drive the scene through the bound tools*.
