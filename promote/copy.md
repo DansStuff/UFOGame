@@ -43,7 +43,7 @@ Who the posts are for and where they are. Every row names its source; `assumed` 
 - Walkthroughs titled the way they search: 'How to get FREE Wearable In Decentraland!!', 'Earn Free Decentraland Wearables', 'Free Wearable and POAPs'. Small channels, a few hundred to ~1.5k views each. (research: https://www.youtube.com/results?search_query=decentraland+free+wearable)
 - Rarity tiers and finishing a set: the GDD's comparables are the claw machine (see the prize, the clumsy grab) and the gacha parlor (one more pull). (gdd)
 - Co-op chaos with friends: a 37-second 'Another Friendslop Game' teaser (Dear Passengers) passed 29.5M views; 'co-op chaos' trailers of 40-70 s are the format. (research: https://www.youtube.com/watch?v=luWunttkCgY)
-- Daily streaks and claimable rewards: the game already pays 20 samples on day one, up to 100 on a five-day streak. (repo)
+- Daily streaks and claimable rewards: the game already pays 40 samples on day one, up to 200 on a five-day streak. (repo)
 
 ### Who they trust
 
@@ -175,9 +175,9 @@ Image: `../assets/images/navmapThumbnail.jpg`
 
 ### Launch: daily bonus  (`soon-03`)
 
-> Daily Bonus! +20
+> Daily Bonus! +40
 >
-> Your first probe each day pays a bonus: 20 on day one, up to 100 on a five-day streak.
+> Your first probe each day pays a bonus: 40 on day one, up to 200 on a five-day streak.
 >
 > Start your streak today: https://decentraland.org/jump/?realm=noprobelem.dcl.eth
 

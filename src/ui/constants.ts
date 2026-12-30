@@ -220,7 +220,7 @@ export const REDEEM_GOAL_BADGE_SIZE = 56
 export const REDEEM_GOAL_BADGE_ICON_SIZE = 28
 
 /**
- * The daily bonus card under the track (`samples/daily.ts`): status on the left, a chip per streak day (+20 to +100)
+ * The daily bonus card under the track (`samples/daily.ts`): status on the left, a chip per streak day (+40 to +200)
  * in the middle, the countdown to 00:00 UTC on the right. As tall as its text (the kit scales fonts up on big screens),
  * at least REDEEM_DAILY_MIN_HEIGHT. Virtual pixels, width in percent of the tab.
  */

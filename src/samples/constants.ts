@@ -7,7 +7,7 @@
  * Samples needed to unlock the one wearable reward, the alien head. It is the game's only long-term goal, so it is
  * set to take real commitment. A player earns about 12.8 samples per cow solo, about half that again for each extra
  * player up to the 5-player luck cap (39.5 at 5) (tools/cow_rarity_sim), at about 8 cows per 10-minute session
- * (design/gdd.md), plus the daily bonus (10 to 50 a day):
+ * (design/gdd.md), plus the daily bonus (40 to 200 a day):
  * - solo: about 234 cows, about 5 hours of play, or about 3 weeks of one 10-minute session a day;
  * - a steady crew of 5: about 76 cows, about 1.5 hours of play, or about 9 days of one session a day.
  */
@@ -31,11 +31,11 @@ export const SAVE_STORAGE_KEY = 'save'
 /**
  * A player's first successful probe each UTC day (it resets at 00:00 UTC) gives them bonus samples (`daily.ts`):
  * DAILY_BONUS_FIRST on the first day of a streak, DAILY_BONUS_STEP more for each day in a row after, up to
- * DAILY_BONUS_MAX (20, 40, 60, 80, then 100 every day). Missing a day starts the streak over at DAILY_BONUS_FIRST.
+ * DAILY_BONUS_MAX (40, 80, 120, 160, then 200 every day). Missing a day starts the streak over at DAILY_BONUS_FIRST.
  */
-export const DAILY_BONUS_FIRST = 20
-export const DAILY_BONUS_STEP = 20
-export const DAILY_BONUS_MAX = 100
+export const DAILY_BONUS_FIRST = 40
+export const DAILY_BONUS_STEP = 40
+export const DAILY_BONUS_MAX = 200
 /**
  * TEMPORARY, for tuning the daily bonus animation: while true, every successful probe is told it claimed the daily
  * bonus (today's amount), and the save is left alone: no samples added, no streak or claim day written. Turn off
