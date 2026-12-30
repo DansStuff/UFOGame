@@ -41,6 +41,11 @@ export const Messages = {
     requestedAt: Schemas.Int64,
     enabled: Schemas.Boolean
   }),
+  /** Admin: double every probe's samples, or stop. The server acts only for an ADMIN_ADDRESSES sender. */
+  requestAdminDoubleSamples: Schemas.Map({
+    requestedAt: Schemas.Int64,
+    enabled: Schemas.Boolean
+  }),
   /** Admin: pretend this many extra players are in the crew. The server acts only for an ADMIN_ADDRESSES sender. */
   requestAdminExtraPlayers: Schemas.Map({
     requestedAt: Schemas.Int64,

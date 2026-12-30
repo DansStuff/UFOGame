@@ -2,6 +2,7 @@ import type { Layer } from '@stom66/dcl-ui-component-kit'
 import { toastHostLayer } from '@stom66/dcl-ui-component-kit'
 import { adminLayer } from './admin.layer'
 import { cowSamplesLayer } from './cowSamples.layer'
+import { doubleSamplesLayer } from './doubleSamples.layer'
 import { hudButtonsLayer } from './hudButtons.layer'
 import { popupBackdropLayer } from './popupBackdrop.layer'
 import { probeRewardsLayer } from './probeRewards.layer'
@@ -21,4 +22,4 @@ import { tutorialLayer } from './tutorial.layer'
  * debug.layer.tsx (the I Fell and Crash buttons) is left out but kept: import `debugLayer` from it and put it first
  * here to bring the buttons back.
  */
-export const layers: Layer[] = [adminLayer, cowSamplesLayer, probeTargetsLayer, probeRewardsLayer, popupBackdropLayer, hudButtonsLayer, redeemLayer, settingsLayer, rarityLayer, rewardSentLayer, tutorialLayer, toastHostLayer]
+export const layers: Layer[] = [adminLayer, cowSamplesLayer, probeTargetsLayer, probeRewardsLayer, popupBackdropLayer, hudButtonsLayer, redeemLayer, settingsLayer, rarityLayer, doubleSamplesLayer, rewardSentLayer, tutorialLayer, toastHostLayer]

@@ -13,11 +13,10 @@ import {
   atlasIconsFontAwesome,
   getTheme
 } from '@stom66/dcl-ui-component-kit'
-import { getExtraPlayers, isForceGolden, isLocalPlayerAdmin } from '../../admin'
+import { getExtraPlayers, isDoubleSamples, isForceGolden, isLocalPlayerAdmin } from '../../admin'
 import { ADMIN_MAX_EXTRA_PLAYERS } from '../../admin/constants'
-import { requestAdminExtraPlayers, requestAdminForceGolden } from '../../networking/client'
+import { requestAdminDoubleSamples, requestAdminExtraPlayers, requestAdminForceGolden } from '../../networking/client'
 import { playSfx } from '../../sfx'
-import { rewardSentLayer } from './rewardSent.layer'
 import {
   ADMIN_PANEL_PADDING,
   ADMIN_PANEL_WIDTH,
@@ -133,35 +132,6 @@ function AdminStepperRow(props: {
   )
 }
 
-/** A labelled row with one button. Runs on this client only; it asks nothing of the server. */
-function AdminButtonRow(props: { key?: string; id: string; label: string; button: string; onClick: () => void }) {
-  const theme = getTheme()
-  return (
-    <Row key={`${props.id}_row`} height={ADMIN_ROW_HEIGHT} spacing={8} justifyContent="space-between" alignItems="center">
-      <Text
-        key={`${props.id}_label`}
-        value={props.label}
-        fontSize={ADMIN_ROW_FONT_SIZE}
-        fontColor={theme.colors.light}
-        textAlign="middle-left"
-        uiTransform={{ width: 'auto', flexGrow: 1, flexShrink: 1, alignSelf: 'center' }}
-      />
-      <ButtonText
-        key={`${props.id}_button`}
-        id={props.id}
-        textLabel={props.button}
-        height={ADMIN_STEP_BUTTON_SIZE}
-        fontSize={ADMIN_ROW_FONT_SIZE}
-        borderColor={theme.colors.secondary}
-        callback={() => {
-          playSfx('uiClick')
-          props.onClick()
-        }}
-      />
-    </Row>
-  )
-}
-
 // MARK: AdminLayer
 /**
  * A small admin panel on the right edge, drawn only for ADMIN_ADDRESSES wallets (`isLocalPlayerAdmin`). Hiding it
@@ -213,12 +183,12 @@ class AdminLayer extends Layer {
           max={ADMIN_MAX_EXTRA_PLAYERS}
           onChange={requestAdminExtraPlayers}
         />
-        <AdminButtonRow
-          key="admin_reward_popup"
-          id="admin_reward_popup"
-          label="Reward popup"
-          button="Show"
-          onClick={() => rewardSentLayer.open()}
+        <AdminToggleRow
+          key="admin_double_samples"
+          id="admin_double_samples"
+          label="Double samples"
+          value={isDoubleSamples()}
+          onChange={requestAdminDoubleSamples}
         />
       </Column>
     )

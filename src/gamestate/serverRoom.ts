@@ -17,6 +17,8 @@ export type ServerInboxHandlers = {
   /** `playerAddress` is the transport-reported sender, so it can be trusted for the admin check. */
   onAdminForceGolden: (playerAddress: string, enabled: boolean) => void
   /** Like `onAdminForceGolden`: `playerAddress` is the transport-reported sender. */
+  onAdminDoubleSamples: (playerAddress: string, enabled: boolean) => void
+  /** Like `onAdminForceGolden`: `playerAddress` is the transport-reported sender. */
   onAdminExtraPlayers: (playerAddress: string, count: number) => void
 }
 
@@ -137,6 +139,11 @@ export function setupServerInbox(handlers: ServerInboxHandlers): void {
   room.onMessage('requestAdminForceGolden', (data, context) => {
     if (!context) return
     handlers.onAdminForceGolden(context.from, data.enabled === true)
+  })
+
+  room.onMessage('requestAdminDoubleSamples', (data, context) => {
+    if (!context) return
+    handlers.onAdminDoubleSamples(context.from, data.enabled === true)
   })
 
   room.onMessage('requestAdminExtraPlayers', (data, context) => {

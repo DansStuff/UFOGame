@@ -131,7 +131,27 @@ export const HUD_SPOTLIGHT_CAPTION_GAP = 30
 export const HUD_SPOTLIGHT_CAPTION_FONT_SIZE = 40
 
 /**
- * The rarity button, first in the top-right panel: outlined text, centered. The rarity multiplier on top, the player count
+ * The x2 button, first in the top-right panel while an admin has double samples on (`isDoubleSamples`): "x2" in
+ * gold, outlined, on a gold edge, on a square button. Opens the double samples popup. Font size and outline in
+ * virtual pixels.
+ */
+export const HUD_DOUBLE_SAMPLES_LABEL = 'x2'
+export const HUD_DOUBLE_SAMPLES_FONT_SIZE = 52
+export const HUD_DOUBLE_SAMPLES_OUTLINE_PIXELS = 3
+
+/**
+ * The double samples popup, opened from the x2 button: a title and one paragraph, sized like the rarity popup.
+ * Virtual pixels.
+ */
+export const DOUBLE_SAMPLES_PANEL_WIDTH = 620
+export const DOUBLE_SAMPLES_TITLE = 'Double Samples x2'
+export const DOUBLE_SAMPLES_TEXT =
+  'An admin has turned on double samples! Every probe gives the whole crew twice the samples while it lasts.'
+/** Lines the paragraph wraps to, at RARITY_PARAGRAPH_FONT_SIZE in DOUBLE_SAMPLES_PANEL_WIDTH. */
+export const DOUBLE_SAMPLES_TEXT_LINES = 3
+
+/**
+ * The rarity button, first in the top-right panel (after the x2 button while double samples are on): outlined text, centered. The rarity multiplier on top, the player count
  * under it, both in the rarity color (`rarityColor`: green, blue, purple as it rises). Width in percent of screen height like the buttons; font sizes and
  * outline in virtual pixels. When the multiplier changes, its line pops HUD_CREW_PULSE_SCALE times bigger and eases
  * back over HUD_CREW_PULSE_SECONDS.

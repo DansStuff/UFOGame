@@ -88,6 +88,12 @@ export function requestAdminForceGolden(enabled: boolean): void {
   room.send('requestAdminForceGolden', { requestedAt: Date.now(), enabled })
 }
 
+/** Admin: asks the server to double every probe's samples, or stop. The server ignores anyone not in ADMIN_ADDRESSES. */
+export function requestAdminDoubleSamples(enabled: boolean): void {
+  if (isServer() || !room.isReady()) return
+  room.send('requestAdminDoubleSamples', { requestedAt: Date.now(), enabled })
+}
+
 /** Admin: asks the server to pretend `count` extra players are in the crew. The server ignores anyone not in ADMIN_ADDRESSES. */
 export function requestAdminExtraPlayers(count: number): void {
   if (isServer() || !room.isReady()) return

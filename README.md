@@ -89,7 +89,7 @@ Game state is server-authoritative. The headless server owns the ship's tilt, th
 
 Wearable rewards go out through the Decentraland Rewards service. The dispenser key comes from the server environment variable `REWARDS_DISPENSER_KEY`, which goes in a local `.env` (gitignored) and is never written in code. Without it the game runs normally and simply sends no rewards.
 
-Admin tools (force golden cows, pretend extra players, preview the reward popup) show up only for the wallets listed in `src/admin/constants.ts`, and the server checks the sender too.
+Admin tools (force golden cows, double samples, pretend extra players) show up only for the wallets listed in `src/admin/constants.ts`, and the server checks the sender too.
 
 ### Seasons
 

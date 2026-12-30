@@ -3,7 +3,7 @@
  * and syncs both on GameState (`abductableModel`, `abductableGolden`); everyone looks the row up from that index.
  * The math is in rarity.ts; this file feeds it COW_TYPES, the luck and the constants.
  */
-import { isForceGolden } from '../admin'
+import { adminSamplesMultiplier, isForceGolden } from '../admin'
 import {
   COW_GOLDEN_CHANCE,
   COW_GOLDEN_SAMPLES_MULTIPLIER,
@@ -71,10 +71,14 @@ export function cowTypeSamplesPerProbe(index: number): number {
 
 /**
  * Samples one probe of this cow gives every player in the scene: its row's samples per probe, times
- * COW_GOLDEN_SAMPLES_MULTIPLIER when golden. The server awards this and the probe's "+N" shows it.
+ * COW_GOLDEN_SAMPLES_MULTIPLIER when golden, times 2 while an admin has double samples on (`adminSamplesMultiplier`,
+ * synced, so the server's award and the probe's "+N" agree).
  */
 export function cowProbeSamplesFor(index: number, golden: boolean): number {
-  return cowProbeSamples(RARITY_ROWS, index, COW_SAMPLE_SCALING, golden, COW_GOLDEN_SAMPLES_MULTIPLIER)
+  return (
+    cowProbeSamples(RARITY_ROWS, index, COW_SAMPLE_SCALING, golden, COW_GOLDEN_SAMPLES_MULTIPLIER) *
+    adminSamplesMultiplier()
+  )
 }
 
 /** Chance a new cow is golden at this luck. */

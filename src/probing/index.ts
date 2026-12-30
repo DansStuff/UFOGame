@@ -103,7 +103,7 @@ export function hitProbeTarget(id: number): void {
   playSfx('uiClick')
   requestProbe(activeCowId)
   playProbePose()
-  // The same count the server awards for this probe (`cowProbeSamplesFor`), golden cows doubled.
+  // The same count the server awards for this probe (`cowProbeSamplesFor`): golden cows and admin double samples included.
   const { abductableModel, abductableGolden } = getGameState()
   const samples = cowProbeSamplesFor(abductableModel, abductableGolden)
   for (const listener of hitListeners) listener(target, samples, abductableGolden)

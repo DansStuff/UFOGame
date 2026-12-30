@@ -9,7 +9,7 @@ import { replaceAbductable } from '../abduction'
 import { forceCrash, voteSkipCrash } from '../crash'
 import { publishPlanetProps } from '../planetProps'
 import { probeClaimRejection, resetProbeClaims } from '../probing/claims'
-import { handleExtraPlayersRequest, handleForceGoldenRequest } from '../admin'
+import { handleDoubleSamplesRequest, handleExtraPlayersRequest, handleForceGoldenRequest } from '../admin'
 import { cowProbeSamplesFor, cowTypeAt } from '../abduction/models'
 import { awardSamplesToCrew, claimDailyBonus, recordCowFound, recordProbe, recordTutorialSeen } from '../samples'
 import {
@@ -172,6 +172,9 @@ export function setupStateMachine(): void {
     },
     onAdminForceGolden: (from, enabled) => {
       handleForceGoldenRequest(from, enabled)
+    },
+    onAdminDoubleSamples: (from, enabled) => {
+      handleDoubleSamplesRequest(from, enabled)
     },
     onAdminExtraPlayers: (from, count) => {
       handleExtraPlayersRequest(from, count)

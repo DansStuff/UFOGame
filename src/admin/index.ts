@@ -6,12 +6,14 @@
  */
 import { isServer } from '@dcl/sdk/network'
 import { getPlayer } from '@dcl/sdk/src/players'
-import { ADMIN_ADDRESSES, ADMIN_MAX_EXTRA_PLAYERS } from './constants'
+import { ADMIN_ADDRESSES, ADMIN_DOUBLE_SAMPLES_MULTIPLIER, ADMIN_MAX_EXTRA_PLAYERS } from './constants'
 import {
   createAdminState,
+  readDoubleSamples,
   readExtraPlayers,
   readForceGolden,
   resetAdminState,
+  writeDoubleSamples,
   writeExtraPlayers,
   writeForceGolden
 } from './state'
@@ -55,6 +57,26 @@ export function handleExtraPlayersRequest(from: string, count: number): void {
   const clamped = Math.max(0, Math.min(ADMIN_MAX_EXTRA_PLAYERS, Math.round(count)))
   writeExtraPlayers(clamped)
   console.log(`[SERVER] Extra players set to ${clamped} by admin ${from}`)
+}
+
+/** Whether an admin has double samples on: everyone sees it, and the HUD shows the x2 button while it is. */
+export function isDoubleSamples(): boolean {
+  return readDoubleSamples()
+}
+
+/** What samples per probe are multiplied by now: ADMIN_DOUBLE_SAMPLES_MULTIPLIER with double samples on, else 1. */
+export function adminSamplesMultiplier(): number {
+  return readDoubleSamples() ? ADMIN_DOUBLE_SAMPLES_MULTIPLIER : 1
+}
+
+/** Server-only. A request to switch double samples on or off, from `from` as the transport reports it. */
+export function handleDoubleSamplesRequest(from: string, enabled: boolean): void {
+  if (!isAdminAddress(from)) {
+    console.log(`[SERVER] Rejected double samples request from non-admin ${from}`)
+    return
+  }
+  writeDoubleSamples(enabled)
+  console.log(`[SERVER] Double samples ${enabled ? 'on' : 'off'} by admin ${from}`)
 }
 
 export function setupAdmin(): void {

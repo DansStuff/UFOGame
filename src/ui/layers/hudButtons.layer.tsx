@@ -4,6 +4,7 @@ import { isMobile } from '@dcl/sdk/platform'
 import ReactEcs, { PositionUnit, UiEntity } from '@dcl/sdk/react-ecs'
 import { Layer, Row, ZoneType, easingFunctions, lerp } from '@stom66/dcl-ui-component-kit'
 import { cowLuck } from '../../abduction/models'
+import { isDoubleSamples } from '../../admin'
 import { crewPlayerCount } from '../../player/crew'
 import { getLocalPlayerDailyBonus, getLocalPlayerSamples } from '../../samples'
 import { OutlinedText } from '../components/outlinedText'
@@ -25,6 +26,9 @@ import {
   HUD_DAILY_PULSE_SECONDS,
   HUD_DAILY_STATUS_FONT_SIZE,
   HUD_DAILY_WIDTH,
+  HUD_DOUBLE_SAMPLES_FONT_SIZE,
+  HUD_DOUBLE_SAMPLES_LABEL,
+  HUD_DOUBLE_SAMPLES_OUTLINE_PIXELS,
   HUD_PAYOUT_FADE_FRACTION,
   HUD_PAYOUT_FONT_SIZE,
   HUD_PAYOUT_GAP,
@@ -71,6 +75,7 @@ import { settingsLayer } from './settings.layer'
 import { tutorialLayer } from './tutorial.layer'
 import { formatMultiplier, rarityColor, rarityLayer } from './rarity.layer'
 import { openFeedbackForm } from '../feedback'
+import { doubleSamplesLayer } from './doubleSamples.layer'
 
 const hudHovered = new Map<string, boolean>()
 
@@ -168,6 +173,39 @@ function HudIconButton(props: {
         />
       )}
     </UiEntity>
+  )
+}
+
+/**
+ * The x2 button, shown first in the row only while an admin has double samples on (`isDoubleSamples`): "x2" in gold
+ * on a gold edge. Opens the double samples popup, which explains it. `dim` draws it as if under the popup backdrop.
+ */
+function DoubleSamplesButton(props: { dim: boolean }) {
+  const gold = props.dim ? dimmed(POPUP_COLOR_GOLD) : POPUP_COLOR_GOLD
+  return (
+    <HudIconButton
+      key="hud_double_samples"
+      id="btn_double_samples_open"
+      edge={POPUP_COLOR_GOLD}
+      dim={props.dim}
+      onClick={() => doubleSamplesLayer.open()}
+      content={
+        <UiEntity
+          key="hud_double_samples_label"
+          uiTransform={{ width: '100%', height: '100%', flexShrink: 0, pointerFilter: 'none' }}
+        >
+          <OutlinedText
+            key="hud_double_samples_text"
+            id="hud_double_samples_text"
+            value={HUD_DOUBLE_SAMPLES_LABEL}
+            fontSize={HUD_DOUBLE_SAMPLES_FONT_SIZE}
+            color={gold}
+            outline={props.dim ? dimmed(PROBE_REWARD_OUTLINE_COLOR) : PROBE_REWARD_OUTLINE_COLOR}
+            outlinePixels={HUD_DOUBLE_SAMPLES_OUTLINE_PIXELS}
+          />
+        </UiEntity>
+      }
+    />
   )
 }
 
@@ -436,7 +474,8 @@ function RedeemSpotlight(props: { now: number }) {
 // MARK: HudButtonsLayer
 /**
  * Top-right buttons in the popup palette, all in one panel
- * (HUD_PANEL_*): the rarity button (`RarityButton`) opens the rarity popup, the daily
+ * (HUD_PANEL_*): while an admin has double samples on, the x2 button (`DoubleSamplesButton`) comes first and opens the
+ * double samples popup; the rarity button (`RarityButton`) opens the rarity popup, the daily
  * bonus button (`DailyButton`) opens the cow window on its Rewards tab, Replay Tutorial (a text button) replays the tutorial from its first page, the cow opens the cow window on its Rewards tab, Feedback
  * (`HUD_FEEDBACK_ICON`) opens the feedback form (`ui/feedback.ts`), the gear
  * opens settings. Under the cow, a small "+N" shows every payout this player gets
@@ -445,7 +484,7 @@ function RedeemSpotlight(props: { now: number }) {
  * src/ui/behaviors.ts slides the row away while any popup is open.
  *
  * For the tutorial's last step, `setRedeemSpotlight(true)` lifts the row over the popup backdrop and spotlights the
- * cow button (`RedeemSpotlight`), drawing the rarity and daily buttons, Replay Tutorial, Feedback and the gear as if still under the backdrop, where
+ * cow button (`RedeemSpotlight`), drawing the x2, rarity and daily buttons, Replay Tutorial, Feedback and the gear as if still under the backdrop, where
  * they cannot be clicked. `onRedeemClicked` listeners hear every click on the cow button, before the cow window opens.
  */
 class HudButtonsLayer extends Layer {
@@ -486,6 +525,7 @@ class HudButtonsLayer extends Layer {
         uiBackground={{ color: spotlit ? dimmed(HUD_PANEL_COLOR) : HUD_PANEL_COLOR }}
       >
         <Row key="hud_buttons" spacing={HUD_BUTTON_GAP} width="auto" height="auto" alignItems="flex-start">
+          {isDoubleSamples() ? <DoubleSamplesButton dim={spotlit} /> : null}
           <RarityButton now={now} dim={spotlit} />
           <DailyButton now={now} dim={spotlit} />
           <HudIconButton
