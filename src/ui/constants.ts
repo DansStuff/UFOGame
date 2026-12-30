@@ -131,11 +131,13 @@ export const HUD_SPOTLIGHT_CAPTION_GAP = 30
 export const HUD_SPOTLIGHT_CAPTION_FONT_SIZE = 40
 
 /**
- * The x2 button, first in the top-right panel while an admin has double samples on (`isDoubleSamples`): a lime "x2"
- * icon (`assets/images/ui/icon_x2.png`, shrunk from the square `references/ui/icon_x2.png`) on an alien lime edge.
- * Opens the double samples popup.
+ * The x2 button, first in the top-right panel while an admin has double samples on (`isDoubleSamples`): big outlined
+ * "x2" text in the first rarity tier's light green (RARITY_COLOR_LOW) on an alien lime edge. Opens the double samples
+ * popup. Font size and outline in virtual pixels.
  */
-export const HUD_DOUBLE_SAMPLES_ICON = 'assets/images/ui/icon_x2.png'
+export const HUD_DOUBLE_SAMPLES_LABEL = 'x2'
+export const HUD_DOUBLE_SAMPLES_FONT_SIZE = 72
+export const HUD_DOUBLE_SAMPLES_OUTLINE_PIXELS = 3
 
 /**
  * The double samples popup, opened from the x2 button: a title and one paragraph, sized like the rarity popup.
