@@ -18,7 +18,7 @@ Steer a flying saucer by walking on it, with friends. Beam up cows, probe them f
 
 Everyone aboard shares one saucer, and your feet are the controller: walk to the edge and the ship tilts and flies that way while the little planet spins beneath you. Follow the arrow to the next cow, beam it onto the deck, then step into the middle and tap the circles to probe it. Every hit gives every player aboard samples, and the more crew aboard, the rarer the cows.
 
-Collect every kind of cow (any of them can turn up golden), claim a daily bonus that grows with your streak, and reach 3,000 samples to have the alien head Wearable sent to your wallet. Just stay away from Roswell, Area 51, Kecksburg and Shag Harbour.
+Collect every kind of cow (any of them can turn up golden), claim a daily bonus that grows with your streak, and reach 2,700 samples to have the alien head Wearable sent to your wallet. Just stay away from Roswell, Area 51, Kecksburg and Shag Harbour.
 
 ## Audience
 
@@ -27,7 +27,7 @@ Who the posts are for and where they are. Every row names its source; `assumed` 
 **Assumptions to correct:**
 
 - The first players come from the Decentraland community (Discord, Events, free-Wearable hunters), not from general gaming. That is the GDD's audience plus your venue picks; nothing here has measured it yet.
-- Free-Wearable hunters will put in the time for 3,000 samples. The walkthrough videos show they chase free Wearables; how far they grind for one is unknown.
+- Free-Wearable hunters will put in the time for 2,700 samples. The walkthrough videos show they chase free Wearables; how far they grind for one is unknown.
 - Small walkthrough YouTubers would answer a personal invite. None has been contacted.
 - UFO-lore communities were left out because you did not pick them; the landmarks make them a possible outside-interest venue later.
 - Reddit could not be read directly (login wall), so sub rules come from mirrors and guides and every Reddit post's 'modelled on' is a [CHECK].
@@ -78,7 +78,7 @@ Who the posts are for and where they are. Every row names its source; `assumed` 
 - URL: https://www.youtube.com/results?search_query=decentraland+free+wearable
 - Why: Their viewers are exactly the wearable hunters, and a walkthrough of a Wearable earned by a crew is a video they already make.
 - Rules (read 2026-12-22): n/a: personal messages, one per creator, no paid placement assumed.
-- How to walk in: Message three of them personally: invite them aboard at a crew night, explain the 3,000-sample reward and the crew multiplier, and offer to fly with them. Borrowed trust beats a post.
+- How to walk in: Message three of them personally: invite them aboard at a crew night, explain the 2,700-sample reward and the crew multiplier, and offer to fly with them. Borrowed trust beats a post.
 - Post for it: `short-03`
 
 #### r/decentraland (subreddit, [CHECK: members])
@@ -144,7 +144,7 @@ Image: `images/renders/deck.png`
 >
 > • a multiplayer saucer you steer by walking
 > • a herd of cows to collect, and any of them can turn up golden
-> • 3,000 samples and the alien head Wearable is sent to your wallet
+> • 2,700 samples and the alien head Wearable is sent to your wallet
 >
 > Free on Decentraland: https://decentraland.org/jump/?realm=noprobelem.dcl.eth
 
@@ -187,7 +187,7 @@ Image: `images/renders/deck.png`
 
 > Free Wearable hunters: this one you earn with a crew.
 >
-> Reach 3,000 samples and the alien head is sent to your wallet, so you can be an alien anywhere.
+> Reach 2,700 samples and the alien head is sent to your wallet, so you can be an alien anywhere.
 >
 > Start probing: https://decentraland.org/jump/?realm=noprobelem.dcl.eth
 
@@ -310,11 +310,11 @@ Image: `images/renders/herd.png`
 
 Subreddit: r/decentraland · flair: none · link in: body
 
-**Title:** I made a multiplayer UFO game in a Decentraland World: the crew steers the saucer by where they stand, and 3,000 samples earns an alien head Wearable
+**Title:** I made a multiplayer UFO game in a Decentraland World: the crew steers the saucer by where they stand, and 2,700 samples earns an alien head Wearable
 
 > Hi, I'm the dev. NoPROBElem! is one shared flying saucer over a tiny planet. Walk to the edge to fly, beam up cows, then step into the middle and tap circles to probe them. Every hit pays everyone aboard, and the rarity goes up with every extra player (×3 with five).
 >
-> There's a herd of cows to collect (any of them can be golden), a daily bonus, and at 3,000 samples the server sends the alien head Wearable to your wallet.
+> There's a herd of cows to collect (any of them can be golden), a daily bonus, and at 2,700 samples the server sends the alien head Wearable to your wallet.
 >
 > Just stay away from Roswell.
 >
@@ -427,13 +427,13 @@ Footage: Vertical. 0-2 s: the hook card over the Roswell billboard. The saucer d
 
 **Hook (0-2 s):** How to get a FREE alien head Wearable in Decentraland
 
-Beats: join the saucer crew → beam up cows → probe them for samples → bring friends: rarer cows, more samples → 3,000 samples = sent to your wallet
+Beats: join the saucer crew → beam up cows → probe them for samples → bring friends: rarer cows, more samples → 2,700 samples = sent to your wallet
 
 **YouTube title:** How to get a FREE alien head Wearable in Decentraland (NoPROBElem!)
 
 Description:
 
-> Crew the saucer, probe cows for samples, and at 3,000 samples the alien head Wearable is sent to your wallet. World: noprobelem.dcl.eth
+> Crew the saucer, probe cows for samples, and at 2,700 samples the alien head Wearable is sent to your wallet. World: noprobelem.dcl.eth
 > https://decentraland.org/jump/?realm=noprobelem.dcl.eth
 >
 > #Decentraland #FreeWearable #NoPROBElem
@@ -445,7 +445,7 @@ Modelled on:
 - Decentraland - Zixel Party Free Wearable and POAPs (375 views, 1:10) — https://www.youtube.com/watch?v=Qk5U-BAimMg (short claim walkthrough)
 - Earn Free Decentraland Wearables (742 views) — https://www.youtube.com/watch?v=X_S3hChNw0E (the 'earn' framing)
 
-Footage: Vertical walkthrough. 0-2 s: hook card over the alien head Wearable on an avatar [CHECK: record yourself wearing it]. Then: arrive on the deck, fly to a cow, beam it up, probe it (samples flying), open the Rewards tab showing progress toward 3,000, end on 'Earned! Sent to your wallet'. 30 to 45 seconds. Keep the HUD readable in the middle third.
+Footage: Vertical walkthrough. 0-2 s: hook card over the alien head Wearable on an avatar [CHECK: record yourself wearing it]. Then: arrive on the deck, fly to a cow, beam it up, probe it (samples flying), open the Rewards tab showing progress toward 2,700, end on 'Earned! Sent to your wallet'. 30 to 45 seconds. Keep the HUD readable in the middle third.
 
 ## Plan: the first 20 players
 

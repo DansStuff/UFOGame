@@ -69,9 +69,9 @@ Caption: Linger over a landmark and a countdown starts. Find out what happens at
 
 ### Short: free alien head Wearable  (`short-03`)  · vertical 9:16, a Short
 
-Vertical walkthrough. 0-2 s: hook card over the alien head Wearable on an avatar [CHECK: record yourself wearing it]. Then: arrive on the deck, fly to a cow, beam it up, probe it (samples flying), open the Rewards tab showing progress toward 3,000, end on 'Earned! Sent to your wallet'. 30 to 45 seconds. Keep the HUD readable in the middle third.
+Vertical walkthrough. 0-2 s: hook card over the alien head Wearable on an avatar [CHECK: record yourself wearing it]. Then: arrive on the deck, fly to a cow, beam it up, probe it (samples flying), open the Rewards tab showing progress toward 2,700, end on 'Earned! Sent to your wallet'. 30 to 45 seconds. Keep the HUD readable in the middle third.
 
 Hook on screen 0-2 s: How to get a FREE alien head Wearable in Decentraland
-Beats: join the saucer crew → beam up cows → probe them for samples → bring friends: rarer cows, more samples → 3,000 samples = sent to your wallet
+Beats: join the saucer crew → beam up cows → probe them for samples → bring friends: rarer cows, more samples → 2,700 samples = sent to your wallet
 
-Caption: Crew the saucer, probe cows for samples, and at 3,000 samples the alien head Wearable is sent to your wallet. World: noprobelem.dcl.eth https://decentraland.org/jump/?realm=noprobelem.dcl.eth  #Decentraland #FreeWearable #NoPROBElem
+Caption: Crew the saucer, probe cows for samples, and at 2,700 samples the alien head Wearable is sent to your wallet. World: noprobelem.dcl.eth https://decentraland.org/jump/?realm=noprobelem.dcl.eth  #Decentraland #FreeWearable #NoPROBElem

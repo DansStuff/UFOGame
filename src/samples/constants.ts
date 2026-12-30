@@ -11,7 +11,7 @@
  * - solo: about 234 cows, about 5 hours of play, or about 3 weeks of one 10-minute session a day;
  * - a steady crew of 5: about 76 cows, about 1.5 hours of play, or about 9 days of one session a day.
  */
-export const SAMPLE_REWARD_GOAL = 3000
+export const SAMPLE_REWARD_GOAL = 2700
 
 /**
  * Player Storage key holding a player's whole save, one JSON object:

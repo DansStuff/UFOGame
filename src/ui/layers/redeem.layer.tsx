@@ -94,7 +94,7 @@ import { CenteredText, CloseButton } from './popupParts'
 
 // MARK: Goal text
 
-/** "3,000". */
+/** "2,700". */
 function formatCount(n: number): string {
   return `${Math.floor(n)}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
 }

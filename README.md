@@ -31,7 +31,7 @@ Everyone aboard shares one saucer, and **your feet are the controller**.
 | 📰 **Newsstands** | Fly over one and the tabloids fly at your screen. |
 | 🛸 **UFO landmarks** | Four famous UFO sites dot the planet. Linger over one and a countdown starts. If it hits zero you crash, and the crew wakes up strapped to a table in an underground lab while a cow in a clean-room suit looks you over. |
 | 🎁 **Daily bonus** | Your first probe each day gives bonus samples: 40 on day one, up to 200 for a five-day streak. |
-| 👽 **The reward** | Reach **3,000 samples** and the server sends the alien head wearable to your wallet, so you can be an alien anywhere. |
+| 👽 **The reward** | Reach **2,700 samples** and the server sends the alien head wearable to your wallet, so you can be an alien anywhere. |
 
 ### Bring friends
 
