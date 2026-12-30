@@ -9,8 +9,7 @@ import {
   DOUBLE_SAMPLES_TEXT,
   DOUBLE_SAMPLES_TEXT_LINES,
   DOUBLE_SAMPLES_TITLE,
-  POPUP_COLOR_EDGE,
-  POPUP_COLOR_GOLD,
+  POPUP_COLOR_ACCENT,
   POPUP_COLOR_PANEL,
   POPUP_COLOR_TEXT,
   POPUP_RADIUS,
@@ -75,7 +74,7 @@ class DoubleSamplesLayer extends Layer {
         <Background
           key="double_samples_chrome"
           backgroundColor={POPUP_COLOR_PANEL}
-          borderColor={POPUP_COLOR_GOLD}
+          borderColor={POPUP_COLOR_ACCENT}
           borderRadius={POPUP_RADIUS}
           borderWidth={2}
         />
@@ -91,7 +90,7 @@ class DoubleSamplesLayer extends Layer {
             key="double_samples_title"
             value={DOUBLE_SAMPLES_TITLE}
             fontSize={RARITY_TITLE_FONT_SIZE}
-            fontColor={POPUP_COLOR_GOLD}
+            fontColor={POPUP_COLOR_ACCENT}
             uiTransform={{ width: 'auto', flexGrow: 1, flexShrink: 1, alignSelf: 'center' }}
           />
           <CloseButton id="double_samples_close" onClose={() => this.close()} />

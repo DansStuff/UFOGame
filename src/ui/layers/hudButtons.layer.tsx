@@ -26,9 +26,7 @@ import {
   HUD_DAILY_PULSE_SECONDS,
   HUD_DAILY_STATUS_FONT_SIZE,
   HUD_DAILY_WIDTH,
-  HUD_DOUBLE_SAMPLES_FONT_SIZE,
-  HUD_DOUBLE_SAMPLES_LABEL,
-  HUD_DOUBLE_SAMPLES_OUTLINE_PIXELS,
+  HUD_DOUBLE_SAMPLES_ICON,
   HUD_PAYOUT_FADE_FRACTION,
   HUD_PAYOUT_FONT_SIZE,
   HUD_PAYOUT_GAP,
@@ -177,34 +175,19 @@ function HudIconButton(props: {
 }
 
 /**
- * The x2 button, shown first in the row only while an admin has double samples on (`isDoubleSamples`): "x2" in gold
- * on a gold edge. Opens the double samples popup, which explains it. `dim` draws it as if under the popup backdrop.
+ * The x2 button, shown first in the row only while an admin has double samples on (`isDoubleSamples`): the lime x2
+ * icon on an alien lime edge. Opens the double samples popup, which explains it. `dim` draws it as if under the popup
+ * backdrop.
  */
 function DoubleSamplesButton(props: { dim: boolean }) {
-  const gold = props.dim ? dimmed(POPUP_COLOR_GOLD) : POPUP_COLOR_GOLD
   return (
     <HudIconButton
       key="hud_double_samples"
       id="btn_double_samples_open"
-      edge={POPUP_COLOR_GOLD}
+      icon={HUD_DOUBLE_SAMPLES_ICON}
+      edge={POPUP_COLOR_ACCENT}
       dim={props.dim}
       onClick={() => doubleSamplesLayer.open()}
-      content={
-        <UiEntity
-          key="hud_double_samples_label"
-          uiTransform={{ width: '100%', height: '100%', flexShrink: 0, pointerFilter: 'none' }}
-        >
-          <OutlinedText
-            key="hud_double_samples_text"
-            id="hud_double_samples_text"
-            value={HUD_DOUBLE_SAMPLES_LABEL}
-            fontSize={HUD_DOUBLE_SAMPLES_FONT_SIZE}
-            color={gold}
-            outline={props.dim ? dimmed(PROBE_REWARD_OUTLINE_COLOR) : PROBE_REWARD_OUTLINE_COLOR}
-            outlinePixels={HUD_DOUBLE_SAMPLES_OUTLINE_PIXELS}
-          />
-        </UiEntity>
-      }
     />
   )
 }
